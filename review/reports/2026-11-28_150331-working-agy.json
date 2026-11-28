@@ -1,0 +1,41 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [],
+  "review_limits": [
+    "No paper draft was supplied; claims-vs-code could only be checked against code comments and documentation rather than manuscript text.",
+    "The Stata pipeline and PowerShell queue script could not be executed against the full census datasets on F:/Deaglan/Census_Transcriptions in this read-only review environment; runtime behavior was verified by static reading of the source.",
+    "This review is scoped to the uncommitted working-tree changes (LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do and LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1) and their interfaces with v26_run_jw.do, paths.do, and pairing_chunked_gtools_v26.ado."
+  ],
+  "summary": "The uncommitted changes in LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do and the new queue runner LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1 are clean across all four review dimensions, with no defects found. The cluster-count override ($V26CLUSTERS) is properly validated and strictly preserves matching outputs because blocking, candidate filtering, bidirectional best-match rules, and within-census uniqueness checks are order-independent set operations. The PowerShell queue script properly enforces single-instance execution, isolates process cleanup to its own Stata descendant tree, rotates prior logs to prevent stale completion matches, forwards root paths to Stata, and detects stalls via file-size signatures across both birthplace outputs and parallel worker logs.",
+  "verified_clean": [
+    {
+      "evidence": "In LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do:50-57, $V26CLUSTERS overrides the default 12 clusters and is validated with confirm integer number and range check 1..22. In LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:244-458, block construction, small-block merging, and large-block chunk splitting depend only on batch_threshold, batch_size, and max_pairs; clusters only affects task assignment order across workers. Downstream Stage 3 (v26_run_full_census_match.do:211-228) and Stage 4 (v26_run_full_census_match.do:347-442) require strict uniqueness without order-dependent tie-breaking, so matched pairs are invariant to cluster count.",
+      "item": "Invariance of Jaro-Winkler matching results to $V26CLUSTERS"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:146-154 writes global V26CLUSTERS into the wrapper _v26_jw_<tag>.do before calling v26_run_jw.do. Neither LINKAGE/code/01_abe_jw/linkage/v26_run_jw.do:27 nor LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_prep.do:25 nor LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do:38 drops global macros (clear all does not drop globals in Stata), so $V26CLUSTERS reaches v26_run_full_census_match.do:52 intact.",
+      "item": "Survival of $V26CLUSTERS and path globals across clear all in driver, prep, and match scripts"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:49-59 derives $LogDir, $AbeJw, $lcode, and $driver from -Root and $PSScriptRoot, verifies their existence with Test-Path, and writes global ROOT, global LCODE, and global ABEJW into the wrapper do-file (lines 147-149) so Stata uses the exact paths configured for the queue.",
+      "item": "Path forwarding between v26_queue.ps1 and Stata scripts"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:138-143 renames any pre-existing _v26_jw_<tag>.log with its LastWriteTime timestamp before launching Stata, and line 159 matches (?m)^V26-JW-RC <tag>: (\\d+) at line start so Stata's echoed command line (. display ...) cannot false-match.",
+      "item": "Batch failure detection and log rotation in v26_queue.ps1"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:125-126 acquires a system-wide named mutex Global\\v26_jw_queue (released in finally at lines 192-195), lines 68-71 and 131-135 refuse to start if any StataMP process matches _v26_jw_, v26_run_jw.do, or abe_jw/__pll, and lines 74-99 (Get-Tree, Stop-Tree) terminate only the wrapper Stata PID and its recursive ParentProcessId descendants in reverse (child-first) order.",
+      "item": "Concurrency exclusion and scoped process-tree termination in v26_queue.ps1"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:115-123 computes file count and total byte size across the wrapper log, data\\by_bpl_v26_<tag> (recursive), and $AbeJw\\__pll* worker logs, covering Stage 2 block files as well as Stage 4b/4c within-year runs that do not write block files under data\\by_bpl_v26_<tag>.",
+      "item": "Heartbeat activity signature coverage across all matching stages"
+    }
+  ]
+}

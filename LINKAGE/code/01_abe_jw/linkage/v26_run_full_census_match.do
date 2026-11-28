@@ -16,6 +16,9 @@ untouched. The ONLY changes from the original:
   - review rounds 2-3: parallel r(3) can mean "no pairs" or a failed worker. Stage 2 relies on
     the helper's task-completeness check (every Block_key task has its file); Stages 4b/4c,
     which keep no block files, require the self-pairs to number the matched men (exit 9);
+  - the number of parallel clusters may be set with the global V26CLUSTERS (default 12, as the
+    original; 1-22 allowed); it changes only speed, because birthplaces and blocks are matched
+    independently;
   - run ONE vintage at a time: every vintage writes do_in_parallel.do and the Stage 4 temporary
     files in $ABEJW (accepted risk, review 2026-11-28).
 Everything else -- blocking, distances, decision rules, uniqueness -- is the
@@ -45,6 +48,13 @@ cd "$ABEJW"
 ** Configuration **
 
 local clusters = 12         // Parallel clusters
+* v26: the queue may set more clusters; results do not depend on it (blocks are independent)
+if "$V26CLUSTERS" != "" local clusters = $V26CLUSTERS
+confirm integer number `clusters'
+if `clusters' < 1 | `clusters' > 22 {
+    di as error "clusters = `clusters' (allowed 1-22)"
+    exit 198
+}
 local processors = 2        // Processors per cluster
 local max_pairs = 5000000   // Max pairs before block splitting
 local batch_threshold = 200000  // Blocks smaller than this get merged

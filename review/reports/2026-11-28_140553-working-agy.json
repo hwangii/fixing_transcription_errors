@@ -1,0 +1,62 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Inspect LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1 lines 55-71 and compare with replication/Run-Stata.ps1 lines 66-68, which sleeps after Stop-Process before moving the log file.",
+      "id": "stop-process-async-race-in-finish-run",
+      "location": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:55-71",
+      "severity": "minor",
+      "suggested_fix": "In Finish-Run, wait for each killed Stata process to finish exiting and release its file handles before copying/deleting the log or checking Get-DriverProcs: `foreach ($p in Get-DriverProcs) { Stop-Process -Id $p.ProcessId -Force; Wait-Process -Id $p.ProcessId -Timeout 30 -ErrorAction SilentlyContinue; Say \"closed Stata $($p.ProcessId)\" }; Start-Sleep -Seconds 2`.",
+      "title": "Finish-Run does not wait for Stop-Process teardown before re-checking Get-DriverProcs and deleting v26_run_jw.log",
+      "what_the_code_does": "In `Finish-Run`, line 55 runs `foreach ($p in Get-DriverProcs) { Stop-Process -Id $p.ProcessId -Force; Say \"closed Stata $($p.ProcessId)\" }`, copies `$log`, and returns immediately to line 70 (`if ((Get-DriverProcs).Count -gt 0) { ... exit 1 }`) and line 71 (`Remove-Item $log` under `$ErrorActionPreference = 'Stop'`). On Windows, `Stop-Process -Force` calls `TerminateProcess`, which initiates termination asynchronously and returns before the kernel finishes tearing down a multi-gigabyte `StataMP-64.exe` process or closing its open handle on `v26_run_jw.log`.",
+      "why_it_matters": "When `tgt` finishes after days of runtime, the asynchronous process teardown can still be in progress milliseconds later when lines 70-71 run, causing the unattended queue to abort before launching `old` (or between `old` and `new`) with either `\"ERROR: a v26_run_jw.do Stata is still running; queue stopped\"` or an unhandled sharing violation on `Remove-Item $log`."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "Inspect Wait-Run at LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:42-52 and compare with replication/Run-Stata.ps1:62 (`if ($p.HasExited) { ... }`).",
+      "id": "wait-run-infinite-loop-on-process-crash",
+      "location": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:42-52",
+      "severity": "minor",
+      "suggested_fix": "In `Wait-Run`, after checking `$log` for `^r\\(\\d+\\);` and `$donePat`, check `if ((Get-DriverProcs).Count -eq 0)` (re-checking `$log` once after a short sleep to avoid racing a normal finish) and return `'exited'` so the caller logs the unexpected process termination to `v26_queue_status.txt` and stops cleanly.",
+      "title": "Wait-Run never checks whether the Stata driver process is still alive and loops forever if Stata exits without an r(n); line",
+      "what_the_code_does": "`Wait-Run` loops `while ($true)` polling `$log` for `^r\\(\\d+\\);` or `^=== v26 JW, vintage <tag>, done`, and never checks `(Get-DriverProcs).Count`. If `StataMP-64.exe` crashes, is terminated by Windows (e.g., out-of-memory during a 66M-record match), or is closed before writing either marker, `Wait-Run` sleeps `$PollSeconds` in an infinite loop without writing to `v26_queue_status.txt`.",
+      "why_it_matters": "An unexpected Stata crash or external termination leaves the hidden background queue process silently hung forever rather than recording the failure in `v26_queue_status.txt` and exiting."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied; claims-vs-code could not be evaluated against manuscript prose or tables.",
+    "The uncommitted working-tree change consists solely of the new batch queue script LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1, which contains no econometric estimation or linkage specification logic (identification dimension is not implicated by this file).",
+    "v26_queue.ps1 was not executed end-to-end during review because the live `tgt` vintage run (PID 18916) is currently in progress on machine B."
+  ],
+  "summary": "The working-tree change adds `LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1` to queue the `old` and `new` v26 Jaro-Winkler vintages sequentially after the currently running `tgt` vintage completes. The process filtering, log-banner detection, Windows PowerShell file-share reading of the active Stata log, and non-overlapping execution logic are sound. The single most important thing to fix before launching the detached queue is waiting for `Stop-Process -Force` teardown in `Finish-Run` so the asynchronous process exit cannot trip the `(Get-DriverProcs).Count -gt 0` check or lock `Remove-Item $log` when transitioning between multi-day runs.",
+  "verified_clean": [
+    {
+      "evidence": "Checked LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:36-39 against live Win32_Process entries on machine B: `Where-Object { $_.CommandLine -match 'v26_run_jw\\.do' }` matches only the top-level driver Stata process (PID 18916) and excludes both the 12 `parallel` worker Stata instances (`__plldo*.do`) and unrelated Stata jobs running on the machine.",
+      "item": "Driver process filter isolates the v26_run_jw.do master Stata instance from parallel worker instances and other Stata jobs"
+    },
+    {
+      "evidence": "Checked LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:28-32,44,72 against LINKAGE/code/01_abe_jw/linkage/v26_run_jw.do:34,51. Launching Stata with `/b do \".../v26_run_jw.do\" <tag>` and `-WorkingDirectory $logs` writes `v26_run_jw.log` in `$logs`; the completion banner `=== v26 JW, vintage <tag>, done <date> <time> ===` is 54 characters (under Stata's 79-column batch wrap) and starts at column 1 whereas the echoed command starts with `. di`, so `$donePat` cannot wrap or match the echoed command line.",
+      "item": "Batch log location and completion banner pattern matching"
+    },
+    {
+      "evidence": "Tested `powershell -NoProfile -Command \"Select-String -Path 'F:\\Deaglan\\Census_Transcriptions\\output\\logs\\v26_run_jw.log' -Pattern '^=== v26 JW' -List\"` while StataMP-64.exe (PID 18916) held `v26_run_jw.log` open; confirmed Windows PowerShell 5.1 reads the open log without a file-sharing violation.",
+      "item": "Read-sharing of active v26_run_jw.log by Select-String in Windows PowerShell 5.1"
+    },
+    {
+      "evidence": "Checked LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:815 (`cap parallel do` without `noisily`) and scanned the active 3,695-line `v26_run_jw.log` through BPL 6; confirmed no suppressed `^r\\(\\d+\\);` lines appear in normal output that would falsely trigger the error branch in `Wait-Run` (LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:47).",
+      "item": "No false-positive r(n); matches during normal parallel pairing output"
+    },
+    {
+      "evidence": "Checked LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:56-59,64-78 against LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do:19-20; vintages run strictly one after another so shared scratch files in `$ABEJW` (`do_in_parallel.do`, `__a_cleaned_temp.dta`, `__b_cleaned_temp.dta`) cannot collide, and per-vintage logs (`v26_run_jw_<tag>.log`) refuse to overwrite existing archives.",
+      "item": "Sequential non-overlapping vintage execution and log archiving"
+    }
+  ]
+}
