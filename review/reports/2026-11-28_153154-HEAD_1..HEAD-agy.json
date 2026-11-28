@@ -1,0 +1,37 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [],
+  "review_limits": [
+    "No paper draft was supplied; claims-vs-code could only be checked against code comments, headers, and review documentation in the repository.",
+    "External census data and working directories under F:\\Deaglan\\Census_Transcriptions are outside the repository and the multi-day Stata pipeline was not executed; runtime behavior was evaluated by reading the source code.",
+    "This review is scoped to the commit range HEAD~1..HEAD (LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1, LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do, and the accompanying review reports in review/reports/)."
+  ],
+  "summary": "Commit 99f3b5a (HEAD~1..HEAD) adds the sequential PowerShell queue runner LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1 and the validated $V26CLUSTERS cluster-count override in LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do, along with five rounds of review reports and dispositions. All previously identified issues in the queue runner—batch error sentinel detection, log rotation, single-instance mutex locking, scoped process-tree termination, path-global forwarding to Stata, preflight check of merged v26 inputs, direct-entry-point process detection, and Stage 4 worker-log stall monitoring—are properly resolved in the committed code. No defects were found across the four active review dimensions.",
+  "verified_clean": [
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:39-40, 160 and LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do:50-57, 137, 155, 327, 378 validate clusters as an integer in [1, 22] in both PowerShell and Stata and pass it to all four pairing_chunked_gtools calls. In LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:209-457, block construction, small-block merging, and large-block splitting occur before clusters is used for round-robin worker scheduling, and Stage 3/4 matching and uniqueness filters (v26_run_full_census_match.do:211-228, 336-449) are order-invariant set reductions.",
+      "item": "Cluster-count override validation and invariance of matched pairs to $V26CLUSTERS"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:49-70, 156-164 validates the existence of v26_run_jw.do, StataMP-64.exe, output\\logs, abe_jw, shared\\paths.do, and all four clean_names_*_v26*.dta inputs produced by v26_00_merge_names_to_census.do:17-21, and writes global ROOT, LCODE, ABEJW, and V26CLUSTERS into the wrapper _v26_jw_<tag>.do before calling v26_run_jw.do.",
+      "item": "Path-global forwarding and preflight verification of v26 merged name inputs"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:78-81, 135-145 acquires the system-wide mutex Global\\v26_jw_queue (released in finally at lines 202-205) and refuses to launch if Get-V26Stata detects any StataMP process matching _v26_jw_, v26_run_jw.do, v26_run_full_census_(prep|match).do, v26_00_merge_names, run_full_census_(prep|match), or abe_jw/__pll.",
+      "item": "Single-instance mutex and preflight detection of wrapper, driver, direct prep/match/merge, and parallel worker Stata processes"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:84-109 traverses Win32_Process.ParentProcessId from the queue's launched Stata PID ($p.Id) and stops descendants children-first with Wait-Process before advancing or exiting (line 193), leaving unrelated Stata processes untouched.",
+      "item": "Scoped process-tree cleanup restricted to the launched Stata instance and its descendants"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/linkage/v26_queue.ps1:125-133, 147-197 renames any pre-existing _v26_jw_<tag>.log with its LastWriteTime timestamp, wraps v26_run_jw.do in capture noisily followed by display \"V26-JW-RC <tag>: \" _rc, checks for unexpected process exit, and tracks file count and total byte size across the wrapper log, data\\by_bpl_v26_<tag>, and $AbeJw\\__pll* worker logs so active Stage 2 and Stage 4 runs are both visible to the stall watchdog.",
+      "item": "Stale-log archiving, batch return-code sentinel detection, and byte-size activity signature across all matching stages"
+    }
+  ]
+}

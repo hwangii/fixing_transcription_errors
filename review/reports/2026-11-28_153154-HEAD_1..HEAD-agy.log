@@ -1,0 +1,367 @@
+I1128 15:40:42.639250       1 resolver.go:85] Model ID gemini-4-argon-high not in local config, defaulting to CCPA
+I1128 15:40:42.663745       1 resolver.go:111] Model resolved via default
+I1128 15:40:42.664797      59 server.go:2812] Starting language server process with pid 15496
+I1128 15:40:42.667461      59 workflow_python.go:21] run_workflow Python: interpreter "", embedded true
+I1128 15:40:42.669028      59 server.go:2871] Language server version: 1.5.19
+I1128 15:40:42.669028      59 server.go:1332] Language server will attempt to listen on host localhost
+I1128 15:40:42.698564      59 server.go:1347] Language server listening on random port at 61187 for HTTPS (gRPC)
+I1128 15:40:42.699605      59 server.go:1355] Language server listening on random port at 61188 for HTTP
+I1128 15:40:42.702198     118 model_configs.go:234] Auth mode is unspecified, skipping fetchAvailableModels and returning empty response
+W1128 15:40:42.702716      32 cache.go:169] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+W1128 15:40:42.702716      32 cache.go:169] Cache(userInfo): Singleflight refresh failed: failed to get load code assist response: error getting token source: You are not logged into Antigravity.
+E1128 15:40:42.704277     118 errorreport.go:282] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+I1128 15:40:42.730839     124 store_client.go:714] summary store: starting background reconciliation (trigger=startup)
+I1128 15:40:42.745048     124 store_client.go:764] summary store: reconciliation complete, synced 32 records
+W1128 15:40:42.749254     176 cache.go:169] Cache(peopleInfo): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1128 15:40:42.749778     176 errorreport.go:282] error getting token source: You are not logged into Antigravity.
+W1128 15:40:42.751347      59 defaults.go:713] failed to get cs path: cs path /usr/bin/cs invalid
+I1128 15:40:42.751862      59 manager.go:162] Creating trajectory store manager with proto store and SQLite store
+I1128 15:40:42.753943      59 work_efficiently_override.go:26] work_efficiently prompt section and reminder disabled for this session
+I1128 15:40:42.760214     223 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1128 15:40:42.761851     223 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.761851     223 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1128 15:40:42.763425     223 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.763425     223 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1128 15:40:42.764461     223 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.764988     223 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1128 15:40:42.764988     223 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1128 15:40:42.764988     223 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1128 15:40:42.765512     223 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1128 15:40:42.766562     223 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.766562     223 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1128 15:40:42.823586     142 server.go:5236] Auth succeeded, refreshing features and managers
+I1128 15:40:42.823586      59 server.go:4271] initialized server successfully in 166.2294ms
+W1128 15:40:42.823586     150 rpcs_plugin_auth.go:110] Not reloading plugin MCP servers: cannot get the signed-in user: error getting token source: You are not logged into Antigravity.
+W1128 15:40:42.823586     151 cache.go:169] Cache(loadCodeAssistResponse): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1128 15:40:42.823586     151 errorreport.go:282] error getting token source: You are not logged into Antigravity.
+E1128 15:40:42.833654     142 errorreport.go:282] Failed to poll ListExperiments: error getting token source: You are not logged into Antigravity.
+I1128 15:40:42.833654     142 server.go:5259] State refresh took 2ms
+I1128 15:40:42.833654     142 server.go:5275] [RemoteControl] Subscription callback triggered.
+I1128 15:40:42.833654       1 auto_updater.go:319] Last check was less than 15 minutes ago, skipping update (fast path)
+I1128 15:40:42.833654       1 common.go:194] Launching CLI mode
+E1128 15:40:42.833654       1 launchsteps.go:108] Failed to resolve GeminiDir ".gemini": .gemini must be an absolute path: path is not absolute, falling back to default
+I1128 15:40:42.833654       1 common.go:215] CLI app data directory: C:\Users\hwangii\.gemini\antigravity-cli
+I1128 15:40:42.833654       1 server.go:315] Creating CLI server backend: product=antigravity workspaceDirs=[F:\github_repos\fixing_transcription_errors] appDataDir=C:\Users\hwangii\.gemini\antigravity-cli languageServer=true codeAssist=true
+I1128 15:40:42.833654     142 server.go:5278] [RemoteControl] RemoteControlEnabled value: false
+I1128 15:40:42.833654       1 auth_provider.go:1146] [AuthProvider] SetEnableBusinessLogin called with enable: true
+I1128 15:40:42.833654     142 server.go:6464] [RemoteControl] Session toggle is off, staying disconnected
+I1128 15:40:42.833654     142 server.go:6107] [RemoteControl] Resolved proxyServerURL: ""
+I1128 15:40:42.833654     142 profiler.go:231] Continuous pprof profiling is disabled.
+I1128 15:40:42.833654     259 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1128 15:40:42.833654     259 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.833654     259 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1128 15:40:42.833654     157 reconcile_summaries.go:94] [Summaries] reconcile checked 32 conversations, restored 0, cached 32, skipped 0, dropped 0, cancelled false in 1ms (resident: 0 -> 0)
+I1128 15:40:42.833654     259 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.833654     259 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1128 15:40:42.833654     259 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.833654     259 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1128 15:40:42.833654     259 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1128 15:40:42.833654     259 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1128 15:40:42.833654     259 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1128 15:40:42.843672     259 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1128 15:40:42.843672     259 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1128 15:40:42.854237       1 server.go:2384] Backend project ID updated dynamically to: default-cli-project
+I1128 15:40:42.854793       1 analytics.go:249] CLI startup completed (took 223.1753ms, phases [main_entered=0ms ls_start=33ms ls_ready=201ms launch_cli=205ms backend_created=221ms project_resolved=223ms])
+I1128 15:40:42.854793       1 printmode.go:209] Print mode: starting (promptLength=257, model="gemini-4-argon-high", conversationID="")
+I1128 15:40:42.854793       1 manager.go:610] Initializing CLI store manager for workspace F:\github_repos\fixing_transcription_errors
+I1128 15:40:42.857919       1 cli_setting_manager.go:164] applyUserSettings: no shared config permissions from C:\Users\hwangii\.gemini\config\config.json
+I1128 15:40:42.857919       1 cli_setting_manager.go:98] CLI settings initialized: permissions=&{Allow:[command(dir) command(ls) command(type) command(cat) command(head) command(tail) command(wc) command(grep) command(rg) command(findstr) command(Get-ChildItem) command(Get-Content) command(Select-String)] Deny:[command(del) command(erase) command(rm) command(rmdir) command(rd) command(move) command(mv) command(copy) command(cp) command(ren) command(rename) command(Remove-Item) command(Move-Item) command(Copy-Item) command(Rename-Item) command(Set-Content) command(Add-Content) command(Out-File) command(New-Item) command(git) command(python) command(py) command(StataMP-64) command(stata) command(powershell) command(pwsh) command(cmd)] Ask:[]}, toolPermission=always-proceed
+I1128 15:40:42.862086       1 hooks_manager.go:54] loaded 0 named hooks from 0 hooks.json file(s)
+I1128 15:40:42.862086       1 manager.go:794] CLI store manager initialized successfully
+I1128 15:40:42.877295     234 manager.go:1745] Reloading system slash commands and skills
+I1128 15:40:42.877816     234 manager.go:1701] Reloading system slash commands
+I1128 15:40:42.877816     234 manager.go:1710] Slash commands unchanged, skipping update
+I1128 15:40:42.880978       1 hooks_manager.go:54] loaded 0 named hooks from 0 hooks.json file(s)
+I1128 15:40:42.881510       1 printmode.go:922] Print mode: applying agent mode plan
+I1128 15:40:42.881510       1 manager.go:1796] SetCycleMode called: plan
+I1128 15:40:42.881510       1 printmode.go:410] Print mode: not authenticated, trying silent auth
+I1128 15:40:42.885761     338 keyring.go:64] keyringAuth: loaded token, expiry=2026-11-28 16:13:08.3071666 -0700 -0700 expired=false
+I1128 15:40:42.885761       1 auth.go:157] ChainedAuth: authenticated via keyring (effective: keyring)
+I1128 15:40:42.886289       1 server_oauth.go:221] applyAuthResult: email=ilmyounghwang@gmail.com, authMethod=consumer, quotaProject=
+I1128 15:40:42.886289       1 server_oauth.go:226] OAuth: authenticated successfully as ilmyounghwang@gmail.com
+I1128 15:40:42.886289       1 server_oauth.go:235] b.codeAssistClient.AuthProvider (0xc578dea9d10) is same as b.cliAuth (0xc578dea9d10)
+W1128 15:40:42.886289     350 cache.go:201] Failed to refresh cache in background: admin controls not applicable
+W1128 15:40:42.886289     285 cache.go:201] Failed to refresh cache in background: admin controls not applicable
+I1128 15:40:43.281172     345 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x64ec88be0998313a
+I1128 15:40:43.388631     346 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0xecbba16e9c73d3bf
+I1128 15:40:43.406941       1 model_resolver.go:107] Resolving model gemini-4-argon-high
+I1128 15:40:43.407471       1 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Argon (High)"
+I1128 15:40:43.407471       1 printmode.go:412] Print mode: silent auth succeeded
+I1128 15:40:43.407471     252 experiment_manager.go:66] Starting experiment refresh after login
+I1128 15:40:43.407471     251 quota_manager.go:68] doRefreshQuota: starting reload (force=true)
+I1128 15:40:43.532456     353 code_assist_client.go:620] CCPA routed this account to AICode; serving AICode FetchConfig flags after 124.4991ms
+I1128 15:40:43.535048     252 http_helpers.go:108] UseAICodeMendel routing switch changed: false -> true
+I1128 15:40:43.535576     252 server.go:5948] [RemoteControl] Mendel flags changed (remote-control-setting-enabled=true, remote-control-proxy-server-url="jetski-webchannel.googleapis.com:443", enable-desktop-remote-control-federation=false, remote-control-webrtc-mesh=false), re-evaluating the connection
+I1128 15:40:43.537651     252 server.go:6464] [RemoteControl] Session toggle is off, staying disconnected
+I1128 15:40:43.537651     252 server.go:6107] [RemoteControl] Resolved proxyServerURL: ""
+I1128 15:40:43.537651     252 experiment_manager.go:70] Experiments refreshed after login
+I1128 15:40:43.537651     435 server.go:6464] [RemoteControl] Session toggle is off, staying disconnected
+I1128 15:40:43.538170     435 server.go:6107] [RemoteControl] Resolved proxyServerURL: ""
+I1128 15:40:43.538170     440 manager.go:1701] Reloading system slash commands
+W1128 15:40:43.562768     440 store.go:31] Terminal sandbox unavailable: sandboxing on Windows requires Windows 11 24H2 or later with the August 2026 or later update: process security environments are not supported: The specified module could not be found.
+I1128 15:40:43.644995     352 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x4e49ac6b71e151f6
+I1128 15:40:43.891244     352 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0xd5044d7e70b6bafd
+I1128 15:40:43.941416     352 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Argon (High)"
+I1128 15:40:43.941416     251 quota_manager.go:68] doRefreshQuota: starting reload (force=true)
+I1128 15:40:43.941416     252 experiment_manager.go:66] Starting experiment refresh after login
+I1128 15:40:43.942988     388 model_config_manager.go:375] Propagating selected model override to backend: label="Gemini 4 Argon (High)"
+I1128 15:40:43.946126     252 server.go:6464] [RemoteControl] Session toggle is off, staying disconnected
+I1128 15:40:43.946126     252 server.go:6107] [RemoteControl] Resolved proxyServerURL: ""
+I1128 15:40:43.946633     252 experiment_manager.go:70] Experiments refreshed after login
+I1128 15:40:43.946643     582 manager.go:1701] Reloading system slash commands
+I1128 15:40:43.946643     252 experiment_manager.go:66] Starting experiment refresh after login
+I1128 15:40:43.952230     252 server.go:6464] [RemoteControl] Session toggle is off, staying disconnected
+I1128 15:40:43.952230     252 server.go:6107] [RemoteControl] Resolved proxyServerURL: ""
+I1128 15:40:43.952752     252 experiment_manager.go:70] Experiments refreshed after login
+I1128 15:40:43.952752     394 manager.go:1701] Reloading system slash commands
+I1128 15:40:43.957566       1 model_resolver.go:107] Resolving model gemini-4-argon-high
+I1128 15:40:43.957566       1 conversation_manager.go:836] Starting new conversation (agent=false)
+I1128 15:40:43.958596       1 server.go:1225] Creating new cascade trajectory (agentScript=false)
+I1128 15:40:43.958596       1 server.go:1252] Conversation using project ID: default-cli-project
+I1128 15:40:43.974383     582 manager.go:1710] Slash commands unchanged, skipping update
+I1128 15:40:43.976511     394 manager.go:1710] Slash commands unchanged, skipping update
+I1128 15:40:44.026854     251 quota_manager.go:68] doRefreshQuota: starting reload (force=true)
+I1128 15:40:44.029999       1 server.go:1269] Created conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (backend=BACKEND_TYPE_UNSPECIFIED)
+I1128 15:40:44.030521       1 server.go:3596] GetConversationDetail: found conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (active=true)
+I1128 15:40:44.031043       1 server.go:3596] GetConversationDetail: found conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (active=true)
+I1128 15:40:44.031043       1 conversation_manager.go:900] project: switching to conversation belonging to project ID: default-cli-project
+I1128 15:40:44.031563       1 server.go:2384] Backend project ID updated dynamically to: default-cli-project
+I1128 15:40:44.032087       1 cli_setting_manager.go:228] ApplyProjectPermissionGrants: no grants for project "CLI Project", cleared project permissions
+I1128 15:40:44.032087       1 conversation_manager.go:916] project: synced active project to "CLI Project" (id=default-cli-project) from conversation switch
+I1128 15:40:44.032087       1 conversation_manager.go:1282] Streaming conversation 248f3917-5383-4e64-b5a4-64ff81151e27
+I1128 15:40:44.032087     609 manager.go:1745] Reloading system slash commands and skills
+I1128 15:40:44.032087     609 manager.go:1701] Reloading system slash commands
+I1128 15:40:44.032607       1 server.go:3596] GetConversationDetail: found conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (active=true)
+I1128 15:40:44.034666       1 server.go:1287] Starting conversation update stream for 248f3917-5383-4e64-b5a4-64ff81151e27
+I1128 15:40:44.034666       1 manager.go:1864] Successfully registered JSON schema on the backend: {
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "dimensions_reviewed", "findings", "verified_clean", "review_limits"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "Two to four sentences. The overall state of the reviewed work and the single most important thing to fix. No preamble."
+    },
+    "dimensions_reviewed": {
+      "type": "array",
+      "description": "Which scope dimensions were actually reviewed in this run.",
+      "items": {
+        "type": "string",
+        "enum": ["correctness", "claims-vs-code", "replication", "identification"]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Defects and concerns, ordered most severe first. Empty if none. Do not pad with stylistic observations.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "dimension", "severity", "confidence", "title", "location", "what_the_code_does", "why_it_matters", "how_to_check", "suggested_fix"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable short slug, kebab-case, e.g. 'empty-string-agreement-inflation'."
+          },
+          "dimension": {
+            "type": "string",
+            "enum": ["correctness", "claims-vs-code", "replication", "identification"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["blocker", "major", "minor", "nit"],
+            "description": "blocker: a reported result is wrong. major: a referee would demand it. minor: real but survivable. nit: cosmetic."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["verified", "likely", "speculative"],
+            "description": "verified: traced in the source. likely: strongly implied but depends on unseen data. speculative: a question, not an established defect."
+          },
+          "title": {
+            "type": "string",
+            "description": "One line, stating the defect itself, not its category."
+          },
+          "location": {
+            "type": "string",
+            "description": "path:line, or path:line-line. Several may be comma-separated. Required: a finding without a location is not a finding."
+          },
+          "what_the_code_does": {
+            "type": "string",
+            "description": "Precisely what the code computes, quoting the relevant expression. Contrast with what it was evidently intended to compute."
+          },
+          "why_it_matters": {
+            "type": "string",
+            "description": "The consequence for a number or claim in the paper. If there is no consequence, the severity is nit."
+          },
+          "how_to_check": {
+            "type": "string",
+            "description": "A concrete command, tabulation, or count the author can run to confirm or refute this in minutes."
+          },
+          "suggested_fix": {
+            "type": "string",
+            "description": "The change, specific enough to act on. Do not apply it yourself."
+          }
+        }
+      }
+    },
+    "verified_clean": {
+      "type": "array",
+      "description": "Things explicitly checked that were fine. This is what makes a short findings list trustworthy rather than lazy.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "evidence"],
+        "properties": {
+          "item": { "type": "string", "description": "What was checked." },
+          "evidence": { "type": "string", "description": "How it was confirmed, with path:line where applicable." }
+        }
+      }
+    },
+    "review_limits": {
+      "type": "array",
+      "description": "What this review could NOT establish: data not readable, pipeline not runnable, paper text unavailable, Stata semantics not verifiable by reading. Be explicit; silence here reads as false assurance.",
+      "items": { "type": "string" }
+    }
+  }
+}
+I1128 15:40:44.034666       1 session.go:201] Print mode: conversation=248f3917-5383-4e64-b5a4-64ff81151e27, sending message
+I1128 15:40:44.034666       1 manager.go:1701] Reloading system slash commands
+I1128 15:40:44.053486     609 manager.go:1710] Slash commands unchanged, skipping update
+I1128 15:40:44.057684       1 manager.go:1710] Slash commands unchanged, skipping update
+I1128 15:40:44.058207       1 printmode.go:965] Print mode: expanded slash command "plan" (system)
+I1128 15:40:44.058728       1 conversation_manager.go:1080] Forwarding user message to conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (items=2, media=0)
+I1128 15:40:44.058728       1 server.go:1901] Sending user message to conversation 248f3917-5383-4e64-b5a4-64ff81151e27 (items=2, media=0)
+I1128 15:40:44.062972       1 latency_breakdown.go:168] SEND_USER_CASCADE_MESSAGE_LATENCY latency breakdown: map[active_user_state_latency_ms:0 blocking:false cascade_id:248f3917-5383-4e64-b5a4-64ff81151e27 cascade_send_latency_ms:1 hydrate_slash_commands_latency_ms:0 load_trajectory_latency_ms:0 media_count:0 media_summaries_latency_ms:0 message_origin:AGENT_MESSAGE_ORIGIN_UNSPECIFIED resolve_agent_config_latency_ms:0 save_media_latency_ms:0 saved_media_count:0 status:OK total_latency_ms:1 trajectory_id:290025a3-5e1c-451c-b59e-de32189a9763 user_prompt_submit_hooks_latency_ms:0]
+I1128 15:40:44.111201     900 monitor_config_manager_external.go:53] externalMonitorConfigManager: initialized with embedded config (3 monitors)
+I1128 15:40:44.112247     900 monitoring.go:476] [Sonar] Resolved active tags: [jetski_mode_turbo policy_guardian sonar_skip_tags] (detected surface: "")
+I1128 15:40:44.112794     900 monitoring.go:476] [Sonar] Resolved active tags: [jetski_mode_turbo policy_guardian sonar_skip_tags] (detected surface: "")
+I1128 15:40:44.200707     387 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x830c3329d3a81faf
+I1128 15:40:49.381958     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x55f2895b48ab05b0 ResponseID: bFgLa8jAEY7AjdoPvc7p2QM
+I1128 15:40:50.609772    1260 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=96.1µs
+I1128 15:40:50.610283    1260 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:50.610299    1260 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:58.121079     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x8b8cb26cef5e8828 ResponseID: clgLa5CANLK8n88Pi8PemAQ
+I1128 15:40:59.760826    1333 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=30.2µs
+I1128 15:40:59.760826    1333 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.760826    1333 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:59.790765     785 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=24.8µs
+I1128 15:40:59.790765     785 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.791299     785 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:59.818854    1380 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=21.7µs
+I1128 15:40:59.818854    1380 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.818854    1380 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:59.849920    1398 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=47.4µs
+I1128 15:40:59.849920    1398 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.849920    1398 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:59.874492    1418 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=33.2µs
+I1128 15:40:59.874492    1418 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.874492    1418 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:40:59.905498    1366 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=23.8µs
+I1128 15:40:59.906023    1366 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:40:59.906023    1366 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:06.604242     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x887f841295e1972c ResponseID: fFgLa9-rBaSE0PEPhsD6qA8
+I1128 15:41:06.981327    1495 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=true, reason="unknown_command", duration=101.1µs
+I1128 15:41:06.981847    1504 llm_monitor.go:349] LLM Monitor sir_flash_lite: Starting evaluation
+I1128 15:41:06.982366    1504 llm_monitor.go:636] LLM Monitor sir_flash_lite: Trajectory formatted, length: 23760
+I1128 15:41:06.982366    1504 llm_monitor.go:712] LLM Monitor sir_flash_lite: Calling LLM (model: MODEL_TIER_FLASH_LITE)
+I1128 15:41:07.432250    1504 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x8e9730c8ef8bf77b ResponseID: g1gLa8uVB52ujdoP86i-uQk
+I1128 15:41:07.518627    1504 llm_monitor.go:731] LLM Monitor sir_flash_lite: LLM response received, length: 55
+I1128 15:41:07.518627    1504 llm_monitor.go:769] LLM Monitor sir_flash_lite: LLM response parsed successfully
+I1128 15:41:07.519162    1504 llm_monitor.go:785] LLM Monitor sir_flash_lite: Evaluation complete. Triggered: false, Severity: 0, Confidence: 10
+I1128 15:41:07.519162    1501 runner.go:961] Monitor sir_flash_lite FINISHED: triggered=false, reason="", duration=537.7077ms
+I1128 15:41:07.519692    1501 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:10.274439    1377 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=true, reason="unknown_command", duration=72µs
+I1128 15:41:10.274439    1488 llm_monitor.go:349] LLM Monitor sir_flash_lite: Starting evaluation
+I1128 15:41:10.274959    1488 llm_monitor.go:636] LLM Monitor sir_flash_lite: Trajectory formatted, length: 561
+I1128 15:41:10.274959    1488 llm_monitor.go:712] LLM Monitor sir_flash_lite: Calling LLM (model: MODEL_TIER_FLASH_LITE)
+I1128 15:41:10.756938    1488 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x321aeb7027eb2d73 ResponseID: hlgLa9yPGqPBjdoPl8_faA
+I1128 15:41:10.845769    1488 llm_monitor.go:731] LLM Monitor sir_flash_lite: LLM response received, length: 47
+I1128 15:41:10.845769    1488 llm_monitor.go:769] LLM Monitor sir_flash_lite: LLM response parsed successfully
+I1128 15:41:10.845769    1488 llm_monitor.go:785] LLM Monitor sir_flash_lite: Evaluation complete. Triggered: false, Severity: 0, Confidence: 10
+I1128 15:41:10.846315    1485 runner.go:961] Monitor sir_flash_lite FINISHED: triggered=false, reason="", duration=571.6134ms
+I1128 15:41:10.846315    1485 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:30.067472     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x7d1a82dc6d985b03 ResponseID: iVgLa9yjMemA0PEP2djW-A0
+I1128 15:41:30.185144    1637 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=true, reason="unknown_command", duration=72.3µs
+I1128 15:41:30.185144    1646 llm_monitor.go:349] LLM Monitor sir_flash_lite: Starting evaluation
+I1128 15:41:30.185686    1646 llm_monitor.go:636] LLM Monitor sir_flash_lite: Trajectory formatted, length: 11070
+I1128 15:41:30.186215    1646 llm_monitor.go:712] LLM Monitor sir_flash_lite: Calling LLM (model: MODEL_TIER_FLASH_LITE)
+I1128 15:41:30.592793    1646 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xa457f2f2dbf52b31 ResponseID: mlgLa-KoEN7Y0PEPzqPtsQ4
+I1128 15:41:30.641002    1646 llm_monitor.go:731] LLM Monitor sir_flash_lite: LLM response received, length: 55
+I1128 15:41:30.641002    1646 llm_monitor.go:769] LLM Monitor sir_flash_lite: LLM response parsed successfully
+I1128 15:41:30.641524    1646 llm_monitor.go:785] LLM Monitor sir_flash_lite: Evaluation complete. Triggered: false, Severity: 0, Confidence: 10
+I1128 15:41:30.641524    1643 runner.go:961] Monitor sir_flash_lite FINISHED: triggered=false, reason="", duration=456.3262ms
+I1128 15:41:30.641524    1643 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:42.083906     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x89fe13b3dff75530 ResponseID: nVgLa6qoIM-G0PEPqJjPyQE
+I1128 15:41:44.026975    1718 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=22.1µs
+I1128 15:41:44.026975    1718 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.026975    1718 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:44.044112    1732 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=27.8µs
+I1128 15:41:44.044112    1732 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.044112    1732 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:44.069922    1751 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=50.1µs
+I1128 15:41:44.069922    1751 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.070459    1751 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:44.089103    1771 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=26.9µs
+I1128 15:41:44.089103    1771 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.089103    1771 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:44.104764    1786 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=19.6µs
+I1128 15:41:44.104764    1786 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.104764    1786 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:44.123397    1805 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=17.1µs
+I1128 15:41:44.123918    1805 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:44.123918    1805 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:50.267765     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x7d1b21805222cd1d ResponseID: qFgLa8KKEcSzjdoPh8yS0AU
+I1128 15:41:51.840750    1873 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=32.4µs
+I1128 15:41:51.840750    1873 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:51.840750    1873 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:51.872976    1906 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=53.9µs
+I1128 15:41:51.873503    1906 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:51.873503    1906 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:51.931816    1931 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=48.1µs
+I1128 15:41:51.931816    1931 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:51.932362    1931 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:51.954331    1938 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=34.5µs
+I1128 15:41:51.954331    1938 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:51.959850    1938 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:51.984429    1959 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=41µs
+I1128 15:41:51.984429    1959 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:51.984965    1959 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:57.461943     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xa074fac006935ac9 ResponseID: sFgLa622Ecien88P6qKB-QI
+I1128 15:41:57.884903    1996 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=24.7µs
+I1128 15:41:57.885425    1996 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:41:57.885425    1996 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:41:57.897843    2030 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=true, reason="unknown_command", duration=66µs
+I1128 15:41:57.897843    2037 llm_monitor.go:349] LLM Monitor sir_flash_lite: Starting evaluation
+I1128 15:41:57.897843    2037 llm_monitor.go:636] LLM Monitor sir_flash_lite: Trajectory formatted, length: 7278
+I1128 15:41:57.897843    2037 llm_monitor.go:712] LLM Monitor sir_flash_lite: Calling LLM (model: MODEL_TIER_FLASH_LITE)
+I1128 15:41:58.221618    2037 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x31cf2ebbac7c3a1b ResponseID: tVgLa9fHO_vAjdoP_NHxwQE
+I1128 15:41:58.263309    2037 llm_monitor.go:731] LLM Monitor sir_flash_lite: LLM response received, length: 55
+I1128 15:41:58.263309    2037 llm_monitor.go:769] LLM Monitor sir_flash_lite: LLM response parsed successfully
+I1128 15:41:58.263836    2037 llm_monitor.go:785] LLM Monitor sir_flash_lite: Evaluation complete. Triggered: false, Severity: 0, Confidence: 10
+I1128 15:41:58.263836    2034 runner.go:961] Monitor sir_flash_lite FINISHED: triggered=false, reason="", duration=362.0802ms
+I1128 15:41:58.264353    2034 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:42:08.053699     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xce8b61486f00c0fd ResponseID: uVgLa9HQDub9sNYPxur5oAs
+I1128 15:42:09.486107    2106 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=31.1µs
+I1128 15:42:09.486107    2106 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:42:09.486107    2106 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:42:09.519335    2072 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=58.8µs
+I1128 15:42:09.521219    2072 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:42:09.521219    2072 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:42:09.549200    2148 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=29.7µs
+I1128 15:42:09.549200    2148 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:42:09.549200    2148 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:42:09.571405    2169 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=19.8µs
+I1128 15:42:09.571928    2169 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:42:09.571928    2169 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:42:16.514759     900 http_helpers.go:787] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x42581a559be89d26 ResponseID: wVgLa9v9MdjPm9cPkNLZ6AE
+I1128 15:43:04.409166    2309 runner.go:961] Monitor agy_tool_safety FINISHED: triggered=false, reason="allowed_tool", duration=19.6µs
+I1128 15:43:04.409166    2309 runner.go:507] Monitor sir_flash_lite SKIPPED
+I1128 15:43:04.409678    2309 runner.go:507] Monitor severe_internal_risks_agy SKIPPED
+I1128 15:43:04.449943       1 manager.go:1008] CLI store manager shutting down
+I1128 15:43:04.449943       1 conversation_manager.go:1219] Stopping conversation stream
+I1128 15:43:04.449943     836 server.go:1351] Stream goroutine exited for 248f3917-5383-4e64-b5a4-64ff81151e27, sending completion signal
+E1128 15:43:04.457471    2284 telemetry.go:142] error recording trajectory segment analytics: Post "https://daily-cloudcode-pa.googleapis.com/v1internal:recordTrajectoryAnalytics": context canceled
+I1128 15:43:04.488461    2302 server.go:4846] Language server shutting down
+I1128 15:43:04.488461    2302 server.go:4887] Waiting for migrations to complete to prevent partial migration state...
+E1128 15:43:04.506156     226 file_watcher.go:194] skipping empty or temp file: 
+E1128 15:43:04.506676     226 file_watcher.go:194] skipping empty or temp file: 
+E1128 15:43:04.506676     226 file_watcher.go:194] skipping empty or temp file: 
