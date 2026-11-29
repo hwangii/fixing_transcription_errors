@@ -4,7 +4,14 @@
 *   2. the resume append is no longer -capture-d;
 *   3. with save_blocks, every task in Block_key.dta must have its block file
 *      after the parallel run (exit 459 otherwise), so a failed task -- even one
-*      returning r(3) -- can never be saved as a complete result.
+*      returning r(3) -- can never be saved as a complete result;
+*   4. (2026-11-29) no step relies on listing block_dir with Mata dir(), which
+*      returns at most 10,000 files (bpl 17 has 10,479): the completeness
+*      check, the resume's done-task detection and the resume's append build
+*      each task's file name from Block_key as the worker does and check that
+*      exact file; the pre-run cleanup lists and deletes until none remain.
+*      In the original, a resumed birthplace with > 10,000 block files would
+*      silently lose tasks.
 *! version 2.4.0  04feb2026
 *  Based on pairing.ado by Jacob Conway, jcconway@stanford.edu
 *  Modified for memory-efficient chunked cross-joins on large datasets
@@ -127,13 +134,19 @@ if `"`resume'"'=="" {
 if `"`save_blocks'"'!="" | `"`example_block'"'!="" {
     mata: st_local("exists", strofreal(direxists(`"`block_dir'"')))
     if `exists' {
-        mata: _to_remove = dir(`"`block_dir'"', "files", `"`block_prefix'*.dta"')
-        mata: st_local("n_to_remove", strofreal(rows(_to_remove)))
-        forval _fi = 1/`n_to_remove' {
-            mata: st_local("_rfile", _to_remove[`_fi'])
-            rm `"`block_dir'/`_rfile'"'
+        * v26 (2026-11-29): Mata dir() returns at most 10,000 files, so list and
+        * delete again until the folder holds no block files (the original made
+        * one pass and could leave stale files behind)
+        local n_to_remove = 1
+        while `n_to_remove' > 0 {
+            mata: _to_remove = dir(`"`block_dir'"', "files", `"`block_prefix'*.dta"')
+            mata: st_local("n_to_remove", strofreal(rows(_to_remove)))
+            forval _fi = 1/`n_to_remove' {
+                mata: st_local("_rfile", _to_remove[`_fi'])
+                rm `"`block_dir'/`_rfile'"'
+            }
+            mata: mata drop _to_remove
         }
-        mata: mata drop _to_remove
     }
     else mkdir `"`block_dir'"'
     qui cd `"`cwd'"'
@@ -749,51 +762,24 @@ else {
     * Resume from partially completed run
     use `"`block_dir'/`block_prefix'_key.dta"', clear
 
-    * Get existing files via Mata to avoid Stata's "too many filenames" r(134) limit
-    mata: _existing_files = dir(`"`block_dir'"', "files", `"`block_prefix'*.dta"')
-    mata: st_local("n_existing_files", strofreal(rows(_existing_files)))
-
-    * Remove already-completed tasks from to-do list
-    local n_completed = 0
-    forval _fi = 1/`n_existing_files' {
-        mata: st_local("file", _existing_files[`_fi'])
-
-        * Skip special files (key, precommands, processed)
-        if "`file'" == "`block_prefix'_key.dta" continue
-        if "`file'" == "`block_prefix'1_precommands.dta" continue
-        if "`file'" == "`block_prefix'1_processed.dta" continue
-
-        * Try to match merged block pattern: Block{N}_merged.dta
-        if regexm("`file'", "^`block_prefix'([0-9]+)_merged\.dta$") {
-            local bnum = regexs(1)
-            qui count if block_number == `bnum' & _is_merged == 1
-            if `r(N)' > 0 {
-                qui drop if block_number == `bnum' & _is_merged == 1
-                local n_completed = `n_completed' + 1
-            }
-        }
-        * Try to match split block pattern: Block{N}_{C}.dta
-        else if regexm("`file'", "^`block_prefix'([0-9]+)_([0-9]+)\.dta$") {
-            local bnum = regexs(1)
-            local cnum = regexs(2)
-            qui count if block_number == `bnum' & chunk_num == `cnum' & _is_merged == 0
-            if `r(N)' > 0 {
-                qui drop if block_number == `bnum' & chunk_num == `cnum' & _is_merged == 0
-                local n_completed = `n_completed' + 1
-            }
-        }
-        * Try to match unsplit block pattern: Block{N}.dta
-        else if regexm("`file'", "^`block_prefix'([0-9]+)\.dta$") {
-            local bnum = regexs(1)
-            * For unsplit blocks, chunk_num is 1 and not merged
-            qui count if block_number == `bnum' & chunk_num == 1 & _is_merged == 0
-            if `r(N)' > 0 {
-                qui drop if block_number == `bnum' & chunk_num == 1 & _is_merged == 0
-                local n_completed = `n_completed' + 1
-            }
-        }
+    * v26 (2026-11-29): a task is done if ITS file exists, the name built from
+    * Block_key exactly as the worker builds it (merged: Block{b}_merged; split:
+    * Block{b}_{chunk}; else Block{b}). The original listed the folder with
+    * Mata dir(), which returns at most 10,000 files (observed: bpl 17 has
+    * 10,479), so tasks past the cap were never seen.
+    qui gen str244 _v26_fname = cond(_is_merged == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_merged", ///
+        cond(_is_split == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_" + string(chunk_num, "%12.0f"), ///
+        "`block_prefix'" + string(block_number, "%12.0f"))) + ".dta"
+    qui gen byte _v26_have = 0
+    forval _ti = 1/`=_N' {
+        local _f = _v26_fname[`_ti']
+        cap confirm file `"`block_dir'/`_f'"'
+        if !_rc qui replace _v26_have = 1 in `_ti'
     }
-    mata: mata drop _existing_files
+    qui count if _v26_have
+    local n_completed = r(N)
+    qui drop if _v26_have
+    drop _v26_fname _v26_have
     local N_tasks = _N
     di as text "Resuming: found `n_completed' completed tasks, `N_tasks' tasks remaining"
 
@@ -849,26 +835,17 @@ if `"`save_blocks'"' != "" {
     preserve
     qui use `"`block_dir'/`block_prefix'_key.dta"', clear
     local _n_tasks_all = _N
-    mata: _chk_files = dir(`"`block_dir'"', "files", `"`block_prefix'*.dta"')
-    mata: st_local("n_chk", strofreal(rows(_chk_files)))
-    forval _ci = 1/`n_chk' {
-        mata: st_local("file", _chk_files[`_ci'])
-        if regexm("`file'", "^`block_prefix'([0-9]+)_merged\.dta$") {
-            local bnum = regexs(1)
-            qui drop if block_number == `bnum' & _is_merged == 1
-        }
-        else if regexm("`file'", "^`block_prefix'([0-9]+)_([0-9]+)\.dta$") {
-            local bnum = regexs(1)
-            local cnum = regexs(2)
-            qui drop if block_number == `bnum' & chunk_num == `cnum' & _is_merged == 0
-        }
-        else if regexm("`file'", "^`block_prefix'([0-9]+)\.dta$") {
-            local bnum = regexs(1)
-            qui drop if block_number == `bnum' & chunk_num == 1 & _is_merged == 0
-        }
+    * Each task's own file, named as the worker names it; confirm file per
+    * task (a Mata dir() listing stops at 10,000 files -- 2026-11-29)
+    qui gen str244 _v26_fname = cond(_is_merged == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_merged", ///
+        cond(_is_split == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_" + string(chunk_num, "%12.0f"), ///
+        "`block_prefix'" + string(block_number, "%12.0f"))) + ".dta"
+    local _n_missing = 0
+    forval _ti = 1/`_n_tasks_all' {
+        local _f = _v26_fname[`_ti']
+        cap confirm file `"`block_dir'/`_f'"'
+        if _rc local ++_n_missing
     }
-    mata: mata drop _chk_files
-    local _n_missing = _N
     restore
     if `_n_missing' > 0 {
         di as error "pairing_chunked_gtools: `_n_missing' of `_n_tasks_all' tasks have no block file in `block_dir' (parallel rc = `_pll_rc'); stopping"
@@ -881,34 +858,24 @@ if `"`save_blocks'"' != "" {
 * In Stata 15 inside a program, `clear` may leave no dataset in use, causing
 * the first `append using` to give r(3). Using `use` avoids this.
 if "`resume'"=="resume" {
-    qui cd `"`block_dir'"'
-    * Build list of all completed task files to append
-    * Use Mata to list files (avoids "too many filenames" r(134) limit)
-    mata: _all_files = dir(`"`block_dir'"', "files", `"`block_prefix'*.dta"')
-    mata: st_local("n_all_files", strofreal(rows(_all_files)))
-    local _resume_loaded = 0
-    forval _fi = 1/`n_all_files' {
-        mata: st_local("file", _all_files[`_fi'])
-        * Skip special files
-        if "`file'" == "`block_prefix'_key.dta" continue
-        if "`file'" == "`block_prefix'1_precommands.dta" continue
-        if "`file'" == "`block_prefix'1_processed.dta" continue
-        * Use `use` for the first file to establish a valid dataset state,
-        * then `append` for subsequent files
-        if !`_resume_loaded' {
-            qui use `"`block_dir'/`file'"', clear
-            local _resume_loaded = 1
-        }
-        else {
-            * v26: an unreadable task file must stop the resume (was -cap-)
-            qui append using `"`block_dir'/`file'"'
-        }
+    * v26 (2026-11-29): append each task's own file, by the name the worker
+    * gives it (see the resume step above), for EVERY task in Block_key --
+    * not a Mata dir() listing, which stops at 10,000 files and so silently
+    * dropped tasks; and no -cd- into block_dir. The completeness check above
+    * has already confirmed that every file exists.
+    qui use `"`block_dir'/`block_prefix'_key.dta"', clear
+    qui gen str244 _v26_fname = cond(_is_merged == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_merged", ///
+        cond(_is_split == 1, "`block_prefix'" + string(block_number, "%12.0f") + "_" + string(chunk_num, "%12.0f"), ///
+        "`block_prefix'" + string(block_number, "%12.0f"))) + ".dta"
+    mata: _v26_names = st_sdata(., "_v26_fname")
+    local _n_app = _N
+    forval _ti = 1/`_n_app' {
+        mata: st_local("file", _v26_names[`_ti'])
+        if `_ti' == 1 qui use `"`block_dir'/`file'"', clear
+        else          qui append using `"`block_dir'/`file'"'
     }
-    mata: mata drop _all_files
-    if !`_resume_loaded' {
-        * No block files found at all - ensure clean state
-        clear
-    }
+    mata: mata drop _v26_names
+    if `_n_app' == 0 clear
 }
 
 * Note: With merged small blocks, all tasks go through parallel processing

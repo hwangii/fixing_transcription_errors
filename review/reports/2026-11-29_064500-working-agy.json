@@ -1,0 +1,36 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [],
+  "review_limits": [
+    "Read-only static review of the uncommitted diff in LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado; Stata was not executed and external data on F:/Deaglan/Census_Transcriptions was not inspected.",
+    "No paper draft was supplied; claims-vs-code was evaluated only against in-code comments and documentation."
+  ],
+  "summary": "The uncommitted change in LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado replaces single-pass Mata dir() directory listings (which silently truncate at 10,000 files) with iterative deletion during pre-run cleanup and direct per-task filename construction from Block_key.dta during resume detection, post-run completeness verification, and resume appending. All four hunks were traced for Stata macro expansion, string formatting, dataset-in-memory preservation across use/append, and empty-task edge cases; no defects were found.",
+  "verified_clean": [
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:140-149 loops while `n_to_remove' > 0 around mata: _to_remove = dir(...), deleting each batch of up to 10,000 matching .dta files and dropping _to_remove until rows(_to_remove) == 0 (where forval _fi = 1/0 executes 0 times in Stata).",
+      "item": "Iterative pre-run block file cleanup beyond Mata dir()'s 10,000-file cap"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:770-772, 840-842, and 867-869 construct _v26_fname using cond(_is_merged == 1, ..., cond(_is_split == 1, ..., ...)) + \".dta\" with string(..., \"%12.0f\"), matching the worker's if is_merged / else if is_split / else outfile naming at lines 638-646 and 702 without leading spaces or scientific notation.",
+      "item": "Exact correspondence between Block_key task filename construction and parallel worker output filenames"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:773-783 checks cap confirm file for each row in Block_key.dta, counts and drops completed tasks, and drops temporary variables _v26_fname and _v26_have so the remaining in-memory dataset preserves the Block_key.dta schema expected by parallel do (or triggers clear at line 825 when 0 tasks remain).",
+      "item": "Resume completed-task detection and schema preservation"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:834-854 verifies within preserve/restore that every task row in Block_key.dta has its corresponding .dta file on disk and exits with rc 459 if any file is missing, before saving output or deleting resume tempfiles.",
+      "item": "Post-parallel completeness check across all tasks in Block_key.dta"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:860-879 copies _v26_fname into Mata vector _v26_names via st_sdata(., \"_v26_fname\") before use ..., clear on _ti == 1 overwrites Block_key.dta in Stata memory, appends all _n_app task files in deterministic Block_key order without capture or cd side effects, drops _v26_names, and clears memory if _n_app == 0.",
+      "item": "Resume append across >10,000 task files without Mata dir() truncation or working-directory mutation"
+    }
+  ]
+}
