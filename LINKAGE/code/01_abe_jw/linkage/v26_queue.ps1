@@ -57,6 +57,10 @@ $lcodeS = $lcode -replace '\\', '/'
 $abejwS = $AbeJw -replace '\\', '/'
 $status = Join-Path $LogDir 'v26_queue_status.txt'
 foreach ($p in $driver, $Stata, $LogDir, $AbeJw, (Join-Path $lcode 'shared\paths.do')) { if (-not (Test-Path $p)) { throw "not found: $p" } }
+# powershell -File passes "-Tags old,new" as ONE string, "old,new" (tested
+# 2026-12-09), so split on commas
+$Tags = @($Tags | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($Tags.Count -eq 0) { throw "no tags" }
 foreach ($t in $Tags) { if ($t -notin 'old', 'new', 'tgt') { throw "bad tag: $t" } }
 
 # The queue runs prep and match only. The four v26 clean_names files come from a
