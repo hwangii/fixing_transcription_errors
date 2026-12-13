@@ -385,7 +385,12 @@ function Invoke-AgyReview {
     # offered and both accepted a test prompt; Argon was picked because agy's
     # "Orchestrator" is labelled Argon, which suggests it is the flagship -- a
     # guess from the naming, not a documented ranking.
-    $agyModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gemini-4-argon-high" } else { $Model }
+    #
+    # 2026-12-13: gemini-4-argon-high is no longer offered (failed 12-09 and
+    # 12-13 with "not recognized"); Argon now appears only as "Orchestrator
+    # (Argon)". Hydrogen, the other model accepted on 11-17, replaces it; the
+    # 12-09 and 12-13 reruns with Hydrogen both returned full reports.
+    $agyModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gemini-4-hydrogen-xhigh" } else { $Model }
     $agyLog   = Join-Path $Reports "$baseName-agy.log"
     $args = @("-p", $pointer, "--mode", "plan",
               "--json-schema", $SchemaF, "--output-format", "json",

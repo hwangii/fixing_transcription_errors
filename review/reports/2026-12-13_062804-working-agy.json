@@ -1,0 +1,87 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "Compare LINKAGE/code/01_abe_jw/v26_score_jw_links.do:404, 425-429 against MATCHING/score_v26_fs_links.do:324 and LINKAGE/notes/truth_file_provenance.md:40-54; run the truth-coverage-by-cell check proposed in LINKAGE/notes/truth_file_provenance.md:52-54 (comparing presence in mlp_training1930_1940.dta across the Sec 4.3 cells).",
+      "id": "familysearch-truth-selection-caveat-missing",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:226-250, 298-314, 404, 425-429",
+      "severity": "major",
+      "suggested_fix": "Update the explanatory note at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:404 to add the selection caveat from MATCHING/score_v26_fs_links.do:324 (stating that the truth set comes from FamilySearch user profile attachments covering ~36.7% of sample men, which may favor versions using FamilySearch-aligned names such as the ML model over Ancestry), and clarify that Contradicted / (verified + contradicted) conditions on truth-covered records rather than all links.",
+      "title": "Truth-file validation omits FamilySearch-profile selection caveat that favors ML over Ancestry",
+      "what_the_code_does": "Lines 226-250 and 298-314 evaluate every JW vintage against $D_TRUTH/mlp_training1930_1940.dta (36,690,338 FamilySearch-profile attachments) and write rows labeled 'Verified correct', 'Unverifiable', 'Directly contradicted', 'Contradicted / (verified + contradicted) (%)', and 'Recall (%)' (lines 425-429). Line 404 states only that 'Verified/contradicted are against the FamilySearch-profile sample and cover only links it reaches', omitting the explicit bias warning carried by MATCHING/score_v26_fs_links.do:324 even though LINKAGE/notes/truth_file_provenance.md:40-50 documents that users find attached records via FamilySearch's index and that the ML model agrees with FamilySearch far more often than Ancestry on target records (52% vs 14%).",
+      "why_it_matters": "Because truth-set attachment probability can depend on whether FamilySearch's reading is usable, conditioning 'Verified correct', 'Recall (%)', and 'Contradicted / (verified + contradicted) (%)' on the ~18.7M truth-covered men out of 51.04M can mechanically flatter New (v26) and Target-only (v26) relative to Old (v26) and makes truth-covered error rates non-representative of the full population."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "After the v26 JW queue completes, run LINKAGE/code/01_abe_jw/v26_score_jw_links.do and compare sv vs sva and nv vs nva across Old (v26), New (v26), and Target-only (v26) on Target records (analogous to MATCHING/results/v26_linkage_abe.md:32-35), and decompose link-set changes following LINKAGE/code/01_abe_jw/linkage_analysis.do:303-429 and replication/diagnostics/validation_fixed_initials.do.",
+      "id": "mi-validation-and-composition-confounding",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:161-165, 316-337, 404, 421-424",
+      "severity": "major",
+      "suggested_fix": "Explicitly state in the generated report header at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:404 that 'Share validated, MI (%)' reflects both link-quality differences and changes in the linked sample (nv) plus ML re-reading of the 1940 middle initial, and consider reporting kept/added/removed pair transitions (or MI validation on common links) so composition and non-target uniqueness-competition effects can be separated.",
+      "title": "Own-MI validation and Panel-A-only scoring conflate link accuracy with sample shifts and changed 1940 initials",
+      "what_the_code_does": "Lines 316-330 compute sv ('Share validated, MI (%)') after 'keep if mi1930 != \"\" & mi1940 != \"\"' using each vintage's own 1940 initial (Ancestry's mi26_old for Old, ML's mi26_new for New, and mi26_tgt for Target-only), so both the denominator nv and the 1940 middle-initial instrument change across columns. Unlike LINKAGE/code/01_abe_jw/linkage_analysis.do:298-429, the script omits Panel B (added, removed, changed, and unchanged pairs), so shifts in Target and Non-target columns (including spillover via global uniqueness in v26_run_full_census_match.do Stages 3-4) are not decomposed.",
+      "why_it_matters": "On target records, improvements in sv mix genuine link precision gains with selection into who links with two non-empty initials and with ML replacing Ancestry's noisy 1940 initial (in the ABE counterpart MATCHING/results/v26_linkage_abe.md:32-35, switching only the 1940 MI instrument raises target sv from 75.70% to 83.32% while nv doubles). Even the fixed-yardstick row sva still compares across shifting linked subsets (nva) rather than a fixed pair set."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "claims-vs-code",
+      "how_to_check": "Compare LINKAGE/code/01_abe_jw/v26_score_jw_links.do:403, 423-424 against lines 317-337, MATCHING/score_v26_links.do:297, LINKAGE/code/01_abe_jw/ado/pairing_chunked_gtools_v26.ado:1-14, and review/status_v26_jw_2026-12-09.md:38-40.",
+      "id": "report-header-and-mi-label-understate-differences",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:28-29, 317-337, 403-404, 423-424",
+      "severity": "minor",
+      "suggested_fix": "Update LINKAGE/code/01_abe_jw/v26_score_jw_links.do:403 to document the v26 input fixes (00655/00656, 143 birthplaces vs 139, abeclean 0.26 removing the 'marshall' bug, InvalidPred blanking, raw-name fallback) and the pairing_chunked_gtools_v26.ado worker-failure and >10,000-file resume fixes (noting no original JW logs survive), and rename lines 423-424 to 'Share validated, paper Ancestry MI (%)' and 'Links with both initials, paper Ancestry MI'.",
+      "title": "Report header omits input/matcher differences from paper JW, and 'Ancestry 1940 MI' label omits 1930 MI change",
+      "what_the_code_does": "Line 403 describes the three v26 columns as 'the same matcher rerun on machine A's v26 inputs (review/handoff_jw_v26_data_machineB.md)', omitting the input-build fixes documented in MATCHING/score_v26_links.do:297 (extract 00450/139 bpls vs 00656/143 bpls, pre-0.25 abeclean 'marshall' defect, InvalidPred blanking, raw fallback) as well as the >10,000-file dir()-cap and failed-worker bugfixes in pairing_chunked_gtools_v26.ado:1-14 (review/status_v26_jw_2026-12-09.md:38-40). Separately, lines 423-424 label sva/nva 'Ancestry 1940 MI', whereas lines 333-337 also switch 1930 from clean_names_1930_v26 (mi1930_v26) to clean_names_1930_old (mi1930_p).",
+      "why_it_matters": "Readers comparing Old (paper) against Old (v26) in LINKAGE/results/v26_linkage_jw.md can misattribute differences caused by extract changes, abeclean 0.26, or matcher bugfixes solely to target/model inputs, and readers of the 'Ancestry 1940 MI' row can overlook why nva/sva differ slightly from nv/sv in Old (v26) due to the 1930 initial switch."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Inspect LINKAGE/code/01_abe_jw/v26_score_jw_links.do:68-70, 89, 398 and search LINKAGE/code/00_run_all_tables.do and replication/run_machineB.do for v26_score_jw_links or v26_linkage_jw.md.",
+      "id": "hardcoded-bootstrap-and-unwired-scorer",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:68-70, 89, 398-399, LINKAGE/code/00_run_all_tables.do:42-50, replication/run_machineB.do:44-86",
+      "severity": "minor",
+      "suggested_fix": "Guard 'capture mkdir \"$LCODE/../results\"' at line 398 with 'if `full_run'' so partial runs do not create an empty tracked results directory, and once v26 JW finishes, register v26_score_jw_links.do and its output in replication/README.md (and LINKAGE/DOCUMENTATION.md) with input provenance/checksums if v26 JW numbers are cited in the paper or slides.",
+      "title": "Hardcoded Windows fallback paths, side-effect mkdir on partial runs, and scorer not wired into replication master",
+      "what_the_code_does": "Lines 68-69 default $ROOT and $LCODE to hardcoded Windows paths on machine B ('F:/Deaglan/Census_Transcriptions', 'F:/github_repos/fixing_transcription_errors/LINKAGE/code') before calling paths.do; line 398 unconditionally runs 'capture mkdir \"$LCODE/../results\"' even when !full_run writes only to $OUT/v26_linkage_jw_partial.md (lines 89-90); and neither LINKAGE/code/00_run_all_tables.do nor replication/run_machineB.do invokes v26_score_jw_links.do or preflights its v26 inputs.",
+      "why_it_matters": "An external replicator running without pre-set globals fails in paths.do (exit 601), partial runs leave an empty LINKAGE/results/ folder in the repo, and running the documented machine-B master does not reproduce LINKAGE/results/v26_linkage_jw.md."
+    }
+  ],
+  "review_limits": [
+    "No paper or slides draft was supplied; claims-vs-code could inspect only comments, internal logic, and markdown/labels generated inside LINKAGE/code/01_abe_jw/v26_score_jw_links.do rather than manuscript text.",
+    "Neither the gitignored Stata datasets under F:/Deaglan/Census_Transcriptions nor Stata 15 execution were available/run in this review, so runtime behavior, _merge==1 counts on clean_names_1940_v26_<t>.dta, and whether _d30/_d40 equal zero on the actual link files are inferred from source.",
+    "The gated paper JW figures ($OUT_TABLES/linkage_table_abe_jw*.tex) live outside the git repository and could not be read directly to cross-check p_sv_* and p_* constants, though internal additivity and recall-denominator consistency with MATCHING/results/v26_linkage_abe.md were verified by calculation.",
+    "Untracked .claude/worktrees/status-v26-jw-2026-12-10 was confirmed clean relative to HEAD, and existing reports in review/reports/ were excluded from inspection to preserve reviewer independence."
+  ],
+  "summary": "The two uncommitted working-tree changes—LINKAGE/code/01_abe_jw/v26_score_jw_links.do and the default agy model update in review/Run-Review.ps1—are mechanically sound in Stata/PowerShell syntax, truth-set partitioning, empty-string MI guards, and gate checks against linkage_analysis.do. The most important issues to address before publishing numbers from LINKAGE/results/v26_linkage_jw.md are identification and interpretation caveats: the FamilySearch-profile truth comparison lacks the selection-bias caveat favoring FamilySearch-aligned transcriptions (the ML model), and the own-MI share-validated comparisons conflate link precision with sample composition and changed 1940 initials without a transition decomposition.",
+  "verified_clean": [
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:49-65 validates tags against old/new/tgt, canonicalizes tag order to prevent column shifting, computes full_run, and lines 89-90 route partial runs to $OUT/v26_linkage_jw_partial.md rather than overwriting tracked LINKAGE/results/v26_linkage_jw.md; lines 93-102 preflight every input with confirm file before starting.",
+      "item": "Vintage argument parsing, canonical column ordering, and partial-run output isolation"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:227-250 deduplicates and asserts _N == 36690338 with isid on both histid1930 and histid1940, keeps the full 36.69M truth set in true_by1930 and sample-restricted truth pairs in true_pairs_<s>/true_by1940, and lines 298-314 compute mutually exclusive two-sided unv/ver/con (asserted to sum to _N) and recall identically to LINKAGE/code/01_abe_jw/linkage_analysis.do:238-258 and MATCHING/score_v26_links.do:203-219.",
+      "item": "Two-sided ground-truth classification and recall calculation"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:326, 334 both filter with != \"\" on both 1930 and 1940 initials prior to counting matches, preventing \"\" == \"\" inflation; lines 154-160 and 204-216 align with LINKAGE/code/01_abe_jw/linkage/v26_00_merge_names_to_census.do:83-88 (where mi is renamed from mi_true_cleaned for new/tgt); lines 270-281 assert every v26 link endpoint belongs to v26 1930/1940 men.",
+      "item": "Empty-string middle-initial guards, v26 initial variable alignment, and v26 link endpoint assertions"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:106-144, 349-387 check exact integers for N_*, ver, unv, con, 2-dp agreement for rate, sv, recall, and full == restr + non partitioning across all combos before writing output (exit 9 on failure). Cross-checking p_n_*, p_rate_*, p_ver_*, p_unv_*, p_con_*, and p_recall_* against MATCHING/results/v26_linkage_abe.md and MATCHING/nontarget_from_tables.py confirms arithmetic additivity and an implied truth-pair denominator matching ABE exact across full, restr, and non samples.",
+      "item": "Paper-column regression gates and partition checks"
+    },
+    {
+      "evidence": "review/Run-Review.ps1:388-393 updates the default $agyModel from 'gemini-4-argon-high' to 'gemini-4-hydrogen-xhigh', which matches the regex '-(low|medium|high|xhigh|max)$' at line 407 so --effort is omitted as required.",
+      "item": "Uncommitted diff in review/Run-Review.ps1"
+    }
+  ]
+}
