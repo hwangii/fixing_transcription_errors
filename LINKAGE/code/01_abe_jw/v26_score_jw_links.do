@@ -90,12 +90,13 @@ if `full_run' local md "$LCODE/../results/v26_linkage_jw.md"
 else          local md "$OUT/v26_linkage_jw_partial.md"
 
 * Every input must exist before any work starts
-local inputs `"`names1930_p'"' `"`v26names'/clean_names_1930_v26.dta"' `"`sample_f'"' `"`true_links'"'
+* (outer compound quotes, so Stata strips those and keeps each path's own)
+local inputs `"`"`names1930_p'"' `"`v26names'/clean_names_1930_v26.dta"' `"`sample_f'"' `"`true_links'"'"'
 foreach c of local combos {
-    local inputs `inputs' `"`f_`c''"'
+    local inputs `"`inputs' `"`f_`c''"'"'
 }
 foreach t of local tags {
-    local inputs `inputs' `"`v26names'/clean_names_1940_v26_`t'.dta"'
+    local inputs `"`inputs' `"`v26names'/clean_names_1940_v26_`t'.dta"'"'
 }
 foreach f of local inputs {
     confirm file `"`f'"'
@@ -261,10 +262,20 @@ foreach c of local combos {
     quietly bysort histid1930: gen byte _d30 = _N > 1
     quietly bysort histid1940: gen byte _d40 = _N > 1
     quietly count if _d30
-    di "`c': links whose 1930 man has another link: " r(N)
+    local n30 = r(N)
+    di "`c': links whose 1930 man has another link: " `n30'
     quietly count if _d40
-    di "`c': links whose 1940 man has another link: " r(N)
+    local n40 = r(N)
+    di "`c': links whose 1940 man has another link: " `n40'
     drop _d30 _d40
+    * v26 links must be one-to-one, or "links" would not count linked men.
+    * The paper's files are left as linkage_analysis.do treats them.
+    * Exact duplicate rows count too: they were dropped above, so check n0
+    if substr("`c'", 1, 3) == "v26" & (`n30' > 0 | `n40' > 0 | `n0' != _N) {
+        di as error "`c': link file is not one-to-one; nothing written"
+        log close score
+        exit 9
+    }
     * Every v26 link must be between v26 men; a link outside them would mean
     * the wrong inputs were matched.
     if substr("`c'", 1, 3) == "v26" {

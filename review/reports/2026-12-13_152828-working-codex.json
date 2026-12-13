@@ -1,0 +1,37 @@
+{
+  "summary": "No number-changing defect was identified in the uncommitted code changes. The new v26 gate checks exact duplicate pairs and repeated identifiers on both census sides before scoring. The most useful remaining check is a Stata run confirming path-list parsing and the counts in the actual link files.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [],
+  "verified_clean": [
+    {
+      "item": "The v26 gate covers exact duplicate pairs and repeated endpoints.",
+      "evidence": "The script saves the raw row count, drops duplicate pairs, counts repeated 1930 and 1940 identifiers, and rejects v26 files if either endpoint count is positive or the raw count differs from `_N`: LINKAGE/code/01_abe_jw/v26_score_jw_links.do:257-277."
+    },
+    {
+      "item": "A failed v26 uniqueness check cannot replace the results Markdown.",
+      "evidence": "The gate exits at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:274-277; `file open md ..., write replace` occurs at line 410."
+    },
+    {
+      "item": "The preflight list includes the base inputs and each selected link and name file.",
+      "evidence": "The base paths are assigned at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:94, link and 1940 name paths are appended at lines 95-100, and each element is passed to `confirm file` at lines 101-103."
+    },
+    {
+      "item": "The reviewer model change preserves the explicit override.",
+      "evidence": "`$Model` remains the declared override at review/Run-Review.ps1:43; the new default applies only when it is blank, and the selected value is passed through `--model` at lines 320-321."
+    },
+    {
+      "item": "The changed gate does not alter classification or target selection for inputs that pass.",
+      "evidence": "The gate precedes pair saving at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:274-295; the full, target, and non-target scoring and classification remain at lines 300-354."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so manuscript claims could not be compared with the code. Claims-vs-code review was limited to the script’s own descriptions and output labels.",
+    "External Stata datasets and generated linkage tables were unavailable. The pipeline was not run, so actual duplicate counts, path-list parsing in Stata, and reported values could not be verified.",
+    "The untracked `.claude/worktrees/status-v26-jw-2026-12-10/` is a separate clean Git checkout. Its repository contents were not treated as uncommitted changes to the main checkout."
+  ]
+}
