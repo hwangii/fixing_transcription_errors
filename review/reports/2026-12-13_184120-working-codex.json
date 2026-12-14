@@ -1,0 +1,41 @@
+{
+  "summary": "The new ordering step checks the saved copies against its inputs, and the earlier 1930 macro-list defect has been fixed. The main remaining issue is provenance: the README attributes the checked-in checksums to the reordered IPUMS files, but the manifest records hashes from the earlier directory.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "ipums-manifest-hashes-earlier-files",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The manifest does not document the reordered files identified as sent to IPUMS",
+      "location": "replication/README.md:259, replication/hash_ipums_v26.py:23-25, replication/ipums_v26_manifest.md:3-9",
+      "what_the_code_does": "The README says the files in `for_ipums_v26/` have checksums in `ipums_v26_manifest.md`, and `DIR` now points to that directory. The existing manifest says its hashes were generated from `F:/enum_date/DATA/INTERMEDIATE`, before the reordered copies were introduced.",
+      "why_it_matters": "The checked-in hashes cannot establish the byte identity of the newly designated IPUMS inputs. Reordering and saving the copies changes their hashes even if every cell value is preserved.",
+      "how_to_check": "Compare the directory on line 3 of `replication/ipums_v26_manifest.md` with `DIR` in `replication/hash_ipums_v26.py`; once the new copies exist, run `python replication/hash_ipums_v26.py --check`.",
+      "suggested_fix": "Keep the earlier manifest identifiable as the earlier send. Record a separately versioned manifest for the exact reordered files sent to IPUMS, and point the README to that manifest."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The 1930 target list removes the 1940-only flag using a defined macro.",
+      "evidence": "`noflag` is defined before `: list prev - noflag`, and the result is checked for the flag in MATCHING/1k_order_for_ipums_v26.do:27-33."
+    },
+    {
+      "item": "The ordering step reloads each saved copy before checking column order and values.",
+      "evidence": "It opens `out`, compares `r(varlist)` with the desired order, checks the sort key, and runs `cf _all` against `in` in MATCHING/1k_order_for_ipums_v26.do:56-67."
+    },
+    {
+      "item": "The 1940 input combiner checks merge coverage and shared fields.",
+      "evidence": "Both inputs receive `isid histid`; the `merge 1:1` uses `assert(3)`, followed by equality assertions in MATCHING/1h_for_mlp1940_v26_combined.do:28-43."
+    },
+    {
+      "item": "The changed ordering step adds no sample restriction or linkage estimate.",
+      "evidence": "Its loop reorders columns, saves copies, and compares them with the inputs in MATCHING/1k_order_for_ipums_v26.do:38-68."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper claims could not be checked against code.",
+    "The external census files and IPUMS inputs were not inspected, and the Stata pipeline was not rerun. Record counts, actual hashes, and full runtime behavior remain unverified.",
+    "Untracked historical review reports and logs were read as artifacts; their earlier findings were not treated as evidence for this review."
+  ]
+}

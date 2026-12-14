@@ -1,0 +1,114 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "In Stata, run `local prev a name_true_cleaned_exists b`, then `local w : list prev - name_true_cleaned_exists`, then `display \"`w'\"` (prints `a name_true_cleaned_exists b`, unchanged); or inspect the log of `MATCHING/1k_order_for_ipums_v26.do` once the loop reaches `1930`.",
+      "id": "macrolist-subtract-treats-varname-as-macro",
+      "location": "MATCHING/1k_order_for_ipums_v26.do:24-25, MATCHING/1k_order_for_ipums_v26.do:41-45, replication/build_v26_machineA.do:50",
+      "severity": "blocker",
+      "suggested_fix": "Store the column name to exclude in a local macro before subtracting, and assert it was removed: `local drop_ex name_true_cleaned_exists` / `local want1930 : list prev - drop_ex` / `assert !`: list drop_ex in want1930'`. Also preflight that neither `for_ipums_v26/` output exists (and both inputs exist) before entering the write loop so a failure on the second year cannot strand the first year's output.",
+      "title": "`: list prev - name_true_cleaned_exists` treats the variable name as an empty macro, so 1930 always aborts with exit 9",
+      "what_the_code_does": "Line 24 executes `local want1930 : list prev - name_true_cleaned_exists` intending to remove the literal token `name_true_cleaned_exists` from `prev`. In Stata's `: list A - B` extended macro function (Stata 15 `macrolists.sthlp:71-78, 121-138`), both operands are local macro names, not literal strings. Because no local macro named `name_true_cleaned_exists` is defined, it expands to empty, so `want1930` keeps `name_true_cleaned_exists` (14 variables after line 25). Since `for_mlp1930_v26_combined.dta` has only 13 variables and no `name_true_cleaned_exists` (`MATCHING/1i_for_mlp1930_v26_combined.do:33`), `local seteq : list have === want1930` at line 41 evaluates to `0` and lines 42-45 exit with code 9.",
+      "why_it_matters": "Step 2c cannot complete: it saves the 18.7 GB 1940 file first and then aborts on 1930 with `exit 9`, leaving `for_ipums_v26/` half-written (so a fixed rerun will hit `exit 602` at lines 32-36 unless 1940 is moved aside first). Because `replication/build_v26_machineA.do:50` places `1k_order_for_ipums_v26` ahead of steps 3-8, a full v26 build aborts before independent verification, JW prep, ABE matching, and scoring."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Compare the input paths in `MATCHING/verify_mlp_v26_independent.do:25, 66, 165` (`for_mlp{1940,1930}_v26_combined.dta` directly under `INTERMEDIATE/`) against `DIR` in `replication/hash_ipums_v26.py:21` and the delivery folder in `replication/README.md:259` (`INTERMEDIATE/for_ipums_v26/`).",
+      "id": "step3-verifies-pre-step2c-files-not-delivery-copies",
+      "location": "replication/hash_ipums_v26.py:8-9, replication/hash_ipums_v26.py:21, replication/hash_ipums_v26.py:57-58, replication/README.md:240, replication/README.md:248-249, replication/build_v26_machineA.do:50, MATCHING/verify_mlp_v26_independent.do:66, MATCHING/verify_mlp_v26_independent.do:165",
+      "severity": "major",
+      "suggested_fix": "Point `MATCHING/verify_mlp_v26_independent.do:66` and `:165` at `\"`fi'for_ipums_v26/for_mlp1940_v26_combined.dta\"` and `\"`fi'for_ipums_v26/for_mlp1930_v26_combined.dta\"` (since step 2c already precedes step 3 in `replication/build_v26_machineA.do:50`), and update its header comment accordingly.",
+      "title": "`verify_mlp_v26_independent.do` still verifies `INTERMEDIATE/`, not the `for_ipums_v26/` files claimed to be checked by step 3",
+      "what_the_code_does": "`replication/build_v26_machineA.do:50` runs `1k_order_for_ipums_v26` (step 2c) immediately before `verify_mlp_v26_independent` (step 3); `replication/hash_ipums_v26.py:21, 57-58` hashes `F:/enum_date/DATA/INTERMEDIATE/for_ipums_v26` and writes into the manifest that those files were \"Built by `replication/build_v26_machineA.do` steps 1, 2, 2b and 2c (column order) and checked by step 3\" (\"the files `verify_mlp_v26_independent.do` checked\", lines 8-9; echoed in `replication/README.md:240`). However, `MATCHING/verify_mlp_v26_independent.do` was not updated: lines 66 and 165 still load `\"`fi'for_mlp1940_v26_combined.dta\"` and `\"`fi'for_mlp1930_v26_combined.dta\"` from the parent `INTERMEDIATE/` directory (steps 2 and 2b), never opening `for_ipums_v26/`.",
+      "why_it_matters": "The provenance statement in the IPUMS manifest and README is false as written: step 3 never reads the files hashed by `hash_ipums_v26.py` and sent to IPUMS. Together with `cf-checks-memory-not-saved-output`, no verification step in `build_v26_machineA.do` ever reads `for_ipums_v26/for_mlp{1930,1940}_v26_combined.dta` back from disk."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Read `replication/ipums_v26_manifest.md:3-9` (still lists `from F:/enum_date/DATA/INTERMEDIATE` and `steps 1, 2 and 2b`) and run `python replication/hash_ipums_v26.py --check`.",
+      "id": "ipums-manifest-out-of-sync-with-hash-script",
+      "location": "replication/hash_ipums_v26.py:21, replication/README.md:240, replication/README.md:259, replication/ipums_v26_manifest.md:3-9",
+      "severity": "major",
+      "suggested_fix": "After fixing `MATCHING/1k_order_for_ipums_v26.do` and completing step 2c (and updated step 3), regenerate `replication/ipums_v26_manifest.md` via `python replication/hash_ipums_v26.py --force` before committing/sending, and confirm `python replication/hash_ipums_v26.py --check` exits 0.",
+      "title": "`ipums_v26_manifest.md` still records pre-step-2c `INTERMEDIATE/` checksums while `hash_ipums_v26.py` and `README.md` point to `for_ipums_v26/`",
+      "what_the_code_does": "`replication/hash_ipums_v26.py:21` now defaults `DIR` to `F:/enum_date/DATA/INTERMEDIATE/for_ipums_v26`, and `replication/README.md:259` states that the step-2c files in `for_ipums_v26/` have their checksums in `ipums_v26_manifest.md` (verified by `python replication/hash_ipums_v26.py --check`, line 240). Yet `replication/ipums_v26_manifest.md:3-9` was not updated and still holds the 2026-11-27 SHA-256 digests from `F:/enum_date/DATA/INTERMEDIATE` (steps 1, 2, and 2b).",
+      "why_it_matters": "Reordering columns and re-saving changes the `.dta` header and timestamp bytes, so `python replication/hash_ipums_v26.py --check` will exit 1 (`missing` before step 2c completes, or `CHANGED` for both files afterward), leaving the tracked manifest contradicting the README and the files actually delivered to IPUMS."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "Inspect lines 37-57 of `MATCHING/1k_order_for_ipums_v26.do` (no `use \"`out'\"` occurs between `save \"`out'\"` and `cf _all using \"`in'\", all`) and confirm in Stata `viewsource cf.ado` that `cf` compares memory to `using`.",
+      "id": "cf-checks-memory-not-saved-output",
+      "location": "MATCHING/1k_order_for_ipums_v26.do:55-57, replication/README.md:248",
+      "severity": "minor",
+      "suggested_fix": "Immediately after `save \"`out'\"` at line 55, reload the saved copy (`use \"`out'\", clear`), re-verify `ds` equals `want`y'` and `: sortedby` equals `\"histid\"`, and then run `cf _all using \"`in'\", all` (or compare memory directly against `\"`out'\"'` with `cf _all using \"`out'\", all`, though reloading `\"`out'\"'` also validates the on-disk variable order and sort metadata).",
+      "title": "`cf _all using \"`in'\", all` compares the in-memory dataset to `in`, never reading the saved `for_ipums_v26/` file from disk",
+      "what_the_code_does": "Lines 37-55 load `\"`in'\"'` into memory, run `order `want`y''`, and write `save \"`out'\"`. Line 57 then runs `cf _all using \"`in'\", all` without reloading `\"`out'\"'`. In Stata 15 (`cf.ado:32-66`), `cf` saves the dataset in memory to a tempfile and merges it with `using` (`in`), so line 57 compares the in-memory copy loaded from `in` back against `in` and never opens `\"`out'\"'`.",
+      "why_it_matters": "The script pays the full runtime, RAM, and `%TEMP%` I/O cost of diffing 122.8M/131.9M rows only to check that in-memory `order` did not alter RAM, while leaving the saved delivery file in `for_ipums_v26/` unread—contrary to `1k_order_for_ipums_v26.do:56` (\"THE COPY HOLDS EXACTLY THE INPUT'S DATA\") and `replication/README.md:248`."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Read `MATCHING/1k_order_for_ipums_v26.do:17-22` and `replication/build_v26_machineA.do:24, 38`, and search `replication/README.md` and `replication/input_manifest.md` for `for_mlp_original/for_mlp1940.dta`.",
+      "id": "step2c-hard-depends-on-untracked-legacy-file",
+      "location": "MATCHING/1k_order_for_ipums_v26.do:17-22, replication/build_v26_machineA.do:24, replication/build_v26_machineA.do:38, replication/README.md:248, replication/README.md:267",
+      "severity": "minor",
+      "suggested_fix": "Declare the 11-column target base order explicitly in `MATCHING/1k_order_for_ipums_v26.do` (`local prev sex age histid mi namefrst namelast bpl name_true_cleaned_exists mi_true_cleaned namefrst_true_cleaned namelast_true_cleaned`), and if `for_mlp_original/for_mlp1940.dta` exists, optionally verify `prev` matches its header rather than failing a clean rebuild when the legacy file is absent. Also update `replication/build_v26_machineA.do:24` (note step 2c if it still reads `for_mlp_original`) and `:38` (remove stale `(to IPUMS)` from step 2).",
+      "title": "Step 2c makes the 19 GB pre-v26 legacy file `for_mlp_original/for_mlp1940.dta` a required build input solely to read 11 column names",
+      "what_the_code_does": "`MATCHING/1k_order_for_ipums_v26.do:17-22` reads `use in 1 using \"`fi'for_mlp_original/for_mlp1940.dta\"` solely to populate `local prev` with 11 fixed column names, while line 23 hardcodes the matching four-column Target-only suffix order anyway. Meanwhile `replication/build_v26_machineA.do:24` still documents `for_mlp_original/for_mlp1940.dta` as used only by step 3 (\"comparison with what IPUMS linked before\") and line 38 still leaves `(to IPUMS)` on step 2 (`1h_for_mlp1940_v26_combined`).",
+      "why_it_matters": "Previously, `for_mlp_original/for_mlp1940.dta` (a pre-v26 artifact from the superseded `1_divide_and_clean_everyoneV5_women_addedV2.do`, absent from `replication/README.md`'s input table and `input_manifest.md`) was only needed for step 3's historical comparison; making step 2c require it unnecessarily prevents producing the v26 IPUMS files in a clean rebuild without that 19 GB legacy file."
+    },
+    {
+      "confidence": "speculative",
+      "dimension": "correctness",
+      "how_to_check": "In Stata 15 on Windows, test `mkdir \"F:/enum_date/DATA/INTERMEDIATE/_test_slash/\"` (without `capture`) on a nonexistent directory and check `_rc` and `mata: direxists(...)`.",
+      "id": "capture-mkdir-trailing-slash-unchecked",
+      "location": "MATCHING/1k_order_for_ipums_v26.do:16, MATCHING/1k_order_for_ipums_v26.do:28",
+      "severity": "minor",
+      "suggested_fix": "Omit the trailing slash from the `mkdir` argument and assert the directory exists immediately afterward, matching `MATCHING/1f_v26_inputs.do:137-139` and `MATCHING/1g_v26_fs_inputs.do:85-87`: `local od_dir \"`fi'for_ipums_v26\"` / `capture mkdir \"`od_dir'\"` / `mata: st_local(\"dex\", strofreal(direxists(st_local(\"od_dir\"))))` / `assert `dex'`.",
+      "title": "`capture mkdir` passes a trailing slash and swallows failure without checking `direxists`",
+      "what_the_code_does": "Line 16 defines `local od \"`fi'for_ipums_v26/\"` with a trailing forward slash, and line 28 runs `capture mkdir \"`od'\"` without checking whether the directory exists afterward. Every other `mkdir` in `MATCHING/` omits a trailing slash, and sibling v26 scripts `1f_v26_inputs.do:137-139` and `1g_v26_fs_inputs.do:85-87` explicitly assert `direxists(...)` after `capture mkdir`.",
+      "why_it_matters": "If Stata 15 on Windows rejects a trailing slash in `mkdir` (or if creation fails for permissions/path reasons), `capture` silently swallows the error and the script wastes minutes loading the 18.7 GB 1940 dataset before failing at `save` (`r(603)`). It would not silently corrupt data, only cause a delayed failure."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper-text claims against code (`claims-vs-code`) could not be audited against the manuscript; `claims-vs-code` checks were limited to internal documentation and manifest claims in `replication/README.md`, `replication/hash_ipums_v26.py`, `replication/ipums_v26_manifest.md`, and `MATCHING/1k_order_for_ipums_v26.do`.",
+    "Data files on `F:` and `D:\\SNU ECON Dropbox\\...` are outside the repository and the Stata/Python pipeline was not executed in this read-only review; runtime behavior (such as Stata 15 Windows `mkdir` handling of a trailing slash and actual checksums on disk) is inferred from source code, Stata 15 base `.sthlp`/`.ado` documentation, and existing logs in `MATCHING/`.",
+    "This review is scoped to the uncommitted working-tree changes (`MATCHING/1k_order_for_ipums_v26.do`, `replication/build_v26_machineA.do`, `replication/hash_ipums_v26.py`, `replication/README.md`) and directly coupled files (`1h_for_mlp1940_v26_combined.do`, `1i_for_mlp1930_v26_combined.do`, `verify_mlp_v26_independent.do`, `ipums_v26_manifest.md`); upstream v26 cleaning, matching, and scoring scripts were not audited in full."
+  ],
+  "summary": "The new column-reordering step (`MATCHING/1k_order_for_ipums_v26.do`) has a verified Stata macro-list bug at line 24 (`: list prev - name_true_cleaned_exists`) that fails to remove `name_true_cleaned_exists` from the 1930 target column list, causing the script (and therefore `replication/build_v26_machineA.do`) to abort with `exit 9` on 1930 after already writing the 18.7 GB 1940 file. In addition, `MATCHING/verify_mlp_v26_independent.do` was not updated to read `for_ipums_v26/` (contradicting `replication/hash_ipums_v26.py` and `replication/README.md`), `cf` at `1k_order_for_ipums_v26.do:57` never reads back the saved output file, and `replication/ipums_v26_manifest.md` is now out of sync with `hash_ipums_v26.py`. Fix line 24 of `1k_order_for_ipums_v26.do` first, update `verify_mlp_v26_independent.do` and the `cf` reload, rerun step 2c and step 3, and regenerate `ipums_v26_manifest.md` before sending the files to IPUMS.",
+  "verified_clean": [
+    {
+      "evidence": "Confirmed in Stata 15 `C:\\Program Files (x86)\\Stata15\\ado\\base\\m\\macrolists.sthlp:216-223` that `===` tests multiset equivalence regardless of order while `==` requires identical order, matching both the logic and comment at `MATCHING/1k_order_for_ipums_v26.do:40-41`.",
+      "item": "Order-independent column-set comparison operator (`===`) in `1k_order_for_ipums_v26.do:40-41`"
+    },
+    {
+      "evidence": "Verified `want1940` against `MATCHING/1h_for_mlp1940_v26_combined.do:55` (15 variables) and `for_mlp_original/for_mlp1940.dta`'s `describe` output in `MATCHING/compare_for_mlp_tgt.log:194-208` (`sex age histid mi namefrst namelast bpl name_true_cleaned_exists mi_true_cleaned namefrst_true_cleaned namelast_true_cleaned`); the appended Target-only columns (`name_tgt_cleaned_exists mi_tgt_cleaned namefrst_tgt_cleaned namelast_tgt_cleaned`) match the New-column pattern and total 205 characters, safely within Stata string comparison limits at line 48.",
+      "item": "1940 column set, Target-only ordering pattern, and post-`order` string check (`1k_order_for_ipums_v26.do:20-23, 46-51`, `README.md:267`)"
+    },
+    {
+      "evidence": "Verified `MATCHING/1h_for_mlp1940_v26_combined.do:38` sorts by `histid` via `merge 1:1 histid` with no sort-breaking commands before `save` at line 57, `MATCHING/1i_for_mlp1930_v26_combined.do:34` runs explicit `sort histid` before `save` at line 36, and Stata's `order` does not modify row order or `sortedby`.",
+      "item": "`sortedby == \"histid\"` assertion on both combined inputs (`1k_order_for_ipums_v26.do:52-53`)"
+    },
+    {
+      "evidence": "Verified against `MATCHING/compare_for_mlp_tgt.log:194-208` (`age`, `bpl` float; `mi` str14 in `for_mlp_original/for_mlp1940.dta`) and `MATCHING/1f_v26_inputs.do:262, 289, 301, 309` plus `MATCHING/1f_v26_inputs.log:8129-8131, 8456-8459` (`bpl` int; `mi` and `mi_true_cleaned` compressed from `str14` to `str1`).",
+      "item": "Storage-type comparison note in `replication/README.md:267`"
+    },
+    {
+      "evidence": "Inspected `replication/hash_ipums_v26.py:26-53`: reads files in binary 16 MiB chunks, checks both filenames exist, parses 64-hex SHA-256 table rows, and exits non-zero if any digest differs or row count disagrees with `FILES`.",
+      "item": "SHA-256 hashing and `--check` logic in `replication/hash_ipums_v26.py:26-53`"
+    },
+    {
+      "evidence": "Reviewed the full uncommitted diff (`MATCHING/1k_order_for_ipums_v26.do`, `replication/build_v26_machineA.do`, `replication/hash_ipums_v26.py`, `replication/README.md`): the change only reorders columns of existing combined MLP files and updates pipeline wiring/docs, introducing no changes to sample selection, cleaning rules, linkage criteria, or estimators.",
+      "item": "Identification and econometric design unaffected by this diff"
+    }
+  ]
+}

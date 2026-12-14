@@ -6,7 +6,9 @@
     ... --dir <folder>                             # data elsewhere (default F:)
 
 The manifest records exactly which bytes IPUMS received, so the links they
-return can be tied to the files verify_mlp_v26_independent.do checked.
+return can be tied to the files verify_mlp_v26_independent.do checked: it
+checks the step-2/2b files in INTERMEDIATE/, and step 2c (cf on the copies as
+saved) shows the for_ipums_v26/ copies hold exactly the same data.
 About 28 GB; a few minutes. A rebuild changes the bytes (Stata stamps the
 save time in each .dta), so after a rebuild compare cells, not checksums.
 """
@@ -18,7 +20,7 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DIR = Path("F:/enum_date/DATA/INTERMEDIATE")
+DIR = Path("F:/enum_date/DATA/INTERMEDIATE/for_ipums_v26")
 FILES = ["for_mlp1930_v26_combined.dta", "for_mlp1940_v26_combined.dta"]
 OUT = REPO / "replication" / "ipums_v26_manifest.md"
 
@@ -55,7 +57,7 @@ def main():
         "# Files sent to IPUMS for MLP linking (v26 base)",
         "",
         f"Written by `replication/hash_ipums_v26.py` on {time.strftime('%Y-%m-%d')}, from `{DIR.as_posix()}`.",
-        "Built by `replication/build_v26_machineA.do` steps 1, 2 and 2b and checked by step 3.",
+        "Built by `replication/build_v26_machineA.do` steps 1, 2, 2b and 2c (column order); step 3 checked the step-2/2b files, which step 2c's cf shows the copies equal.",
         "",
         "| File | Bytes | SHA-256 |",
         "|---|---:|---|",

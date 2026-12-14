@@ -1,0 +1,59 @@
+{
+  "summary": "The new IPUMS ordering step will stop on the 1930 file because its expected variable list retains a 1940-only flag. The documentation also attributes the existing checksums to the new reordered files, while the manifest still describes the earlier files. Fix the 1930 list first, then record checksums for the files actually sent.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "undefined-macro-keeps-1940-flag-in-1930-list",
+      "dimension": "correctness",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The 1930 column check retains a 1940-only flag and stops the build",
+      "location": "MATCHING/1k_order_for_ipums_v26.do:24-25, MATCHING/1k_order_for_ipums_v26.do:40-44, MATCHING/1i_for_mlp1930_v26_combined.do:26-33",
+      "what_the_code_does": "`local want30 : list prev - name_true_cleaned_exists` treats the right operand as a macro name. No such local macro is defined, so it subtracts an empty list and retains `name_true_cleaned_exists`. The 1930 builder creates no exists flag; consequently `: list have == want1930` is false and the script exits.",
+      "why_it_matters": "The master stops after the 1940 copy has been saved but before the 1930 copy is produced. A rerun then refuses to overwrite the 1940 copy, so the IPUMS pair cannot be built as documented.",
+      "how_to_check": "In a Stata do-file, run `local prev histid name_true_cleaned_exists`, then `local want30 : list prev - name_true_cleaned_exists`, then display `want30`; the flag remains. Alternatively inspect `want30` and `seteq` immediately before the 1930 check.",
+      "suggested_fix": "Define a local containing the literal variable name, such as `local drop30 name_true_cleaned_exists`, and use `local want30 : list prev - drop30`. Check both output variable lists before saving either file."
+    },
+    {
+      "id": "ipums-manifest-still-hashes-previous-files",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The checksum manifest describes the old files, not the new IPUMS copies",
+      "location": "replication/hash_ipums_v26.py:20-23, replication/ipums_v26_manifest.md:3-8, replication/README.md:259",
+      "what_the_code_does": "`DIR` now points to `INTERMEDIATE/for_ipums_v26`, but the existing `ipums_v26_manifest.md` says its hashes were made from `INTERMEDIATE`. The README states that the new folder's files have the checksums in that manifest. `--check` therefore compares the new copies against hashes recorded for the earlier files.",
+      "why_it_matters": "The current manifest cannot establish which bytes were supplied for the new IPUMS linkage. Reordering and resaving the files changes their bytes even when their cell values are identical.",
+      "how_to_check": "Compare the source directory in `replication/ipums_v26_manifest.md` with `DIR` in `replication/hash_ipums_v26.py`. Once both new copies exist, run `python replication/hash_ipums_v26.py --check`.",
+      "suggested_fix": "Keep the historical manifest identifiable as the earlier send. After the reordered pair is actually sent, create a versioned manifest containing the hashes of those exact files and update the README to identify the applicable send."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The 1940 combiner checks merge coverage and shared fields before producing its input to the new ordering step.",
+      "evidence": "`isid histid` is applied to both inputs, `merge 1:1 histid` uses `assert(3)`, and shared fields are asserted equal in MATCHING/1h_for_mlp1940_v26_combined.do:28-43."
+    },
+    {
+      "item": "The 1930 combiner explicitly constructs its three name versions from the same Ancestry fields.",
+      "evidence": "The copied fields are generated and asserted equal in MATCHING/1i_for_mlp1930_v26_combined.do:22-33."
+    },
+    {
+      "item": "If the new ordering step passes its column check, it checks the resulting order and cell contents.",
+      "evidence": "`order` is followed by an exact variable-order comparison, a sort-key assertion, and `cf _all` against the input in MATCHING/1k_order_for_ipums_v26.do:45-56."
+    },
+    {
+      "item": "The untracked `_run_1k_order_for_ipums_v26.do` wrapper's displayed return code is handled by the runner.",
+      "evidence": "replication/Run-Stata.ps1:35-38 generates that wrapper, and replication/Run-Stata.ps1:55-77 parses its marker and returns a failure status for a nonzero code."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper claims could not be checked against the code.",
+    "The external census data and IPUMS files were unavailable; record counts, file schemas, actual hashes, and the full Stata pipeline could not be tested. The 1930 failure follows from the source and Stata macro-list semantics.",
+    "The untracked historical review reports were read for references to the changed IPUMS step; their earlier findings were not independently re-audited.",
+    "The changed code constructs files for linkage but does not estimate linkage effects. This diff alone cannot establish identification or selection claims."
+  ]
+}

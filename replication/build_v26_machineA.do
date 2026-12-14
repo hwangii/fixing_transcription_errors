@@ -21,8 +21,8 @@
 /*and linkage_sample1940.dta (scorers), the paper's two ABE link files       */
 /*(scorers' reproduction check).                                             */
 /*Also: divided_file{1930,1940}_ans_cleaned (scorers, the paper's initials) */
-/*and for_mlp_original/for_mlp1940.dta (step 3, comparison with what IPUMS */
-/*linked before). Each step preflights its own inputs when it starts.       */
+/*and for_mlp_original/for_mlp1940.dta (step 2c, its column order; step 3,*/
+/*comparison with what IPUMS linked before). Each step preflights its own inputs when it starts.       */
 /*****************************************************************************/
 
 version 15.1
@@ -35,8 +35,10 @@ local m "$REP_REPO/MATCHING"
 /* 1  1f_v26_inputs                 divided_file{1930,1940}_v26_ans_cleaned, */
 /*                                  divided_file1940_v26_{true,tgt}_cleaned, */
 /*                                  for_mlp1930_v26, for_mlp1940_v26{,_tgt}  */
-/* 2  1h_for_mlp1940_v26_combined   for_mlp1940_v26_combined (to IPUMS)      */
-/* 2b 1i_for_mlp1930_v26_combined   for_mlp1930_v26_combined (to IPUMS)      */
+/* 2  1h_for_mlp1940_v26_combined   for_mlp1940_v26_combined                 */
+/* 2b 1i_for_mlp1930_v26_combined   for_mlp1930_v26_combined                 */
+/* 2c 1k_order_for_ipums_v26        for_ipums_v26/ copies of 2 and 2b in the */
+/*                                  previous file's column order (to IPUMS)  */
 /* 3  verify_mlp_v26_independent    nothing; exit 9 on any difference        */
 /* 3b 1j_v26_jw_census_vars         jw_census_vars{1930,1940}_v26 (to B, JW) */
 /* 4  _v26_run                      check_v26_same_input (exit 9 on any      */
@@ -45,7 +47,7 @@ local m "$REP_REPO/MATCHING"
 /* 6  _v26_fs_run                   1g_v26_fs_inputs, then FS (a),(c),(d)    */
 /* 7  _v26_fs_e_run                 FS (e)                                   */
 /* 8  score_v26_fs_links            MATCHING/results/v26_fs_linkage_abe.md   */
-local steps 1f_v26_inputs 1h_for_mlp1940_v26_combined 1i_for_mlp1930_v26_combined verify_mlp_v26_independent 1j_v26_jw_census_vars _v26_run score_v26_links _v26_fs_run _v26_fs_e_run score_v26_fs_links
+local steps 1f_v26_inputs 1h_for_mlp1940_v26_combined 1i_for_mlp1930_v26_combined 1k_order_for_ipums_v26 verify_mlp_v26_independent 1j_v26_jw_census_vars _v26_run score_v26_links _v26_fs_run _v26_fs_e_run score_v26_fs_links
 
 local t 0
 foreach s of local steps {
