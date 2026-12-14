@@ -314,6 +314,9 @@ function Invoke-CodexReview {
     # strongest model this ChatGPT account accepts: gpt-6-sol/-terra/-luna are
     # all refused ("not supported when using Codex with a ChatGPT account").
     # xhigh, not max: max also works but costs more ChatGPT quota per review.
+    # Rechecked 2026-12-13: Codex's model list (~/.codex/models_cache.json)
+    # still tops out at gpt-5.6-sol/-terra/-luna; gpt-6-sol, gpt-6.1-sol and
+    # gpt-5.7-sol are refused for a ChatGPT account. No newer model to use.
     $codexModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gpt-5.6-sol" } else { $Model }
     $args += @("--model", $codexModel, "-c", 'model_reasoning_effort="xhigh"')
     if ($External) {
@@ -390,7 +393,16 @@ function Invoke-AgyReview {
     # 12-13 with "not recognized"); Argon now appears only as "Orchestrator
     # (Argon)". Hydrogen, the other model accepted on 11-17, replaces it; the
     # 12-09 and 12-13 reruns with Hydrogen both returned full reports.
-    $agyModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gemini-4-hydrogen-xhigh" } else { $Model }
+    #
+    # 2026-12-13 (machine A, later): the list now also offers Gemini 4 Neon and
+    # Gemini 4 Carbon (Neon Low-XHigh, Carbon Low-High; "Orchestrator (Neon)"
+    # too). Switched to gemini-4-neon-xhigh at the author's request to use the
+    # newest reviewer: Neon is listed first and accepted a test prompt. As with
+    # Argon, that it is the strongest is a guess from the listing, not a
+    # documented ranking. gemini-4-hydrogen-xhigh still works:
+    #   -Reviewer agy -Model gemini-4-hydrogen-xhigh
+    # (-Model is shared, so never pass a Gemini name with -Reviewer both.)
+    $agyModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gemini-4-neon-xhigh" } else { $Model }
     $agyLog   = Join-Path $Reports "$baseName-agy.log"
     $args = @("-p", $pointer, "--mode", "plan",
               "--json-schema", $SchemaF, "--output-format", "json",
