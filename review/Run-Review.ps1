@@ -314,10 +314,13 @@ function Invoke-CodexReview {
     # strongest model this ChatGPT account accepts: gpt-6-sol/-terra/-luna are
     # all refused ("not supported when using Codex with a ChatGPT account").
     # xhigh, not max: max also works but costs more ChatGPT quota per review.
-    # Rechecked 2026-12-13: Codex's model list (~/.codex/models_cache.json)
-    # still tops out at gpt-5.6-sol/-terra/-luna; gpt-6-sol, gpt-6.1-sol and
-    # gpt-5.7-sol are refused for a ChatGPT account. No newer model to use.
-    $codexModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gpt-5.6-sol" } else { $Model }
+    # 2026-12-13: after updating the CLI 0.154.0 -> 0.177.4, gpt-6-sol is
+    # accepted on this account (tested with xhigh; returns a normal answer), so
+    # it replaces gpt-5.6-sol. Not retested: -terra / -luna.
+    # Machine A (same day) still had CLI 0.154.0, which refuses gpt-6-sol
+    # ("not supported when using Codex with a ChatGPT account"): a too-old
+    # CLI gives that error too, so update the CLI before blaming the account.
+    $codexModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gpt-6-sol" } else { $Model }
     $args += @("--model", $codexModel, "-c", 'model_reasoning_effort="xhigh"')
     if ($External) {
         # The read-only sandbox is scoped to the working directory; the external

@@ -1,0 +1,51 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "Check the log line \"`c': <n0> rows, <_N> distinct pairs\" in $OUT_LOGS/v26_score_jw_links.log to verify n0 == _N for v26old, v26new, and v26tgt, or test in Stata with a small synthetic v26 link file containing one duplicated (Ahistid, Bhistid) pair.",
+      "id": "duplicates-drop-before-v26-one-to-one-gate",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:256-276",
+      "severity": "minor",
+      "suggested_fix": "Include `_N != `n0'` in the failure condition at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:272 (`if substr(\"`c'\", 1, 3) == \"v26\" & (_N != `n0' | `n30' > 0 | `n40' > 0)`), or run `isid histid1930` and `isid histid1940` on `v26*` before `duplicates drop` at line 258.",
+      "title": "Exact duplicate pairs are dropped before the new v26 one-to-one gate",
+      "what_the_code_does": "Line 257 records `local n0 = r(N)`, line 258 runs `duplicates drop histid1930 histid1940, force`, and line 259 prints `n0` and `_N` without asserting equality. The new one-to-one check at lines 261-276 (`bysort histid1930` / `histid1940` followed by `if substr(\"`c'\", 1, 3) == \"v26\" & (`n30' > 0 | `n40' > 0)`) evaluates `_d30` and `_d40` on the deduplicated data, whereas the gate was evidently intended to verify the raw v26 link file is strictly one-to-one before scoring.",
+      "why_it_matters": "Under a normal run of LINKAGE/code/01_abe_jw/linkage/v26_run_full_census_match.do, unique bpl values and Stage 3's nA == 1 & nB == 1 filter prevent duplicate pairs, and `duplicates drop` keeps scored counts at one row per pair. However, if a v26 JW_matches_x2_unique.dta file is corrupted or double-appended with identical (Ahistid, Bhistid) pairs, the gate silently drops the duplicates and passes instead of exiting before output."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so claims-vs-code could only assess the script's internal comments, gate literals, and markdown text against the Stata code rather than manuscript claims.",
+    "Stata was not executed and external .dta and .tex files under F:/Deaglan/Census_Transcriptions (JW_matches_x2_unique*.dta, clean_names_*, linkage_sample1940.dta, mlp_training1930_1940.dta, and $OUT_TABLES/linkage_table_abe_jw*.tex) live outside the repository and are unreadable here, so runtime behavior and exact row/duplicate counts are inferred from source.",
+    "Whether JW_matches_x2_unique_old.dta and JW_matches_x2_unique_new.dta are strictly one-to-one in the data rests on replication/fix_effects_2026-10-19.md:94-97 rather than direct inspection of those .dta files.",
+    "This review targets the uncommitted working-tree diff in LINKAGE/code/01_abe_jw/v26_score_jw_links.do (the separate git worktree at .claude/worktrees/status-v26-jw-2026-12-10 was confirmed clean and untracked review reports were excluded); other scripts were read only for context."
+  ],
+  "summary": "The uncommitted edit in LINKAGE/code/01_abe_jw/v26_score_jw_links.do enforces one-to-one uniqueness (`n30 == 0` and `n40 == 0`) on the `v26` Jaro-Winkler link files before scoring or writing output, while leaving the frozen paper files (`jwold`, `jwnew`) under `linkage_analysis.do` rules. The gate is logically sound for non-unique IDs across distinct pairs and cleanly closes the log before exiting with code 9, though `duplicates drop histid1930 histid1940, force` runs earlier so exact duplicate pairs in a `v26` link file would be silently dropped rather than rejected. Include `_N != `n0'` in the `v26` failure check (or run `isid` before `duplicates drop`) so exact-pair duplicates cannot bypass the gate.",
+  "verified_clean": [
+    {
+      "evidence": "In LINKAGE/code/01_abe_jw/v26_score_jw_links.do:261-269, `bysort histid1930: gen byte _d30 = _N > 1` and `bysort histid1940: gen byte _d40 = _N > 1` flag any 1930 or 1940 ID appearing in multiple distinct pairs; `local n30 = r(N)` and `local n40 = r(N)` capture `count` return values immediately before subsequent commands overwrite `r(N)`, and `_d30`/`_d40` are dropped at line 269.",
+      "item": "One-to-one detection logic and local macro capture for n30 and n40"
+    },
+    {
+      "evidence": "At LINKAGE/code/01_abe_jw/v26_score_jw_links.do:272-276, `substr(\"`c'\", 1, 3) == \"v26\"` matches `v26old`, `v26new`, and `v26tgt` (and excludes `jwold` and `jwnew`); `log close score` closes the log opened at line 73 before `exit 9`; and the check sits in PART 0 prior to `file open md` at line 408 so nothing is written on failure.",
+      "item": "Gate condition, log handling, and early exit prior to writing output"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:279-290 merges `v26*` `histid1930` against `cn1930` (`assert _merge == 3 & in_v26 == 1`) and `histid1940` against `men1940_`c''` (`assert _merge == 3`), both validated with `isid histid` (lines 205, 210, 221), ensuring missing/empty IDs cannot pass even if they appear only once.",
+      "item": "Empty or missing ID exclusion on v26 link endpoints"
+    },
+    {
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:271-272 intentionally leaves `jwold` and `jwnew` under `LINKAGE/code/01_abe_jw/linkage_analysis.do` rules while still logging their `n30`/`n40` counts at lines 265 and 268 and gating all 39 paper counts and rates at lines 359-378; `replication/fix_effects_2026-10-19.md:94-97` also reports the frozen JW link files are strictly one-to-one.",
+      "item": "Intentional exemption of frozen paper JW files (`jwold`, `jwnew`)"
+    },
+    {
+      "evidence": "In LINKAGE/code/01_abe_jw/v26_score_jw_links.do:300-351, classification against `true_by1940` and `true_by1930` (both `isid`-verified at lines 232-233) is two-sided with `assert unv + ver + con == _N` (line 315); `sv`/`sva` require both initials non-empty (`!= \"\"` at lines 335 and 343); partition checks (`restr + non == full`) guard output at lines 379-395; and the markdown header at line 414 states the FamilySearch-profile selection caveat.",
+      "item": "Downstream scoring, partition gates, non-empty middle-initial guards, and identification caveat"
+    }
+  ]
+}
