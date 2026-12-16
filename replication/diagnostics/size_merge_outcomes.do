@@ -18,7 +18,8 @@
 
 clear all
 set more off
-if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_LINKS_SET"'!=`"$REP_LINKS"' | `"$REP_LINK_OLD"'=="" do "$REP_REPO/replication/config.do"
 
 local original     "$REP_SNU/fixing_transcription_errors/DATA/ORIGINAL/"
 local intermediate "$REP_SNU/enum_date/DATA/INTERMEDIATE/"
@@ -50,9 +51,10 @@ drop _merge
 /*AND THEN ON THE ANALYSIS SAMPLE.                                           */
 rename histid id_B
 local i = 1
-foreach t in ans true {
+/*LINK FILES FROM replication/config.do ($REP_LINKS; 2026-12-16).            */
+foreach t in $REP_LINK_OLD $REP_LINK_NEW {
 	local P = word("mTwo mThree", `i')
-	merge 1:1 id_B using `"`intermediate'link`beg_yr'_1940_`t'_cleaned_noraceblock`linksuf'.dta"', keepusing(fiveyr)
+	merge 1:1 id_B using `"`intermediate'link`beg_yr'_1940_`t'_noraceblock`linksuf'.dta"', keepusing(fiveyr)
 	tab _merge
 	foreach k in 1 2 3 {
 		quietly count if _merge==`k'

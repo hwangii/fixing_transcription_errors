@@ -49,7 +49,42 @@ adopath ++ "$REP_REPO/replication/stata"
 /*PREFLIGHT AND THE SCRIPT CANNOT DISAGREE. ALASKA HAS NO FILE.              */
 global REP_A_STATES "alabama arizona arkansas california colorado connecticut delaware district_of_columbia florida georgia hawaii idaho illinois indiana iowa kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada new_hampshire new_jersey new_mexico new_york north_carolina north_dakota ohio oklahoma oregon pennsylvania rhode_island south_carolina south_dakota tennessee texas utah vermont virginia washington west_virginia wisconsin wyoming"
 
+/*MACHINE A: WHICH 1930-1940 ABE EXACT LINK FILES THE PAPER USES (2026-12-16).*/
+/*Each tag names $REP_SNU/enum_date/DATA/INTERMEDIATE/                       */
+/*link1930_1940_<tag>_noraceblock0.dta. Every script that builds a paper     */
+/*exhibit from links reads these, so the version is set here once.           */
+/*  v26 (the paper from 2026-12-16; author's choice): inputs rebuilt with    */
+/*      abeclean 0.26 (MATCHING/_v26_run.do, _v26_fs_run.do, _v26_fs_e_run.do)*/
+/*      "after" = our names on 1940 TARGET records only, Ancestry's elsewhere.*/
+/*  pre_v26: the files of the draft until 2026-12-16 (pre-0.25 'marshall'    */
+/*      cleaning defect; "after" = our names on every 1940 record).          */
+/*To reproduce the earlier draft: global REP_LINKS pre_v26 before running.   */
+if `"$REP_LINKS"' == "" global REP_LINKS "v26"
+if `"$REP_LINKS"' == "v26" {
+	global REP_LINK_OLD  "v26_cleaned"
+	global REP_LINK_NEW  "v26_mltgt1940_cleaned"
+	global REP_LINK_FS12 "v26_fs1930_1940_cleaned"
+	global REP_LINK_FS30 "v26_fs1930_cleaned"
+	global REP_LINK_FS40 "v26_fstgt1940_cleaned"
+}
+else if `"$REP_LINKS"' == "pre_v26" {
+	global REP_LINK_OLD  "ans_cleaned"
+	global REP_LINK_NEW  "true_cleaned"
+	global REP_LINK_FS12 "fs1930_1940_cleaned"
+	global REP_LINK_FS30 "fs1930_cleaned"
+	global REP_LINK_FS40 "fs1940_cleaned"
+}
+else {
+	display as error `"replication/config.do: REP_LINKS must be v26 or pre_v26, not "$REP_LINKS""'
+	exit 198
+}
+/*WHICH VERSION THE REP_LINK_* TAGS ABOVE WERE SET FOR. SCRIPTS RUN ON THEIR */
+/*OWN RELOAD THIS FILE WHEN $REP_LINKS NO LONGER MATCHES IT (A SESSION THAT  */
+/*CHANGED REP_LINKS AFTER LOADING IT WOULD OTHERWISE KEEP THE OLD TAGS).    */
+global REP_LINKS_SET "$REP_LINKS"
+
 /*`version` SET IN A DO-FILE REVERTS WHEN THAT FILE ENDS, SO THE ONE ABOVE  */
 /*COVERS ONLY THIS FILE. run_machineA.do SETS IT FOR THE SCRIPTS. Results    */
 /*were produced on Stata/MP 15.1; record what this run uses.                */
 display as text "config: machine $REP_MACHINE (`c(hostname)'), Stata `c(stata_version)' `c(edition_real)', `c(current_date)' `c(current_time)'"
+display as text "config: links $REP_LINKS (before $REP_LINK_OLD, after $REP_LINK_NEW)"

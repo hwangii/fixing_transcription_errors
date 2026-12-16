@@ -13,7 +13,8 @@
 
 clear all
 set more off
-if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_LINKS_SET"'!=`"$REP_LINKS"' | `"$REP_LINK_OLD"'=="" do "$REP_REPO/replication/config.do"
 repnum open using "$REP_RESULTS/validation_fixed_initials.tex", script(replication/diagnostics/validation_fixed_initials.do)
 local intermediate "$REP_SNU/enum_date/DATA/INTERMEDIATE/"
 
@@ -28,10 +29,10 @@ foreach src in anc fs {
 	replace mi_`src' = "" if inlist(lower(subinstr(word(strtrim(`v'), 2), ".", "", .)), "jr", "sr", "ii", "iii", "iv")
 }
 
-/*EACH LINK FILE'S OWN mi1930 AND mi1940.*/
-merge 1:1 id_B using `"`intermediate'link1930_1940_ans_cleaned_noraceblock0.dta"', keepusing(mi1930 mi1940) keep(1 3) nogen
+/*EACH LINK FILE'S OWN mi1930 AND mi1940 (FILES FROM replication/config.do).*/
+merge 1:1 id_B using `"`intermediate'link1930_1940_${REP_LINK_OLD}_noraceblock0.dta"', keepusing(mi1930 mi1940) keep(1 3) nogen
 rename (mi1930 mi1940) (mi1930_old mi1940_old)
-merge 1:1 id_B using `"`intermediate'link1930_1940_true_cleaned_noraceblock0.dta"', keepusing(mi1930 mi1940) keep(1 3) nogen
+merge 1:1 id_B using `"`intermediate'link1930_1940_${REP_LINK_NEW}_noraceblock0.dta"', keepusing(mi1930 mi1940) keep(1 3) nogen
 rename (mi1930 mi1940) (mi1930_new mi1940_new)
 
 /*THE MOVING-VALIDATOR RATES THE DRAFT QUOTED UNTIL 2026-11-01, KEPT FOR    */

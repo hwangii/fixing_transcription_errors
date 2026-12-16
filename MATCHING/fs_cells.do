@@ -24,6 +24,7 @@
 clear all
 set more off
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_LINKS_SET"'!=`"$REP_LINKS"' | `"$REP_LINK_OLD"'=="" do "$REP_REPO/replication/config.do"
 
 local original    "$REP_SNU/fixing_transcription_errors/DATA/ORIGINAL"
 local original_ed "$REP_F/enum_date/DATA/ORIGINAL"
@@ -31,11 +32,13 @@ local links       "$REP_SNU/enum_date/DATA/INTERMEDIATE"
 local div         "$REP_F/enum_date/DATA/INTERMEDIATE"
 local root        "$REP_SNU/fixing_transcription_errors/DATA/TRANSCRIPTIONS/USCensus1940FullCount/output_and_output1_ssha2025"
 
-local f_ans  "`links'/link1930_1940_ans_cleaned_noraceblock0.dta"
-local f_true "`links'/link1930_1940_true_cleaned_noraceblock0.dta"
-local f_fs12 "`links'/link1930_1940_fs1930_1940_cleaned_noraceblock0.dta"
-local f_fs30 "`links'/link1930_1940_fs1930_cleaned_noraceblock0.dta"
-local f_fs40 "`links'/link1930_1940_fs1940_cleaned_noraceblock0.dta"
+/*THE FIVE LINK FILES COME FROM replication/config.do ($REP_LINKS, 2026-12-16),*/
+/*AS IN MATCHING/fs_avg_performance.do.                                      */
+local f_ans  "`links'/link1930_1940_${REP_LINK_OLD}_noraceblock0.dta"
+local f_true "`links'/link1930_1940_${REP_LINK_NEW}_noraceblock0.dta"
+local f_fs12 "`links'/link1930_1940_${REP_LINK_FS12}_noraceblock0.dta"
+local f_fs30 "`links'/link1930_1940_${REP_LINK_FS30}_noraceblock0.dta"
+local f_fs40 "`links'/link1930_1940_${REP_LINK_FS40}_noraceblock0.dta"
 local combos ans true fs12 fs30 fs40
 
 /*THE PAPER'S TARGET ROW (raw= IN replication/results/create_figures_SSHA2025.tex).*/
@@ -46,6 +49,20 @@ local p_nv_ans  308513
 local p_nv_true 618732
 local p_sv_ans  65.4053475866495
 local p_sv_true 83.5985531700316
+/*UNDER v26, READ FROM THE REGENERATED MAIN TABLE (run_machineA.do RUNS      */
+/*create_figures_SSHA2025.do FIRST), AS IN MATCHING/fs_avg_performance.do.    */
+if `"$REP_LINKS"'=="v26" {
+	local cf "$REP_RESULTS/create_figures_SSHA2025.tex"
+	repnumget nRecordsTarget using "`cf'"
+	local p_n_target = r(raw)
+	foreach k in linkRate nValidated shareVal {
+		local s = cond("`k'"=="linkRate", "lr", cond("`k'"=="nValidated", "nv", "sv"))
+		repnumget `k'TargetBefore using "`cf'"
+		local p_`s'_ans = r(raw)
+		repnumget `k'TargetAfter using "`cf'"
+		local p_`s'_true = r(raw)
+	}
+}
 
 /*=========================================================*/
 /*1. CELL BY histid, STATE BY STATE                        */
@@ -71,6 +88,18 @@ foreach s of local states {
 	use namefrst fs_namefrst namefrst_ml namelast fs_namelast namelast_ml_ditto histid using `"`root'/`s'/merged_data.dta"', clear
 	keep if histid!=""
 	gen byte disc = namefrst!="" & namelast!="" & fs_namefrst!="" & fs_namelast!="" & !(namefrst==fs_namefrst & namelast==fs_namelast)
+	/*UNDER v26 THE MODEL'S LITERAL "InvalidPred" (ANY CASE) IS NO MODEL      */
+	/*OUTPUT: 1f_v26_inputs.do BLANKS IT AND FALLS BACK TO ANCESTRY'S NAME, SO */
+	/*THOSE RECORDS BELONG IN CELL 4, NOT CELL 3 (2026-12-16 REVIEW). THE      */
+	/*SECTION 2 COUNTS (compute_model_agreement_on_discordant.do) DO NOT DO    */
+	/*THIS, SO UNDER v26 THE CELL SIZES CAN DIFFER FROM THEM SLIGHTLY.         */
+	if `"$REP_LINKS"'=="v26" {
+		quietly count if disc & (lower(strtrim(namefrst_ml))=="invalidpred" | lower(strtrim(namelast_ml_ditto))=="invalidpred")
+		local ninv = r(N)
+		display "`s': discordant records with an InvalidPred field, treated as no model output: `ninv'"
+		replace namefrst_ml = "" if lower(strtrim(namefrst_ml))=="invalidpred"
+		replace namelast_ml_ditto = "" if lower(strtrim(namelast_ml_ditto))=="invalidpred"
+	}
 	gen byte ml_ok = namefrst_ml!="" & namelast_ml_ditto!=""
 	gen byte cell = 0
 	replace cell = 1 if disc & ml_ok & namefrst==namefrst_ml & namelast==namelast_ml_ditto & !(fs_namefrst==namefrst_ml & fs_namelast==namelast_ml_ditto)
@@ -99,11 +128,17 @@ save `cells', replace
 /*=========================================================*/
 /*2. THE MAIN TABLE'S TARGET SET AND THE FIVE LINK VERSIONS */
 /*=========================================================*/
+/*UNDER v26 THE ANCESTRY INITIALS ARE THE v26 ONES (abeclean 0.26, THE     */
+/*FILES THE Old (v26) LINKS WERE MATCHED FROM), SO THE ANCESTRY COLUMN'S    */
+/*"ANCESTRY INITIALS" ROW IS SCORED WITH ITS OWN INITIALS (2026-12-16       */
+/*REVIEW). pre_v26: THE MEN-ONLY ANCESTRY FILES OF THE EARLIER DRAFT.       */
+local adiv "ans_cleaned"
+if `"$REP_LINKS"'=="v26" local adiv "v26_ans_cleaned"
 foreach y in 1930 1940 {
 	clear
-	local files : dir `"`div'/divided_file`y'_ans_cleaned"' files "norace*.dta"
+	local files : dir `"`div'/divided_file`y'_`adiv'"' files "norace*.dta"
 	foreach f of local files {
-		append using `"`div'/divided_file`y'_ans_cleaned/`f'"', keep(id mi)
+		append using `"`div'/divided_file`y'_`adiv'/`f'"', keep(id mi)
 	}
 	isid id
 	rename mi mianc`y'
@@ -210,7 +245,7 @@ capture mkdir "$REP_REPO/MATCHING/results"
 local outtex "$REP_REPO/MATCHING/results/fs_cells.tex"
 file open f using "`outtex'", write replace
 file write f "% Written by MATCHING/fs_cells.do; do not edit by hand." _n
-file write f "% Target set of tab:avg_performance, split by whether the model's name matches Ancestry's, FamilySearch's, neither, or is missing (definitions of compute_model_agreement_on_discordant.do)." _n
+file write f "% Target set of tab:avg_performance, split by whether the model's name matches Ancestry's, FamilySearch's, neither, or is missing (definitions of compute_model_agreement_on_discordant.do, except that under v26 a literal InvalidPred field counts as missing, as in the v26 link inputs)." _n
 file write f "% Own initials as in the paper; Ancestry initials hold the 1930 and 1940 initial fixed for every version." _n
 file write f "\begin{tabular}{llccccc}" _n
 file write f "\toprule" _n

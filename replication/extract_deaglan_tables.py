@@ -45,6 +45,14 @@ import sys
 import tomllib
 from pathlib import Path
 
+# 2026-12-16: the ABE columns of abe_jw / abe_jw_restricted are the v26 links
+# (author's decision), written by MATCHING/v26_abe_columns.py from the tracked
+# MATCHING/results/v26_abe_columns.tex. Applying the same splice here keeps
+# this extraction from reverting them; the Jaro-Winkler columns still come
+# from Deaglan's tables.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "MATCHING"))
+import v26_abe_columns  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 TABLES = ["abe_jw", "abe_jw_restricted", "hlink", "hlink_restricted", "mortality_bunmd",
           # Non-target records, Panel A only (2026-11-18, review/handoff_nontarget_machineB.md)
@@ -117,6 +125,8 @@ def main():
     ap.add_argument("--paper-repo", type=Path)
     ap.add_argument("--regenerated", type=Path, help="folder holding a fresh run's linkage_table_*.tex")
     ap.add_argument("--check", action="store_true", help="write nothing; report what would change")
+    ap.add_argument("--no-v26-abe", action="store_true",
+                    help="leave the ABE columns as extracted (pre-v26), to reproduce the draft before 2026-12-16")
     args = ap.parse_args()
 
     paper = args.paper_repo
@@ -164,6 +174,11 @@ def main():
 
         target = paper / "figures" / f"deaglan_{name}.tex"
         new = build(source_label, tabular(text, ref), eol)
+        if name in v26_abe_columns.BY_NAME and not args.no_v26_abe:
+            if not v26_abe_columns.SRC.exists():
+                sys.exit(f"{v26_abe_columns.SRC} not found: pull machine A's results, or pass --no-v26-abe")
+            new = v26_abe_columns.splice(new, v26_abe_columns.BY_NAME[name],
+                                         v26_abe_columns.read_raw(), f"deaglan_{name}")
         old = target.read_bytes().decode("utf-8") if target.exists() else None
         same = old == new
         if args.check:

@@ -22,17 +22,22 @@
 clear all
 set more off
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_LINKS_SET"'!=`"$REP_LINKS"' | `"$REP_LINK_OLD"'=="" do "$REP_REPO/replication/config.do"
 
 local original    "$REP_SNU/fixing_transcription_errors/DATA/ORIGINAL"
 local original_ed "$REP_F/enum_date/DATA/ORIGINAL"
 local links       "$REP_SNU/enum_date/DATA/INTERMEDIATE"
 local div         "$REP_F/enum_date/DATA/INTERMEDIATE"
 
-local f_ans  "`links'/link1930_1940_ans_cleaned_noraceblock0.dta"
-local f_true "`links'/link1930_1940_true_cleaned_noraceblock0.dta"
-local f_fs12 "`links'/link1930_1940_fs1930_1940_cleaned_noraceblock0.dta"
-local f_fs30 "`links'/link1930_1940_fs1930_cleaned_noraceblock0.dta"
-local f_fs40 "`links'/link1930_1940_fs1940_cleaned_noraceblock0.dta"
+/*THE FIVE LINK FILES COME FROM replication/config.do ($REP_LINKS, 2026-12-16).*/
+/*UNDER v26: ans = Old, true = Target-only (OUR NAMES ON 1940 TARGET RECORDS),*/
+/*fs40 = FAMILYSEARCH 1940 ON TARGET RECORDS, WHICH EQUALS FAMILYSEARCH       */
+/*WHEREVER IT EXISTS (TARGET = THE TWO TRANSCRIPTIONS DIFFER).               */
+local f_ans  "`links'/link1930_1940_${REP_LINK_OLD}_noraceblock0.dta"
+local f_true "`links'/link1930_1940_${REP_LINK_NEW}_noraceblock0.dta"
+local f_fs12 "`links'/link1930_1940_${REP_LINK_FS12}_noraceblock0.dta"
+local f_fs30 "`links'/link1930_1940_${REP_LINK_FS30}_noraceblock0.dta"
+local f_fs40 "`links'/link1930_1940_${REP_LINK_FS40}_noraceblock0.dta"
 local combos ans true fs12 fs30 fs40
 /*2026-11-14, FOR THE SLIDES ONLY: do MATCHING/fs_avg_performance.do slides  */
 /*ADDS FAMILYSEARCH NAMES IN 1930 WITH OURS IN 1940 (fs30ml), LINKED BY      */
@@ -55,6 +60,11 @@ if !inlist("`mode'","","slides","slidestgt") {
 	display as error "unknown mode `mode'"
 	exit 198
 }
+/*THE SLIDE MODES ADD pre_v26 FILES; MIXING THEM WITH v26 COLUMNS IS REFUSED.*/
+if "`mode'"!="" & `"$REP_LINKS"'!="pre_v26" {
+	display as error "mode `mode' needs global REP_LINKS pre_v26"
+	exit 198
+}
 
 /*THE PAPER'S VALUES (raw= IN replication/results/create_figures_SSHA2025.tex).*/
 local p_n_target 14416543
@@ -71,6 +81,24 @@ local p_sv_target_ans  65.4053475866495
 local p_sv_target_true 83.5985531700316
 local p_sv_all_ans     85.9879207998032
 local p_sv_all_true    87.137473718017
+/*UNDER v26 THE MAIN TABLE IS REGENERATED FIRST (run_machineA.do), SO THE    */
+/*VALUES ARE READ FROM IT RATHER THAN COPIED HERE: THE CHECK IS THEN THAT     */
+/*THIS FILE'S Ancestry AND Ours COLUMNS EQUAL create_figures_SSHA2025.do'S.   */
+if `"$REP_LINKS"'=="v26" {
+	local cf "$REP_RESULTS/create_figures_SSHA2025.tex"
+	foreach g in Target All {
+		local gl = lower("`g'")
+		repnumget nRecords`g' using "`cf'"
+		local p_n_`gl' = r(raw)
+		foreach k in linkRate nValidated shareVal {
+			local s = cond("`k'"=="linkRate", "lr", cond("`k'"=="nValidated", "nv", "sv"))
+			repnumget `k'`g'Before using "`cf'"
+			local p_`s'_`gl'_ans = r(raw)
+			repnumget `k'`g'After using "`cf'"
+			local p_`s'_`gl'_true = r(raw)
+		}
+	}
+}
 /*TARGET-ONLY VALUES (raw= IN MATCHING/results/create_figures_SSHA2025_tgt.tex).*/
 local p_lr_target_mltgt 19.3885455063672
 local p_lr_all_mltgt    25.5382957638518
@@ -81,11 +109,17 @@ local p_sv_all_mltgt    87.9577959135556
 
 /*ANCESTRY MIDDLE INITIALS BY histid, BOTH YEARS (THE MEN-ONLY ANCESTRY      */
 /*DIVIDED FILES THE ANCESTRY LINKS WERE MATCHED FROM).                       */
+/*UNDER v26 THE ANCESTRY INITIALS ARE THE v26 ONES (abeclean 0.26, THE     */
+/*FILES THE Old (v26) LINKS WERE MATCHED FROM), SO THE ANCESTRY COLUMN'S    */
+/*"ANCESTRY INITIALS" ROW IS SCORED WITH ITS OWN INITIALS (2026-12-16       */
+/*REVIEW). pre_v26: THE MEN-ONLY ANCESTRY FILES OF THE EARLIER DRAFT.       */
+local adiv "ans_cleaned"
+if `"$REP_LINKS"'=="v26" local adiv "v26_ans_cleaned"
 foreach y in 1930 1940 {
 	clear
-	local files : dir `"`div'/divided_file`y'_ans_cleaned"' files "norace*.dta"
+	local files : dir `"`div'/divided_file`y'_`adiv'"' files "norace*.dta"
 	foreach f of local files {
-		append using `"`div'/divided_file`y'_ans_cleaned/`f'"', keep(id mi)
+		append using `"`div'/divided_file`y'_`adiv'/`f'"', keep(id mi)
 	}
 	isid id
 	rename mi mianc`y'
@@ -172,7 +206,9 @@ foreach grp in target all {
 }
 /*WITH ANCESTRY INITIALS, THE ANCESTRY COLUMN SHOULD EQUAL ITS OWN-INITIAL */
 /*VALUE (ITS OWN INITIALS ARE ANCESTRY'S, FROM matching_intgen RATHER THAN */
-/*THE DIVIDED FILES). REPORTED, NOT A STOP: THE PAPER DOES NOT USE THIS ROW.*/
+/*THE DIVIDED FILES). REPORTED, NOT A STOP. UNDER v26 BOTH ARE THE v26     */
+/*ANCESTRY INITIALS, SO A NOTE HERE MEANS THE LINK FILE'S mi DIFFERS FROM   */
+/*ITS OWN INPUT FILES AND SHOULD BE INVESTIGATED.                            */
 foreach grp in target all {
 	if nva_`grp'_ans != nv_`grp'_ans | abs(sva_`grp'_ans - sv_`grp'_ans) > 1e-9 {
 		display as error "NOTE `grp': Ancestry column with divided-file Ancestry initials: " sva_`grp'_ans " (N=" nva_`grp'_ans "), own initials " sv_`grp'_ans " (N=" nv_`grp'_ans ")"
@@ -191,7 +227,8 @@ if "`mode'"=="slidestgt" local outtex "$REP_REPO/MATCHING/results/fs_avg_perform
 file open f using "`outtex'", write replace
 file write f "% Written by MATCHING/fs_avg_performance.do; do not edit by hand." _n
 file write f "% Sample and definitions as in tab:avg_performance. FS = FamilySearch names where FamilySearch has them, Ancestry otherwise (field by field)." _n
-file write f "% Own initials: Ancestry column from matching_intgen; ML column 1930 Ancestry, 1940 ML; FS columns from each side's divided file (FS where the FS first name is used)." _n
+if `"$REP_LINKS"'=="v26" file write f "% Own initials: each column's own v26 divided files. Under v26 the FS 1940 column uses FS names on 1940 target records only, so its 'Links with an FS name in 1940' row counts target-record substitutions only." _n
+else file write f "% Own initials: Ancestry column from matching_intgen; ML column 1930 Ancestry, 1940 ML; FS columns from each side's divided file (FS where the FS first name is used)." _n
 file write f "% Ancestry initials: every column scored with the Ancestry initials from the men-only Ancestry divided files." _n
 if "`mode'"=="slidestgt" {
 	file write f "\begin{tabular}{llcccccccc}" _n

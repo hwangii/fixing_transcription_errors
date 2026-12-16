@@ -1,0 +1,310 @@
+I1216 03:43:30.343213       1 resolver.go:87] Model ID gemini-4-neon-xhigh not in local config, defaulting to CCPA
+I1216 03:43:30.367978       1 resolver.go:115] Model resolved via default
+I1216 03:43:30.367978      54 server.go:3675] Starting language server process with pid 25636
+I1216 03:43:30.367978      54 workflow_python.go:21] run_workflow Python: interpreter "", embedded true
+I1216 03:43:30.367978      54 server.go:1591] Setting GOMAXPROCS to 4
+I1216 03:43:30.367978      54 server.go:3751] Language server version: 1.5.32
+I1216 03:43:30.367978      54 server.go:1688] Language server will attempt to listen on host localhost
+I1216 03:43:30.407113      54 server.go:1715] Language server listening on random port at 50444 for HTTP
+W1216 03:43:30.411238      83 cache.go:272] Cache(userInfo): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+W1216 03:43:30.465845      70 cache.go:272] Cache(peopleInfo): Singleflight refresh failed: error getting token source: You are not logged into Antigravity.
+E1216 03:43:30.465845      70 errorreport.go:271] error getting token source: You are not logged into Antigravity.
+W1216 03:43:30.470576      54 defaults.go:681] failed to get cs path: cs path D:\usr\bin\cs invalid
+I1216 03:43:30.470576      54 manager.go:193] Creating trajectory store manager with proto store and SQLite store
+I1216 03:43:30.483510      54 work_efficiently_override.go:26] work_efficiently prompt section and reminder disabled for this session
+I1216 03:43:30.490426     146 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1216 03:43:30.492162     146 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.492162     146 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1216 03:43:30.492741     146 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.492741     146 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1216 03:43:30.493885     146 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.493885     146 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1216 03:43:30.493885     146 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1216 03:43:30.494452     146 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1216 03:43:30.494452     146 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1216 03:43:30.495592     146 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.495592     146 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1216 03:43:30.495592     146 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2] is disabled, skipping entirely
+I1216 03:43:30.495592     146 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2_GE_CLEANUP] is disabled, skipping entirely
+I1216 03:43:30.613474      54 server.go:5528] initialized server successfully in 247.2955ms
+I1216 03:43:30.613474     164 server.go:7014] Auth succeeded, refreshing features and managers
+W1216 03:43:30.613474      74 rpcs_plugin_auth.go:137] Reloading plugin MCP servers to evict prior user after UserID failed: error getting token source: You are not logged into Antigravity.
+I1216 03:43:30.613474     164 server.go:7065] State refresh took 0ms
+I1216 03:43:30.613474     164 server.go:7089] [RemoteControl] Subscription callback triggered.
+I1216 03:43:30.613474      79 server.go:8188] [RemoteControl] Mendel flags or policy changed (remote-control-setting-enabled=false, remote-control-enterprise-enabled=false, remote-control-proxy-server-url="", enable-desktop-remote-control-federation=false, remote-control-webrtc-mesh=false, enable-remote-control-cache=false, admin_disabled=false, admin_unknown=false, mendel_stale=true, mendel_unknown=false), re-evaluating the connection
+I1216 03:43:30.613474     164 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:30.613474     164 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:30.613474     164 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:30.613474      79 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:30.613474     185 manager.go:98] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] is enabled
+I1216 03:43:30.613474     164 profiler.go:261] Continuous pprof profiling is disabled.
+I1216 03:43:30.613474      79 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:30.613474      79 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:30.613474     185 manager.go:107] Migration [MIGRATION_ID_SANITY_CHECK_PROJECT_URIS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.613474     185 manager.go:98] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] is enabled
+I1216 03:43:30.613474     185 manager.go:107] Migration [MIGRATION_ID_PLUGIN_ENABLEMENT] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.613474     185 manager.go:98] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] is enabled
+I1216 03:43:30.613474     185 manager.go:107] Migration [MIGRATION_ID_BUILTIN_SIDECARS_TO_PLUGINS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.613474     185 manager.go:95] Migration [MIGRATION_ID_LIN_BUILTIN_TO_MARKETPLACE] is disabled, skipping entirely
+I1216 03:43:30.613474     185 manager.go:95] Migration [MIGRATION_ID_ADOPT_BWG_INSTALLS] is disabled, skipping entirely
+I1216 03:43:30.623976     185 manager.go:95] Migration [MIGRATION_ID_GDRIVE_BUILTIN_PLUGIN] is disabled, skipping entirely
+I1216 03:43:30.623976     185 manager.go:98] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] is enabled
+I1216 03:43:30.623976     185 manager.go:107] Migration [MIGRATION_ID_RESET_MAGIC_WORKSPACE_VCS] already has status MIGRATION_STATUS_COMPLETED, skipping
+I1216 03:43:30.623976     185 manager.go:95] Migration [MIGRATION_ID_SPLIT_SCIENCE_PLUGIN] is disabled, skipping entirely
+I1216 03:43:30.623976     185 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2] is disabled, skipping entirely
+I1216 03:43:30.623976     185 manager.go:95] Migration [MIGRATION_ID_PERMISSION_GRANTS_V2_GE_CLEANUP] is disabled, skipping entirely
+I1216 03:43:30.623976     178 reconcile_summaries.go:127] [Summaries] reconcile checked 398 conversations, restored 0, cached 398, skipped 0, dropped 0, pruned 0, cancelled false in 4ms (resident: 0 -> 0)
+I1216 03:43:30.636075       1 auto_updater.go:372] Spawned background update process with PID 28420
+I1216 03:43:30.637980       1 common.go:151] Launching CLI mode
+E1216 03:43:30.638563       1 launchsteps.go:125] Failed to resolve GeminiDir ".gemini": .gemini must be an absolute path: path is not absolute, falling back to default
+I1216 03:43:30.638563       1 common.go:172] CLI app data directory: C:\Users\munir_and_sam\.gemini\antigravity-cli
+I1216 03:43:30.638563       1 server.go:361] Creating CLI server backend: product=antigravity workspaceDirs=[D:\repos\fixing_transcription_errors] appDataDir=C:\Users\munir_and_sam\.gemini\antigravity-cli languageServer=true codeAssist=true
+I1216 03:43:30.639143       1 auth_provider.go:1803] [AuthProvider] SetEnableBusinessLogin called with enable: true
+I1216 03:43:30.653876       1 server.go:2759] Backend project ID updated dynamically to: default-cli-project
+I1216 03:43:30.653876       1 analytics.go:256] CLI startup completed (took 321.6249ms, phases [main_entered=2ms ls_start=36ms ls_ready=284ms launch_cli=305ms backend_created=318ms project_resolved=321ms])
+I1216 03:43:30.654439       1 printmode.go:213] Print mode: starting (promptLength=245, model="gemini-4-neon-xhigh", conversationID="")
+I1216 03:43:30.655006       1 manager.go:765] Initializing CLI store manager for workspace D:\repos\fixing_transcription_errors
+I1216 03:43:30.660103       1 cli_setting_manager.go:91] config.json not found or unreadable, using CLI settings only: open C:\Users\munir_and_sam\.gemini\config\config.json: The system cannot find the file specified.
+I1216 03:43:30.660836       1 cli_setting_manager.go:107] CLI settings initialized: permissions=&{Allow:[read_file(D:/repos/pandemic/**) read_file(F:/pandemic/log/**) read_file(C:/Users/munir_and_sam/AppData/Local/Temp/claude/**) read_file(D:/repos/qq_tradeoff/**) read_file(D:/repos/multigen_CM/CODE/**) read_file(C:/ado/plus/**) read_file(D:/repos/fixing_transcription_errors/**) read_file(D:/repos/6638fa0fd89fbec05130caeb/**) command(dir) command(ls) command(type) command(cat) command(head) command(tail) command(wc) command(grep) command(rg) command(findstr) command(Get-ChildItem) command(Get-Content) command(Select-String)] Deny:[command(del) command(erase) command(rm) command(rmdir) command(rd) command(move) command(mv) command(copy) command(cp) command(ren) command(rename) command(Remove-Item) command(Move-Item) command(Copy-Item) command(Rename-Item) command(Set-Content) command(Add-Content) command(Out-File) command(New-Item) command(git) command(python) command(py) command(StataMP-64) command(stata) command(powershell) command(pwsh) command(cmd)] Ask:[] V2Migrated:false}, toolPermission=always-proceed
+I1216 03:43:30.669357       1 hooks_manager.go:53] loaded 0 named hooks from 0 hooks.json file(s)
+I1216 03:43:30.669357       1 manager.go:964] CLI store manager initialized successfully
+I1216 03:43:30.677239     227 manager.go:2013] Reloading system slash commands and skills
+I1216 03:43:30.677827     227 manager.go:1966] Reloading system slash commands
+I1216 03:43:30.677827     148 model_configs.go:261] Auth mode is unspecified, skipping fetchAvailableModels and returning empty response
+I1216 03:43:30.678404     227 manager.go:1978] Slash commands unchanged, skipping update
+I1216 03:43:30.681170       1 hooks_manager.go:53] loaded 0 named hooks from 0 hooks.json file(s)
+I1216 03:43:30.681170       1 printmode.go:970] Print mode: applying agent mode plan
+I1216 03:43:30.681720       1 manager.go:2123] SetCycleMode called: plan
+I1216 03:43:30.681720       1 printmode.go:444] Print mode: not authenticated, trying silent auth
+I1216 03:43:30.683381     205 keyring.go:60] keyringAuth: loaded token, expiry=2026-12-16 01:53:32.8088214 -0700 BCDT expired=true
+I1216 03:43:30.893009     205 browser.go:414] token refreshed, new expiry=2026-12-16 04:43:29.8924387 -0700 BCDT m=+3600.052448501
+I1216 03:43:30.903320       1 auth.go:187] ChainedAuth: authenticated via keyring (effective: keyring)
+I1216 03:43:30.903320       1 server_oauth.go:382] applyAuthResult: email=ilmyounghwang@gmail.com, authMethod=consumer, quotaProject=
+I1216 03:43:30.903320       1 server_oauth.go:400] OAuth: authenticated successfully as ilmyounghwang@gmail.com
+I1216 03:43:30.903320       1 server_oauth.go:409] b.codeAssistClient.AuthProvider (0x7a652bfe140) is same as b.cliAuth (0x7a652bfe140)
+I1216 03:43:31.268363     309 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x610d2adc665ea86d
+I1216 03:43:31.475372     311 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0x4d29c71fa74877b3
+I1216 03:43:31.531537       1 model_resolver.go:107] Resolving model gemini-4-neon-xhigh
+I1216 03:43:31.531537       1 model_config_manager.go:379] Propagating selected model override to backend: label="Gemini 4 Neon (XHigh)"
+I1216 03:43:31.531537       1 printmode.go:446] Print mode: silent auth succeeded
+I1216 03:43:31.531537     214 experiment_manager.go:88] Starting experiment refresh after login
+I1216 03:43:31.669614     254 code_assist_client.go:1736] CCPA routed this account to AICode; serving AICode FetchConfig flags after 137.0388ms
+I1216 03:43:31.672481     214 code_assist_client.go:1165] UseAICodeMendel routing switch changed: false -> true
+I1216 03:43:31.673059     214 gzip.go:49] GzipRequestMinBytes changed: 0 -> 1024
+I1216 03:43:31.673638     214 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:31.673638     214 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:31.673638     214 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:31.673638     333 server.go:8188] [RemoteControl] Mendel flags or policy changed (remote-control-setting-enabled=true, remote-control-enterprise-enabled=false, remote-control-proxy-server-url="jetski-webchannel.googleapis.com:443", enable-desktop-remote-control-federation=false, remote-control-webrtc-mesh=false, enable-remote-control-cache=false, admin_disabled=false, admin_unknown=false, mendel_stale=false, mendel_unknown=false), re-evaluating the connection
+I1216 03:43:31.673638     214 experiment_manager.go:93] Experiments refreshed after login
+I1216 03:43:31.674243     333 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:31.674243     333 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:31.674793     333 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:31.683193     351 manager.go:1966] Reloading system slash commands
+I1216 03:43:31.804078     328 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0xf6c343380b7a2d39
+I1216 03:43:31.936954       1 model_resolver.go:107] Resolving model gemini-4-neon-xhigh
+I1216 03:43:31.936954       1 conversation_manager.go:1170] Starting new conversation (agent=false, agentView=false)
+I1216 03:43:31.937539       1 server.go:1453] Creating new cascade trajectory (agentScript=false)
+I1216 03:43:31.937539       1 server.go:1480] Conversation using project ID: default-cli-project
+I1216 03:43:31.949960     159 model_config_manager.go:379] Propagating selected model override to backend: label="Gemini 4 Neon (XHigh)"
+I1216 03:43:31.950554     214 experiment_manager.go:88] Starting experiment refresh after login
+I1216 03:43:31.958946     214 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:31.959584     214 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:31.959584     214 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:31.959584     214 experiment_manager.go:93] Experiments refreshed after login
+I1216 03:43:31.972192     477 model_config_manager.go:379] Propagating selected model override to backend: label="Gemini 4 Neon (XHigh)"
+I1216 03:43:31.984147     214 experiment_manager.go:88] Starting experiment refresh after login
+I1216 03:43:31.984147     488 manager.go:1966] Reloading system slash commands
+I1216 03:43:31.986637     214 server.go:9306] [RemoteControl] RemoteControlEnabled value: false
+I1216 03:43:31.986637     214 server.go:10846] [RemoteControl] Session toggle is off, staying disconnected
+I1216 03:43:31.986637     214 server.go:9409] [RemoteControl] Resolved target URL: "" (enterprise=false)
+I1216 03:43:31.986637     214 experiment_manager.go:93] Experiments refreshed after login
+I1216 03:43:31.991608     497 manager.go:1966] Reloading system slash commands
+I1216 03:43:32.018289       1 server.go:1502] Created conversation 854fecf3-6843-4b23-8dc4-cf0466b89b2d (backend=BACKEND_TYPE_UNSPECIFIED)
+I1216 03:43:32.019373       1 server.go:4209] GetConversationDetail: found conversation 854fecf3-6843-4b23-8dc4-cf0466b89b2d (active=true)
+I1216 03:43:32.019373       1 conversation_manager.go:1371] project: switching to conversation belonging to project ID: default-cli-project
+I1216 03:43:32.019924       1 server.go:2759] Backend project ID updated dynamically to: default-cli-project
+I1216 03:43:32.019924       1 cli_setting_manager.go:251] ApplyProjectPermissionGrants: no grants for project "CLI Project", cleared project permissions
+I1216 03:43:32.019924       1 conversation_manager.go:1387] project: synced active project to "CLI Project" (id=default-cli-project) from conversation switch
+I1216 03:43:32.019924       1 conversation_manager.go:1950] Streaming conversation 854fecf3-6843-4b23-8dc4-cf0466b89b2d
+I1216 03:43:32.020524       1 server.go:1532] Starting conversation update stream for 854fecf3-6843-4b23-8dc4-cf0466b89b2d
+I1216 03:43:32.021069       1 manager.go:2206] Successfully registered JSON schema on the backend: {
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "dimensions_reviewed", "findings", "verified_clean", "review_limits"],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "description": "Two to four sentences. The overall state of the reviewed work and the single most important thing to fix. No preamble."
+    },
+    "dimensions_reviewed": {
+      "type": "array",
+      "description": "Which scope dimensions were actually reviewed in this run.",
+      "items": {
+        "type": "string",
+        "enum": ["correctness", "claims-vs-code", "replication", "identification"]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Defects and concerns, ordered most severe first. Empty if none. Do not pad with stylistic observations.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "dimension", "severity", "confidence", "title", "location", "what_the_code_does", "why_it_matters", "how_to_check", "suggested_fix"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable short slug, kebab-case, e.g. 'empty-string-agreement-inflation'."
+          },
+          "dimension": {
+            "type": "string",
+            "enum": ["correctness", "claims-vs-code", "replication", "identification"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["blocker", "major", "minor", "nit"],
+            "description": "blocker: a reported result is wrong. major: a referee would demand it. minor: real but survivable. nit: cosmetic."
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["verified", "likely", "speculative"],
+            "description": "verified: traced in the source. likely: strongly implied but depends on unseen data. speculative: a question, not an established defect."
+          },
+          "title": {
+            "type": "string",
+            "description": "One line, stating the defect itself, not its category."
+          },
+          "location": {
+            "type": "string",
+            "description": "path:line, or path:line-line. Several may be comma-separated. Required: a finding without a location is not a finding."
+          },
+          "what_the_code_does": {
+            "type": "string",
+            "description": "Precisely what the code computes, quoting the relevant expression. Contrast with what it was evidently intended to compute."
+          },
+          "why_it_matters": {
+            "type": "string",
+            "description": "The consequence for a number or claim in the paper. If there is no consequence, the severity is nit."
+          },
+          "how_to_check": {
+            "type": "string",
+            "description": "A concrete command, tabulation, or count the author can run to confirm or refute this in minutes."
+          },
+          "suggested_fix": {
+            "type": "string",
+            "description": "The change, specific enough to act on. Do not apply it yourself."
+          }
+        }
+      }
+    },
+    "verified_clean": {
+      "type": "array",
+      "description": "Things explicitly checked that were fine. This is what makes a short findings list trustworthy rather than lazy.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item", "evidence"],
+        "properties": {
+          "item": { "type": "string", "description": "What was checked." },
+          "evidence": { "type": "string", "description": "How it was confirmed, with path:line where applicable." }
+        }
+      }
+    },
+    "review_limits": {
+      "type": "array",
+      "description": "What this review could NOT establish: data not readable, pipeline not runnable, paper text unavailable, Stata semantics not verifiable by reading. Be explicit; silence here reads as false assurance.",
+      "items": { "type": "string" }
+    }
+  }
+}
+I1216 03:43:32.021069       1 session.go:221] Print mode: conversation=854fecf3-6843-4b23-8dc4-cf0466b89b2d, sending message
+I1216 03:43:32.021069       1 manager.go:1966] Reloading system slash commands
+I1216 03:43:32.025607     464 manager.go:2013] Reloading system slash commands and skills
+I1216 03:43:32.025607     464 manager.go:1966] Reloading system slash commands
+I1216 03:43:32.120951     488 manager.go:1978] Slash commands unchanged, skipping update
+I1216 03:43:32.138094     497 manager.go:1978] Slash commands unchanged, skipping update
+I1216 03:43:32.152110       1 manager.go:1978] Slash commands unchanged, skipping update
+I1216 03:43:32.152110       1 printmode.go:1013] Print mode: expanded slash command "plan" (system)
+I1216 03:43:32.152638       1 conversation_manager.go:1637] Forwarding user message to conversation 854fecf3-6843-4b23-8dc4-cf0466b89b2d (items=2, media=0)
+I1216 03:43:32.152638       1 server.go:2186] Sending user message to conversation 854fecf3-6843-4b23-8dc4-cf0466b89b2d (items=2, media=0, tags=0)
+I1216 03:43:32.156339     464 manager.go:1978] Slash commands unchanged, skipping update
+I1216 03:43:32.162833       1 latency_breakdown.go:168] SEND_USER_CASCADE_MESSAGE_LATENCY latency breakdown: map[active_user_state_latency_ms:0 blocking:false cascade_id:854fecf3-6843-4b23-8dc4-cf0466b89b2d cascade_send_latency_ms:1 hydrate_slash_commands_latency_ms:0 load_trajectory_latency_ms:0 media_count:0 media_summaries_latency_ms:0 message_origin:AGENT_MESSAGE_ORIGIN_UNSPECIFIED resolve_agent_config_latency_ms:0 save_media_latency_ms:0 saved_media_count:0 status:OK total_latency_ms:2 trajectory_id:c41169e8-ec68-4a3f-92f0-c1f91c60149a user_prompt_submit_hooks_latency_ms:0]
+I1216 03:43:32.244864     476 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0xe429bb68be44e3f1
+I1216 03:43:35.236490     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x74ecb7561e260f64 ResponseID: VWsia-3pBcW2m9cP7pDu8Q8
+I1216 03:43:43.201725     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x1ed3a290a7b3f243 ResponseID: XGsia4O7FP32yckPlv-UkQ4
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "D:/repos/pandemic/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "F:/pandemic/log/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "C:/Users/munir_and_sam/AppData/Local/Temp/claude/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "D:/repos/qq_tradeoff/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "D:/repos/multigen_CM/CODE/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "C:/ado/plus/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "D:/repos/fixing_transcription_errors/**"
+W1216 03:43:47.177938     819 permission_grant_store.go:692] ignoring unsupported sandbox file grant target "D:/repos/6638fa0fd89fbec05130caeb/**"
+I1216 03:43:53.771305     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x579ec5a54393f30e ResponseID: Zmsia46eFo-vjdoP0Lm4oQE
+I1216 03:44:01.351134     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xd8340cee512fc5ef ResponseID: bmsia_mNCeDln88Po6jRqQk
+I1216 03:44:05.498622     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xabf9aa928dd55a05 ResponseID: cmsia8WVLZKE0PEP8_up-AI
+I1216 03:44:17.640722     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xb46964a4b1f6f0c0 ResponseID: e2sia4flFd7qqMQPtu-xyQM
+I1216 03:44:25.900292     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xc5d5f37c1aaf6fef ResponseID: hmsia5eOI9i4rLoPjvvBmQM
+I1216 03:44:44.419024     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x683947b1a6483b5a ResponseID: mWsia4unIPeJn88P7_HK2Ak
+I1216 03:44:57.760736     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x64a1ea8537a821d4 ResponseID: n2sia8jDIY7UgLQP8_mwaA
+I1216 03:45:04.589353     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x1cc58154643c7d11 ResponseID: rWsia9_PGd7qqMQPtu-xyQM
+I1216 03:45:11.108388     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x80ab6d0df0e42f38 ResponseID: s2sia86uLP-4rLoPqujXoQg
+I1216 03:45:16.635465     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x4616add0b1ed622b ResponseID: umsia7q6DfbqqMQPhfq84QI
+I1216 03:45:22.678956     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xcf92b3a923efe1f0 ResponseID: v2sia_KXK4K4gLQPzoPYqQs
+I1216 03:45:29.157613     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x3a475a55d1bca595 ResponseID: xmsia5G0EcCqrLoPsbe_-Ac
+I1216 03:45:34.987668     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xd559f7f36fff6de2 ResponseID: zGsia9aoFv2ArLoPzdW80A0
+I1216 03:45:41.871604     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x6d608a2ea32549f2 ResponseID: 0msia6eqJN7qqMQP7PuwsQ8
+I1216 03:45:49.189832     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x58b90f00ba5203fe ResponseID: 2Wsia_maAYS0rLoPi7-h8Qc
+I1216 03:45:53.553577     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xdf4602051a5add14 ResponseID: 32sia7WZArSB0PEP0u2WmAQ
+I1216 03:45:58.271142     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x9606af0d4f6fdc18 ResponseID: 4msia8emEfjAn88PmrnV4AE
+I1216 03:46:10.338223     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x861554421ef72bf1 ResponseID: 7Wsia-SKHfLVgLQP9YWS8Qc
+I1216 03:46:17.138952     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x87f8fabca025b8c1 ResponseID: 9Wsia-vVGrTUrLoPnbiocQ
+I1216 03:46:23.971294     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xfea85a15f7884f7c ResponseID: _Wsia4yqC5e7rLoP5qiAqQ8
+I1216 03:46:27.525464     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x89a600107f8bd6e1 ResponseID: AGwia7-rMuCT2OMPmdS8mAk
+I1216 03:46:33.566538     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x7b732a5e2c7afb97 ResponseID: Bmwia6DsKZfz0PEP0uDlkAo
+I1216 03:46:37.506274     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x699d4c9cd96ec5b ResponseID: Cmwia8HSEuSE0PEPzoLRoAQ
+I1216 03:46:42.387779     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xb3bab3c279d42d31 ResponseID: EGwia4uxPMrVgLQP45-isAk
+I1216 03:46:49.472743     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x983157143318559c ResponseID: FWwia_TjIqXqqMQP4I2B2Aw
+I1216 03:46:54.693732     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x718342441a4a622f ResponseID: HGwia52hJvG1rLoPy6e2kQo
+I1216 03:47:00.737948     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x60a5d4981470e985 ResponseID: IWwia8_MNYS0rLoPvfGhsQk
+I1216 03:47:10.336533     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x29227c4f7f03c44b ResponseID: KWwia5qfBKqXgLQPy4aHgA8
+I1216 03:47:17.188023     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xffd3d248b5640984 ResponseID: MWwia7iFIeq9gLQPj4yAcQ
+I1216 03:47:42.153154     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x46a95edad8c01875 ResponseID: SWwia53qFfbqqMQPhfq84QI
+I1216 03:47:51.567332     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xe25a87af30ca63dd ResponseID: VGwia_ylB477qMQPz_THWA
+I1216 03:48:01.836213     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x70654fa311e50ffc ResponseID: W2wia7LnE6jgjdoP7P6pyQQ
+I1216 03:48:12.103520     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x3e11aed7c07b46e1 ResponseID: Z2wia6L9I7TUrLoP2byb6Qs
+I1216 03:48:26.387301     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x5bb726442d9b9097 ResponseID: dmwia7-DCN7UgLQP2vTw0Ag
+I1216 03:49:30.595702    2658 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0xac29de15a084caae
+I1216 03:49:30.764176    2659 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0xf758e68677fb80dd
+I1216 03:49:46.881904     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xb33c9759ca9b9baf ResponseID: xmwia8vpLem8gLQP19OF0AM
+I1216 03:50:17.467728     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x5ee7184b35828542 ResponseID: 4Wwia_L8EMG_qMQP2buqmAY
+I1216 03:51:08.969163     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xe7f042c3a2670f2c ResponseID: GW0ia6HkFYCDgLQPrIXs6A4
+I1216 03:51:55.762672     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xe837d7ee7122c9df ResponseID: Rm0ia-X_DpLM0PEP0qyFiQM
+I1216 03:52:04.133362     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x81028b2a50895a0 ResponseID: UG0ia8xDxtSAtA-RuoagCg
+I1216 03:52:31.290604     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xb099e1c64cae1f8f ResponseID: bG0ia8nTAaXqqMQP4p2HkAM
+I1216 03:52:36.559924     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x40a7007157325478 ResponseID: cG0ia_CRC83x0PEPtpCXSA
+I1216 03:52:43.051525     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x87d2928cb1d5f6ab ResponseID: d20ia-64J6qXgLQPy4aHgA8
+I1216 03:52:51.890735     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xaeaecc5b19baa042 ResponseID: fm0ia5XvHdnWgLQPrcS9wQc
+I1216 03:52:57.229693     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xd529d8646cffbf1f ResponseID: h20ia7GnLICDgLQPrIXs6A4
+I1216 03:53:04.497878     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x363b379b907872b6 ResponseID: jG0ia9XGKtK-rLoPhbC48QM
+I1216 03:53:15.832727     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x3b21625532a3ba52 ResponseID: mW0ia5qFDJzfjdoPv5HvyQk
+I1216 03:53:24.164344     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x76836edb3cb34f14 ResponseID: nm0ia6eJAuyC2OMPhqui4AE
+I1216 03:53:35.749073     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x4aae7694bc60953c ResponseID: rG0ia4ilM4S0rLoPi8Kh8Qc
+I1216 03:53:43.319830     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x4f25c50a15856503 ResponseID: s20ia-PRDKqXgLQPy4aHgA8
+I1216 03:53:49.926689     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x9c96fbadc64b2356 ResponseID: u20ia-CnGZ_WgLQPz-WWiA4
+I1216 03:53:53.949545     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xa7ccb26131f3698 ResponseID: vm0ia4XBLsewn88PjaLnkQQ
+I1216 03:54:10.654948     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0xe0234199fbe5d3bb ResponseID: 0G0ia669Bq2BrLoP-P2uwAE
+I1216 03:54:18.347335     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x97982e4ccb5c7a36 ResponseID: 1m0ia7amB6XqqMQP4p2HkAM
+I1216 03:55:18.926070    3457 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels Trace: 0x44fba22553303a1c
+I1216 03:55:19.074287    3433 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist Trace: 0x9c92b018b182a0c2
+I1216 03:55:24.032248     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xc84b3b0dc4c26eb2 ResponseID: GG4ia-qTOLD10PEPk7SosQM
+I1216 03:55:29.584072     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0x32694a3f045d598c ResponseID: HW4ia6TMHa2q0PEP5vbxkQM
+I1216 03:56:39.543658     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:generateContent Trace: 0x3315d148f6d0c1cc ResponseID: Zm4ia9GQBPuC0PEP-fva8QI
+I1216 03:56:44.263418     819 http_helpers.go:844] URL: https://daily-cloudcode-pa.googleapis.com/v1internal:streamGenerateContent?alt=sse Trace: 0xf060384831129480 ResponseID: aG4ia5j1GLCzn88P1tKNkQg
+I1216 04:00:05.713010       1 manager.go:1219] CLI store manager shutting down
+I1216 04:00:05.723427       1 conversation_manager.go:1843] Stopping conversation stream
+I1216 04:00:05.723427     579 server.go:1599] Stream goroutine exited for 854fecf3-6843-4b23-8dc4-cf0466b89b2d, sending completion signal
+E1216 04:00:05.823934    3681 telemetry.go:142] error recording trajectory segment analytics: context canceled
+I1216 04:00:05.916880    3739 server.go:6365] Language server shutting down
+I1216 04:00:05.917474    3739 server.go:6439] Waiting for migrations to complete to prevent partial migration state...
+E1216 04:00:05.991890     106 file_watcher.go:194] skipping empty or temp file: 

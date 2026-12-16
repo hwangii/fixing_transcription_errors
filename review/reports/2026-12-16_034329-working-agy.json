@@ -1,0 +1,143 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "Compare the 'New (v26)' (all-records) and 'Target-only (v26)' columns of MATCHING/results/v26_linkage_abe.md against columns 2-5 of figures/deaglan_abe_jw.tex after running MATCHING/v26_abe_columns.py, and inspect whether the rendered LaTeX tabular headers or table notes distinguish pre-v26 all-records Jaro-Winkler from v26 target-only ABE.",
+      "id": "hybrid-v26-prev26-tables-5-6",
+      "location": "MATCHING/v26_abe_columns.py:73-120, replication/extract_deaglan_tables.py:175-177, replication/Run-MachineA.ps1:72-76",
+      "severity": "blocker",
+      "suggested_fix": "Either defer splicing Tables 5-6 until Machine B's v26 target-only Jaro-Winkler (and HLINK) rerun is ready so all columns in Tables 5-8 share one input and treatment definition, or modify the visible tabular column headers/spanners in v26_abe_columns.py (not just LaTeX % comments) to label Jaro-Winkler as pre-v26 all-records and ABE as v26 target-only and treat this as a submission blocker until harmonized.",
+      "title": "Tables 5-6 splice v26 target-only ABE columns beside pre-v26 all-records Jaro-Winkler columns under identical Old/New headers",
+      "what_the_code_does": "MATCHING/v26_abe_columns.py:90-106 replaces only columns 4-5 (ABE Old/New) and the ABE Panel B column of figures/deaglan_abe_jw.tex and figures/deaglan_abe_jw_restricted.tex with Old (v26) (abeclean 0.26, IPUMS 00655/00656) and Target-only (v26) (model names on 1940 target records only, 'InvalidPred' blanked). Columns 2-3 (Jaro-Winkler Old/New) remain Machine B's pre-v26 extraction (pre-0.25 abeclean 'marshall' defect, IPUMS 00450, model names on ALL 1940 records including non-target, sentinel unblanked). Lines 115-117 add only LaTeX % comments (invisible in the compiled PDF) while leaving the visible headers ('Jaro-Winkler: Old | New' beside 'ABE: Old | New') unchanged. replication/extract_deaglan_tables.py:175-177 makes this hybrid splice permanent across Machine B extractions too.",
+      "why_it_matters": "Any side-by-side comparison of ABE versus Jaro-Winkler in Table 5 (and Table 6) confounds algorithm differences with three separate changes: extract/cleaning version (abeclean 0.26 vs pre-0.25 'marshall' defect), sentinel handling ('InvalidPred' blanked vs linked literally), and treatment scope (target-only vs all-records replacement). Per MATCHING/results/v26_linkage_abe.md:14-24, changing ABE alone from all-records ('New (v26)') to 'Target-only (v26)' increases full-sample Match Rate by +0.91 pp (25.01% to 25.92%, +465,864 links), Verified Correct by +279,223 (6,523,796 to 6,803,019), and Recall by +1.49 pp (34.86% to 36.35%) by avoiding the non-target link loss that JW New still incurs. Tables 5-6 ABE also become incomparable with Tables 7-8 (HLINK, still pre-v26 all-records)."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "After running Run-MachineA.ps1 (v26), run `python MATCHING/nontarget_from_tables.py` and compare its 'ABE exact' All-minus-Target values against columns 4-5 of figures/deaglan_abe_jw_nontarget.tex.",
+      "id": "nontarget-abe-table-unspliced",
+      "location": "MATCHING/v26_abe_columns.py:27-29, MATCHING/score_v26_links.do:458-468, replication/extract_deaglan_tables.py:57-60,175-177",
+      "severity": "major",
+      "suggested_fix": "In MATCHING/score_v26_links.do:458-468, loop Panel A repnum exports over `full restr non` (emitting abeNonOld*/abeNonNew*) while keeping Panel B on `full restr`. In MATCHING/v26_abe_columns.py, add Non -> figures/deaglan_abe_jw_nontarget.tex and abe_jw_nontarget -> Non to TABLES/BY_NAME, requiring only PANEL_A rows when S == 'Non'.",
+      "title": "deaglan_abe_jw_nontarget.tex stays on pre-v26 ABE columns, breaking Full = Target + Non-target across the ABE tables",
+      "what_the_code_does": "replication/extract_deaglan_tables.py:57-59 extracts seven tables including `abe_jw_nontarget` (figures/deaglan_abe_jw_nontarget.tex), and MATCHING/score_v26_links.do:195 already computes every Panel A scalar for `s = non`. However, score_v26_links.do:458 exports only `full` and `restr` to MATCHING/results/v26_abe_columns.tex, and v26_abe_columns.py:27-29 maps only `abe_jw` and `abe_jw_restricted` in TABLES and BY_NAME, leaving `deaglan_abe_jw_nontarget.tex` unspliced.",
+      "why_it_matters": "After Run-MachineA.ps1 or extract_deaglan_tables.py runs, figures/deaglan_abe_jw.tex (Full) and figures/deaglan_abe_jw_restricted.tex (Target) hold v26 Target-only ABE counts whose difference is 10,373,528 New links (5,456,485 Verified, 28.33% match rate; MATCHING/results/v26_linkage_abe.md:46-56), while figures/deaglan_abe_jw_nontarget.tex retains pre-v26 all-records ABE (9,756,588 New links, 5,096,391 Verified, 26.64% match rate) — violating Full = Target + Non-target by 616,940 links and 360,094 verified links."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Run `powershell -File replication/Run-Stata.ps1 MATCHING/score_v26_links.do` on the current working tree (where replication/results/create_figures_SSHA2025.tex still holds pre-v26 values): lines 296-322 will abort with exit 9 before writing v26_linkage_abe.md or v26_abe_columns.tex.",
+      "id": "v26-build-analysis-deadlock",
+      "location": "replication/config.do:62, MATCHING/score_v26_links.do:296-324, replication/build_v26_machineA.do:31,50, replication/run_machineA.do:56-58",
+      "severity": "major",
+      "suggested_fix": "Gate the Table 4 comparison block in MATCHING/score_v26_links.do:296 on an explicit argument or opt-in global (e.g., `do \"$REP_REPO/MATCHING/score_v26_links.do\" checktab4` from run_machineA.do:164, omitted by build_v26_machineA.do) so the v26 build master can complete Steps 5-8 before run_machineA.do runs create_figures_SSHA2025.do and enforces Table 4 agreement.",
+      "title": "Defaulting REP_LINKS to v26 deadlocks build_v26_machineA.do against run_machineA.do via score_v26_links.do's Table 4 gate",
+      "what_the_code_does": "replication/config.do:62 now defaults global REP_LINKS to 'v26'. replication/build_v26_machineA.do:31,50 loads config.do and runs MATCHING/score_v26_links.do as Step 5, before Steps 6-7 (_v26_fs_run, _v26_fs_e_run) build the v26 FamilySearch link files. Under REP_LINKS=='v26', score_v26_links.do:296-324 calls repnumget on replication/results/create_figures_SSHA2025.tex and exits with code 9 (or r(601) if absent) unless that file already contains v26 Table 4 numbers. Meanwhile, replication/run_machineA.do:56-58 preflights the v26 FamilySearch link files from Steps 6-7 before running CODE/create_figures_SSHA2025.do.",
+      "why_it_matters": "A clean v26 build + analysis replication deadlocks: build_v26_machineA.do aborts at Step 5 against a missing or pre-v26 create_figures_SSHA2025.tex before Steps 6-7 can build the v26 FamilySearch link files, while run_machineA.do refuses to start create_figures_SSHA2025.do until those v26 FamilySearch link files exist. Even standalone, score_v26_links.do now fails unless create_figures_SSHA2025.do has already run under v26 or REP_LINKS is manually overridden to pre_v26."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Run `python replication/extract_deaglan_tables.py --check` on the current working tree (raises FileNotFoundError for MATCHING/results/v26_abe_columns.tex), and inspect replication/Run-MachineA.ps1:72-76 to confirm -Links pre_v26 does not restore figures/deaglan_abe_jw*.tex.",
+      "id": "extract-and-prev26-reproduction-broken",
+      "location": "replication/extract_deaglan_tables.py:175-177, replication/Run-MachineA.ps1:25-28,72-76, replication/README.md:246, MATCHING/v26_abe_columns.py:138",
+      "severity": "major",
+      "suggested_fix": "Add a `--no-v26-abe` flag to replication/extract_deaglan_tables.py (and a clear message if v26_abe_columns.tex is absent), have Run-MachineA.ps1 call `extract_deaglan_tables.py --no-v26-abe` when `-Links pre_v26` is passed so Tables 5-6 revert cleanly from linkage_tables/, and resolve the default paper repo path in MATCHING/v26_abe_columns.py:138 via claims.toml [machines] rather than hardcoding Machine A's D:/repos path.",
+      "title": "extract_deaglan_tables.py unconditionally reads missing v26_abe_columns.tex and prevents pre_v26 reproduction",
+      "what_the_code_does": "replication/extract_deaglan_tables.py:175-177 unconditionally calls v26_abe_columns.read_raw() on MATCHING/results/v26_abe_columns.tex with no CLI option to disable splicing. In replication/Run-MachineA.ps1:72-76, passing `-Links pre_v26` skips v26_abe_columns.py without restoring figures/deaglan_abe_jw*.tex from linkage_tables/. Additionally, MATCHING/v26_abe_columns.py:138 hardcodes Machine A's path `D:/repos/6638fa0fd89fbec05130caeb` as its CLI fallback instead of looking up claims.toml by hostname.",
+      "why_it_matters": "Because MATCHING/results/v26_abe_columns.tex does not yet exist in the repo, extract_deaglan_tables.py (and Run-MachineB.ps1) will crash immediately with FileNotFoundError until Machine A generates, commits, and syncs it to Machine B. Once v26-spliced Tables 5-6 are committed in the paper repo, neither `Run-MachineA.ps1 -Links pre_v26` nor `extract_deaglan_tables.py` can reproduce the earlier draft as documented in Run-MachineA.ps1:27 and README.md:246: `-Links pre_v26` writes pre-v26 Table 4 and Tables 9-11 while leaving Tables 5-6 on v26."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Compare the files loaded in MATCHING/score_v26_links.do:28-36,78-93,136-152 against replication/run_machineA.do:42-84 and replication/hash_inputs.py:69-90, or run `python -c \"import replication.hash_inputs as h; print([f for f in h.input_list() if any(k in f for k in ('mlp_training','linkage_sample','v26_tgt','v26_true','1930_ans'))])\"` (returns empty).",
+      "id": "preflight-and-hash-miss-score-v26-inputs",
+      "location": "replication/run_machineA.do:61-77, replication/hash_inputs.py:57-93, MATCHING/score_v26_links.do:78-93,136-144",
+      "severity": "major",
+      "suggested_fix": "Add divided_file1940_v26_true_cleaned, divided_file1940_v26_tgt_cleaned, and divided_file1930_ans_cleaned (`norace*.dta`) to run_machineA.do:61-77 under REP_LINKS=='v26'. Add those three folders plus linkage_sample1940.dta, mlp_training1930_1940.dta, and link1930_1940_{ans,true,v26_ml1940}_cleaned_noraceblock0.dta to hash_inputs.py:input_list() (and update NOTE), then regenerate replication/input_manifest.md.",
+      "title": "run_machineA.do preflight and hash_inputs.py omit frozen inputs read by score_v26_links.do for Tables 5-6",
+      "what_the_code_does": "Under v26, replication/run_machineA.do:164 runs MATCHING/score_v26_links.do to produce Tables 5-6's ABE columns. run_machineA.do:61-77 preflights linkage_sample1940.dta, mlp_training1930_1940.dta, three extra link files, and divided_file{1930,1940}_v26_ans_cleaned, but omits three divided-file directories that score_v26_links.do reads: divided_file1940_v26_true_cleaned, divided_file1940_v26_tgt_cleaned (which supplies ABE New's 1940 middle initials), and divided_file1930_ans_cleaned. replication/hash_inputs.py:57-93 omits ALL score_v26_links.do-only inputs — including the truth file mlp_training1930_1940.dta, linkage_sample1940.dta, those three divided-file directories, and link1930_1940_{ans,true,v26_ml1940}_cleaned_noraceblock0.dta.",
+      "why_it_matters": "A missing divided_file1940_v26_tgt_cleaned or divided_file1930_ans_cleaned folder will pass preflight and crash run_machineA.do hours into the run. Worse, hash_inputs.py diverges from run_machineA.do's preflight (violating its documented contract at hash_inputs.py:6) and leaves the truth set, sample file, and v26 target-only middle-initial shards behind Tables 5-6 unhashed in Machine A's manifest."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "Inspect MATCHING/results/ditto_diag.md:50-56 (9.62% raw vs 10.43% sentinel-aware no-usable-output share) and compare Cell 3 / Cell 4 shares in MATCHING/results/fs_cells.tex (after a v26 run) against discNeither / discNoModel in replication/results/compute_model_agreement_on_discordant.tex.",
+      "id": "invalidpred-split-inconsistent-across-sections",
+      "location": "MATCHING/fs_cells.do:91-102,248, CODE/compute_model_agreement_on_discordant.do:123-137",
+      "severity": "major",
+      "suggested_fix": "Blank `lower(strtrim(namefrst_ml))==\"invalidpred\"` and `lower(strtrim(namelast_ml_ditto))==\"invalidpred\"` in CODE/compute_model_agreement_on_discordant.do before computing the Human-Complete four-cell partition (matching 1f_v26_inputs.do:121-122 and fs_cells.do:100-101), or enforce one shared definition across both scripts and update fs_cells.do:248 accordingly.",
+      "title": "fs_cells.do reclassifies ~299k 'InvalidPred' records from Cell 3 to Cell 4 under v26, diverging from compute_model_agreement_on_discordant.do",
+      "what_the_code_does": "Under REP_LINKS=='v26', MATCHING/fs_cells.do:96-102 blanks literal 'InvalidPred' (case-insensitive, trimmed) in namefrst_ml and namelast_ml_ditto before evaluating ml_ok, moving those discordant records from Cell 3 ('Model = neither') into Cell 4 ('No model output'). CODE/compute_model_agreement_on_discordant.do:123-137 — which produces the Section 2/3 four-cell breakdown (discAncOnly, discFsOnly, discNeither, discNoModel) — does not blank 'InvalidPred' and still counts it as Cell 3 ('complete name that matches neither human transcription'). Meanwhile, fs_cells.do:248 still writes `(definitions of compute_model_agreement_on_discordant.do)` into fs_cells.tex.",
+      "why_it_matters": "Per MATCHING/results/ditto_diag.md:52-56,100, 298,969 human-complete discordant records contain 'InvalidPred' in a linking field; blanking them shifts Cell 4 ('no usable output') from 9.62% to 10.43% (+0.81 pp, shifting 283,304 records out of Cell 3 into Cell 4). Counting a failure sentinel as a complete name in Section 2/3 while counting it as missing model output in Section 4.3 (Tables 10-11) makes the paper's four-cell partition internally inconsistent across sections."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "In MATCHING/score_v26_links.do after line 436, display counts of `status == \"changed\"` (and its cat_o x cat_n breakdown) for both full and restr, and compare restr's net_added/net_removed against full's id_merge filtered post-merge to pairs touching target==1.",
+      "id": "target-only-spillover-and-panel-b-switches",
+      "location": "MATCHING/score_v26_links.do:391-436, MATCHING/results/v26_linkage_abe.md:46-56",
+      "severity": "minor",
+      "suggested_fix": "Report the `changed` counts (including non-target <-> target switches) in MATCHING/results/v26_linkage_abe.md alongside Panel B, and ensure the paper describes Target-only as restricting name replacement (not link changes) to target records while noting the 125k non-target uniqueness spillover and Panel B's within-subsample boundary definition.",
+      "title": "Target-only ABE linking drops 125k non-target links via uniqueness spillovers, and Panel B omits changed links while leaking cross-boundary switches into restr",
+      "what_the_code_does": "Under the new default Target-only (v26) links, model names replace Ancestry names only on 1940 target records, yet ABE's within-birthplace +/-2-year uniqueness filter drops 125,221 non-target links (10,498,749 -> 10,373,528, including 24,422 Verified Correct and 36,314 Directly Contradicted links in MATCHING/results/v26_linkage_abe.md:46-56). In MATCHING/score_v26_links.do:391-436, Panel B computes `cat_n`/`cat_o` for `status == \"changed\"` (lines 411, 417-420) but exports only `net_added` and `net_removed`, and for `s == \"restr\"` filters each link file to `den_restr` (target==1) before merging on `histid1930` (lines 395, 406).",
+      "why_it_matters": "A referee will scrutinize both points (though the Panel B code faithfully matches linkage_analysis.do): (1) claiming Target-only leaves non-target records unaffected at the link level is false because uniqueness competition alters 125k non-target links; (2) pre-filtering `restr` to target==1 before merging on `histid1930` means a 1930 person who switches between a non-target and a target 1940 partner is classified as `changed` (omitted from Panel B) in Table 5 (Full) but as `net_added` or `net_removed` in Table 6 (Target) — the exact boundary distortion LINKAGE/code/01_abe_jw/linkage_analysis.do:290-294 gives for refusing to compute Panel B on non-target records."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "correctness",
+      "how_to_check": "After running MATCHING/fs_avg_performance.do under REP_LINKS=='v26', inspect the 'Links with an FS name in 1940 (%)' rows (Target and All) of MATCHING/results/fs_avg_performance.tex across columns 'FS 1930 & 1940' and 'FS 1940'.",
+      "id": "fs40-used-indicator-asymmetry",
+      "location": "MATCHING/fs_avg_performance.do:34-40,148,155,230-231,256, MATCHING/1g_v26_fs_inputs.do:273-276",
+      "severity": "minor",
+      "suggested_fix": "Clarify the row label or comment in MATCHING/fs_avg_performance.do:256 that under v26 `fs_used1940` in column FS 1940 counts target-record substitutions only (or align its definition with FS 1930 & 1940), and update the stale pre-v26 `%` comments written at lines 230-231.",
+      "title": "'Links with an FS name in 1940 (%)' in fs_avg_performance.tex counts target links only for FS 1940 vs all links for FS 1930 & 1940",
+      "what_the_code_does": "Under v26, MATCHING/fs_avg_performance.do:38,40 maps `fs12` to `v26_fs1930_1940_cleaned` (built from `divided_file1940_v26_fs_cleaned`, version (b)) and `fs40` to `v26_fstgt1940_cleaned` (built from `divided_file1940_v26_fstgt_cleaned`, version (a)), stating at lines 34-35 that `fs40` equals FamilySearch wherever it exists. However, MATCHING/1g_v26_fs_inputs.do:273-276 masks `fs_frst_used = fs_frst_used & tgt` and `fs_last_used = fs_last_used & tgt` for version (a) only, so `fs_used1940` is 0 on every non-target record in `fs40` while remaining 1 on non-target records in `fs12`. Lines 230-231 also still emit pre-v26 `%` comments referencing `matching_intgen` and `1940 ML`.",
+      "why_it_matters": "In MATCHING/results/fs_avg_performance.tex, the `All` row of `Links with an FS name in 1940 (%)` will print ~100% under `FS 1930 & 1940` versus ~22% (target links only) under `FS 1940`, misrepresenting two versions described as using the same 1940 FamilySearch names. Severity is minor because MATCHING/fs_draft_tables.py:54 drops these two diagnostic rows when building figures/fs_versions_allstates.tex."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. For claims-vs-code, no draft prose, table captions/notes, or claims.toml entries could be checked against the paper text — in particular, we could not verify whether the draft discloses that Tables 5-6 mix pre-v26 all-records Jaro-Winkler with v26 target-only ABE, nor whether in-text numbers will be updated once the v26 run completes.",
+    "Data files live outside the repository (D:\\SNU ECON Dropbox\\... and F:\\...) and neither Stata nor the pipeline was executed. Runtime behaviour (including exact float agreement within 1e-9, `repnumget.ado` backslash/macro parsing in Stata 15.1, and `fiveyr` abbreviation of `fiveyr_band`) is inferred from source code and tracked outputs (MATCHING/results/v26_linkage_abe.md, MATCHING/results/ditto_diag.md, replication/results/create_figures_SSHA2025.tex).",
+    "The comment in MATCHING/fs_avg_performance.do:34-35 and MATCHING/_v26_fs_run.do:23-26 that version (a) (v26_fstgt1940) equals version (b) (FamilySearch wherever it exists) by construction could not be verified on data: on non-target records (a) takes IPUMS 00656 Ancestry names while (b) takes census1940_all_labeled_data.dta FamilySearch names, and the run log printing `mi26_fstgt != mi26_fs` in score_v26_fs_links.do:120-121 is not tracked in git.",
+    "Only the uncommitted working-tree changes (and directly interacting scripts) were reviewed in full; pre-existing files outside the diff (such as hardcoded data paths inside CODE/create_figures_SSHA2025.do:12-22 or LINKAGE/code/01_abe_jw/linkage_analysis.do) were not audited end-to-end."
+  ],
+  "summary": "The working tree cleanly centralizes the switch from pre-v26 to v26 Target-only ABE links in config.do and adds well-structured cross-checks via repnumget.ado and Panel B verification in score_v26_links.do, but it introduces one methodological blocker and five major correctness/replication breaks. The single most important issue to resolve before submitting or committing generated tables is that MATCHING/v26_abe_columns.py splices v26 Target-only ABE columns directly beside pre-v26 all-records Jaro-Winkler columns in Tables 5-6 under identical Old/New headers (while leaving deaglan_abe_jw_nontarget.tex on pre-v26), confounding algorithm comparisons with both the abeclean 0.26 fix and the +0.91 pp target-only boost. On the replication side, defaulting REP_LINKS to v26 also deadlocks build_v26_machineA.do against run_machineA.do, breaks extract_deaglan_tables.py / pre_v26 reproduction, and leaves score_v26_links.do's critical inputs (including the truth file and v26 target-only middle-initial shards) missing from preflight and hash_inputs.py.",
+  "verified_clean": [
+    {
+      "evidence": "Confirmed all five REP_LINK_* tags in replication/config.do:62-84 match the filenames written by MATCHING/_v26_run.do:57,65, _v26_fs_run.do:22,27,59, and _v26_fs_e_run.do:21,48 (and original pre_v26 files), and that the `if \"$REP_LINKS_SET\"!=\"$REP_LINKS\" | \"$REP_LINK_OLD\"==\"\"` reload guard in CODE/create_figures_SSHA2025.do:27, MATCHING/fs_avg_performance.do:25, MATCHING/fs_cells.do:27, MATCHING/score_v26_links.do:24, replication/diagnostics/size_merge_outcomes.do:22, and replication/diagnostics/validation_fixed_initials.do:17 refreshes tags if REP_LINKS changes mid-session.",
+      "item": "Centralized REP_LINKS / REP_LINK_* configuration and session reload guard"
+    },
+    {
+      "evidence": "Traced replication/stata/repnumget.ado:12-38: closes file handle before error checks, enforces exact single hit (`hits != 1`) and valid numeric `raw=` (`missing(real(...))`), uses `macval(line)` to block macro expansion of file lines, prevents prefix collisions with trailing `}{`, and correctly uses `\\\\` before `` `key' `` (lines 22, 30) to emit one literal `\\` and expand the local macro. Verified all 14 keys requested in fs_avg_performance.do:87-101, 7 keys in fs_cells.do:54-65, and 12 keys in score_v26_links.do:296-318 match CODE/create_figures_SSHA2025.do:208-211,250-254.",
+      "item": "repnumget.ado parser and cross-script key alignment with Table 4"
+    },
+    {
+      "evidence": "Traced MATCHING/3_append_and_clean_all_links_christian_torbenV2.do:149-171 against CODE/create_figures_SSHA2025.do:104-120, MATCHING/score_v26_links.do:78-93,146-152,226-235, MATCHING/fs_avg_performance.do:116-129, and MATCHING/fs_cells.do:135-149: own-MI fields in v26_cleaned and v26_mltgt1940_cleaned come from the exact same v26 divided files read by score_v26_links.do, and fs_avg_performance.do / fs_cells.do switch `adiv` to `v26_ans_cleaned` under v26 so Ancestry's own-initial and Ancestry-initial rows match.",
+      "item": "v26 middle-initial consistency across Table 4, score_v26_links.do, and Sec 4.3 scripts"
+    },
+    {
+      "evidence": "Traced MATCHING/score_v26_links.do:388-455 line by line against LINKAGE/code/01_abe_jw/linkage_analysis.do:305-403: nested macro `` `pairs_``side''' `` expands properly, `duplicates report histid1930` + `assert r(unique_value) == r(N)` tightens `duplicates drop`, `str12` holds `\"net_removed\"`, two-sided truth classification (`true_by1930` + `true_by1940`) and the exhaustive partition assert (`ver + unv + con == tot`) are exact, and v26_abe_columns.tex is gated on reproducing all 12 printed ans->true Panel B counts.",
+      "item": "Panel B truth classification and pre-v26 verification gate in score_v26_links.do"
+    },
+    {
+      "evidence": "Verified all 32 repnum keys written by MATCHING/score_v26_links.do:457-478 match MATCHING/v26_abe_columns.py:33-49,92,101-102, all 12 Panel A/B row labels match LINKAGE/code/01_abe_jw/linkage_analysis.do:541-559, `seen.get(k) != 1` catches layout drift, CRLF preservation works, and MARK insertion before `\\begin{tabular}` is idempotent and leaves `EXTRACTED MECHANICALLY` within the first 300 bytes checked by replication/check_claims.py:232-236.",
+      "item": "v26_abe_columns.py key mapping, row matching, and idempotency"
+    },
+    {
+      "evidence": "Verified CODE/create_figures_SSHA2025.do:44-47 (FIG_NEWLINKS mltgt1940) and MATCHING/fs_avg_performance.do:64-67 (slides/slidestgt) exit 198 unless REP_LINKS=='pre_v26', preventing pre-v26 slide files from mixing with v26 columns.",
+      "item": "Refusal guards on pre-v26 slide modes under v26"
+    },
+    {
+      "evidence": "Verified replication/diagnostics/size_merge_outcomes.do:55-57 and replication/diagnostics/validation_fixed_initials.do:33-36 merge `${REP_LINK_OLD}`/`${REP_LINK_NEW}`, that `assert vb_`src'==va_`src' if status==1` (validation_fixed_initials.do:80) remains valid under v26 because both link files share divided_file1930_v26_ans_cleaned, and that lines 119-120 catch a temp.dta built from the wrong link version.",
+      "item": "Diagnostic link-file parameterization and kept-link assertions"
+    }
+  ]
+}

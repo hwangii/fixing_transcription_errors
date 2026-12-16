@@ -24,20 +24,33 @@ local figure "`overleaf'figures\"
 /*REPLICATION PACKAGE: THE NUMBERS THE DRAFT QUOTES ARE WRITTEN BY repnum  */
 /*TO THE FILE BELOW, NOT ONLY INTO THE TABLE. SEE replication/README.md.    */
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
+if `"$REP_LINKS_SET"'!=`"$REP_LINKS"' | `"$REP_LINK_OLD"'=="" do "$REP_REPO/replication/config.do"
 /*TARGET-ONLY SWITCH (2026-11-18, FOR THE SLIDES). EMPTY (THE DEFAULT)  */
 /*= THE PAPER: "AFTER" LINKS USE OUR NAMES ON EVERY 1940 RECORD. SET     */
 /*global FIG_NEWLINKS mltgt1940 (MATCHING/_figs_tgt_run.do) TO USE OUR   */
 /*NAMES ON TARGET RECORDS ONLY (MATCHING/_tgt_only_run.do); EVERY OUTPUT */
 /*THEN GETS THE SUFFIX _tgt, SO THE PAPER'S FILES ARE NEVER OVERWRITTEN. */
-local newv "true_cleaned"
+/*2026-12-16: THE LINK FILES COME FROM replication/config.do ($REP_LINKS).  */
+/*UNDER v26 "AFTER" IS ALREADY TARGET-ONLY, SO FIG_NEWLINKS (A pre_v26     */
+/*SLIDE MODE) IS REFUSED THERE.                                            */
+local oldv "$REP_LINK_OLD"
+local newv "$REP_LINK_NEW"
 local sfx ""
 if `"$FIG_NEWLINKS"'!="" {
 	if `"$FIG_NEWLINKS"'!="mltgt1940" {
 		display as error "FIG_NEWLINKS must be empty or mltgt1940"
 		exit 198
 	}
+	if `"$REP_LINKS"'!="pre_v26" {
+		display as error "FIG_NEWLINKS mltgt1940 needs global REP_LINKS pre_v26 (under v26 the paper is already target-only)"
+		exit 198
+	}
 	local newv "mltgt1940_cleaned"
 	local sfx "_tgt"
+}
+if `"`oldv'"'=="" | `"`newv'"'=="" {
+	display as error "REP_LINK_OLD / REP_LINK_NEW not set: load replication/config.do"
+	exit 198
 }
 /*TARGET-ONLY NUMBERS GO TO MATCHING/results (SLIDE OUTPUTS), NOT          */
 /*replication/results, WHOSE KEYS check_claims.py REQUIRES TO BE UNIQUE.    */
@@ -88,7 +101,7 @@ merge 1:1 histid using `"`original_ed'all_states_socio_demo_char_for_SSHA2025.dt
 
 capture drop _merge
 rename histid id_B
-merge 1:1 id_B using `"`intermediate'link`beg_yr'_1940_ans_cleaned_noraceblock`linksuf'.dta"',keepusing(mi`beg_yr' mi1940 id_A fiveyr) keep(1 3)
+merge 1:1 id_B using `"`intermediate'link`beg_yr'_1940_`oldv'_noraceblock`linksuf'.dta"',keepusing(mi`beg_yr' mi1940 id_A fiveyr) keep(1 3)
 
 gen linked_before=_merge==3 & fiveyr==1
 gen validated_before=mi`beg_yr'==mi1940 if mi`beg_yr'!="" & mi1940!="" & linked_before==1

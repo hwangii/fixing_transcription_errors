@@ -19,10 +19,20 @@
   Skip create_figures_SSHA2025.do (hours) and run the rest on the existing
   analysis file. Table 4's numbers are then left from the last full run.
 
+.PARAMETER SkipProfileNames
+  Skip the slide-only profile-name step (about 5 hours). It reads no link
+  file, so its outputs do not move when only the links change.
+.PARAMETER Links
+  Which link files the paper's exhibits use (config.do's REP_LINKS): v26, the
+  default from 2026-12-16, or pre_v26 to reproduce the earlier draft. Under
+  pre_v26 the Tables 5-6 ABE splice is not run.
+  Tables 5-6 then keep whatever is committed; to restore their pre-v26 ABE
+  columns, run replication/extract_deaglan_tables.py --no-v26-abe (machine B).
 .EXAMPLE
   .\replication\Run-MachineA.ps1 -SkipRebuild
 #>
-param([switch]$SkipRebuild)
+param([switch]$SkipRebuild, [switch]$SkipProfileNames,
+      [ValidateSet("v26", "pre_v26")][string]$Links = "v26")
 
 $ErrorActionPreference = "Stop"
 $repo  = Split-Path $PSScriptRoot
@@ -39,8 +49,11 @@ if ($dirty) {
 # Pass the switch to Stata through a global, set in a one-line wrapper.
 $wrapper = Join-Path $env:TEMP "run_machineA_entry.do"
 $skip = if ($SkipRebuild) { 1 } else { 0 }
+$skipProf = if ($SkipProfileNames) { 1 } else { 0 }
 Set-Content -Path $wrapper -Encoding ASCII -Value @(
     "global REP_SKIP_REBUILD $skip",
+    "global REP_SKIP_PROFILE $skipProf",
+    "global REP_LINKS $Links",
     "do `"$($repo -replace '\\','/')/replication/run_machineA.do`""
 )
 
@@ -55,6 +68,14 @@ if ($stataExit -ne 0) { Write-Host "Stata run failed; claim check not run." -For
 Write-Host "`n=== Sec 4.3 tables (MATCHING/fs_draft_tables.py) ==="
 python (Join-Path $repo "MATCHING\fs_draft_tables.py") $paper
 if ($LASTEXITCODE -ne 0) { Write-Host "fs_draft_tables.py failed; claim check not run." -ForegroundColor Red; exit 1 }
+
+# 2026-12-16: the ABE columns of Tables 5-6 are the v26 links, from
+# MATCHING/results/v26_abe_columns.tex (written by score_v26_links.do above).
+if ($Links -eq "v26") {
+Write-Host "`n=== Tables 5-6 ABE columns (MATCHING/v26_abe_columns.py) ==="
+python (Join-Path $repo "MATCHING\v26_abe_columns.py") $paper
+if ($LASTEXITCODE -ne 0) { Write-Host "v26_abe_columns.py failed; claim check not run." -ForegroundColor Red; exit 1 }
+}
 
 Write-Host "`n=== claim check ==="
 python (Join-Path $PSScriptRoot "check_claims.py") --paper-repo $paper
@@ -74,7 +95,7 @@ git -C $repo diff --stat replication/results/ MATCHING/results/
 # TABLE IN THE PAPER REPO OR CHANGED RESULT FILE HERE FAILS THE RUN, SO A
 # NUMBER THAT MOVED CANNOT HIDE BEHIND AN EXIT CODE OF 0 (Codex, 2026-11-03).
 $changedTex = git -C $paper status --porcelain --untracked-files=no -- "figures/*.tex"
-$changedRes = git -C $repo status --porcelain -- replication/results/ MATCHING/results/fs_avg_performance.tex MATCHING/results/fs_cells.tex
+$changedRes = git -C $repo status --porcelain -- replication/results/ MATCHING/results/fs_avg_performance.tex MATCHING/results/fs_cells.tex MATCHING/results/v26_abe_columns.tex
 if ($changedTex -or $changedRes) {
     Write-Host "`nFAILED TO REPRODUCE: generated tables or result files differ from the committed versions (listed above)." -ForegroundColor Red
     Write-Host "If the change is intended, review it and commit it; otherwise find what moved." -ForegroundColor Red

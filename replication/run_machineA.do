@@ -25,6 +25,9 @@ set more off
 do "D:/repos/fixing_transcription_errors/replication/config.do"
 
 if "$REP_SKIP_REBUILD" == "" global REP_SKIP_REBUILD 0
+/*-SkipProfileNames (REP_SKIP_PROFILE=1): THE SLIDE-ONLY PROFILE-NAME STEP    */
+/*(ABOUT 5 HOURS) DOES NOT READ ANY LINK FILE; SKIP IT WHEN ONLY LINKS MOVED.*/
+if "$REP_SKIP_PROFILE" == "" global REP_SKIP_PROFILE 0
 
 
 /*================================ PREFLIGHT ================================*/
@@ -37,8 +40,9 @@ local f_ed    "$REP_F/enum_date/DATA"
 local model   "`snu_ft'/TRANSCRIPTIONS/USCensus1940FullCount/output_and_output1_ssha2025"
 
 local inputs `""`snu_ft'/ORIGINAL/census1940_all_labeled_data.dta""'
-local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_ans_cleaned_noraceblock0.dta""'
-local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_true_cleaned_noraceblock0.dta""'
+/*LINK FILES: config.do's $REP_LINKS (v26 FROM 2026-12-16).                 */
+local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_${REP_LINK_OLD}_noraceblock0.dta""'
+local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_${REP_LINK_NEW}_noraceblock0.dta""'
 local inputs `"`inputs' "`f_ed'/ORIGINAL/all_states_socio_demo_char_for_SSHA2025.dta""'
 local inputs `"`inputs' "$REP_REPO/CODE/label_socio_demo.do""'
 foreach s of global REP_A_STATES {
@@ -49,20 +53,40 @@ foreach s in al ar az ca co ct dc de fl ga ia id il in ks ky la ma md me mi mn m
 }
 /*SEC 4.3 (MATCHING/fs_avg_performance.do, fs_cells.do): THE FAMILYSEARCH-    */
 /*NAME LINK FILES AND THE ANCESTRY DIVIDED FILES THEIR INITIALS COME FROM.    */
-foreach v in fs1930_1940 fs1930 fs1940 {
-	local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_`v'_cleaned_noraceblock0.dta""'
+foreach v in $REP_LINK_FS12 $REP_LINK_FS30 $REP_LINK_FS40 {
+	local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_`v'_noraceblock0.dta""'
 }
+/*TABLES 5-6 (MATCHING/score_v26_links.do, v26 ONLY): ITS SAMPLE AND TRUTH,  */
+/*THE pre-v26 PAIR IT CHECKS ITSELF AGAINST, AND THE v26 New FILE.           */
+if `"$REP_LINKS"'=="v26" {
+	local inputs `"`inputs' "`snu_ft'/INTERMEDIATE/linkage_sample1940.dta""'
+	local inputs `"`inputs' "`f_ft'/INTERMEDIATE/mlp_training1930_1940.dta""'
+	foreach v in ans_cleaned true_cleaned v26_ml1940_cleaned {
+		local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/link1930_1940_`v'_noraceblock0.dta""'
+	}
+	/*ITS 1940 INITIALS PER VERSION AND THE PAPER'S 1930 ANCESTRY INITIALS.  */
+	foreach d in divided_file1940_v26_true_cleaned divided_file1940_v26_tgt_cleaned divided_file1930_ans_cleaned {
+		local dfiles : dir `"`f_ed'/INTERMEDIATE/`d'"' files "norace*.dta"
+		if `"`dfiles'"' == "" local inputs `"`inputs' "`f_ed'/INTERMEDIATE/`d'/norace*.dta""'
+		foreach f of local dfiles {
+			local inputs `"`inputs' "`f_ed'/INTERMEDIATE/`d'/`f'""'
+		}
+	}
+}
+/*UNDER v26 THE ANCESTRY INITIALS COME FROM THE v26 DIVIDED FILES.          */
+local adiv "ans_cleaned"
+if `"$REP_LINKS"'=="v26" local adiv "v26_ans_cleaned"
 foreach y in 1930 1940 {
-	local dfiles : dir `"`f_ed'/INTERMEDIATE/divided_file`y'_ans_cleaned"' files "norace*.dta"
-	if `"`dfiles'"' == "" local inputs `"`inputs' "`f_ed'/INTERMEDIATE/divided_file`y'_ans_cleaned/norace*.dta""'
+	local dfiles : dir `"`f_ed'/INTERMEDIATE/divided_file`y'_`adiv'"' files "norace*.dta"
+	if `"`dfiles'"' == "" local inputs `"`inputs' "`f_ed'/INTERMEDIATE/divided_file`y'_`adiv'/norace*.dta""'
 	foreach f of local dfiles {
-		local inputs `"`inputs' "`f_ed'/INTERMEDIATE/divided_file`y'_ans_cleaned/`f'""'
+		local inputs `"`inputs' "`f_ed'/INTERMEDIATE/divided_file`y'_`adiv'/`f'""'
 	}
 }
 /*PROFILE NAMES (SLIDES; MATCHING/profile_names_score.do, profile_names_jw.do):*/
 /*THE 1940 RECORD-TO-PROFILE FILE, BUILT BY MATCHING/profile_names_build.do  */
 /*FROM ~200 GB OF PROFILE SCRAPES ON E:; FROZEN HERE, NOT REBUILT.          */
-local inputs `"`inputs' "`f_ft'/INTERMEDIATE/profile_names/profile_names.dta""'
+if $REP_SKIP_PROFILE == 0 local inputs `"`inputs' "`f_ft'/INTERMEDIATE/profile_names/profile_names.dta""'
 if $REP_SKIP_REBUILD == 1 {
 	local inputs `"`inputs' "`snu_ed'/INTERMEDIATE/temp.dta""'
 }
@@ -135,6 +159,23 @@ foreach s in fs_avg_performance fs_cells {
 	display as text "DONE `s' in " %6.1f (`t1'-`t0')/60000 " min"
 }
 
+/*==================== TABLES 5-6: THE ABE COLUMNS (v26) =====================*/
+/*2026-12-16. MATCHING/score_v26_links.do STOPS UNLESS ITS CODE REPRODUCES   */
+/*THE PRINTED pre-v26 ABE COLUMNS AND PANEL B, AND (UNDER v26) TABLE 4; IT   */
+/*THEN WRITES MATCHING/results/v26_abe_columns.tex, WHICH Run-MachineA.ps1   */
+/*PUTS INTO figures/deaglan_abe_jw*.tex (MATCHING/v26_abe_columns.py). IT    */
+/*ALSO READS THE pre-v26 ans/true FILES FOR ITS OWN CHECK.                   */
+if `"$REP_LINKS"'=="v26" {
+	local ++t
+	display as text _n "{hline 78}" _n "RUNNING MATCHING/score_v26_links.do" _n "{hline 78}"
+	local t0 = clock("`c(current_date)' `c(current_time)'", "DMYhms")
+	global REP_CHECK_TAB4 1
+	do "$REP_REPO/MATCHING/score_v26_links.do"
+	global REP_CHECK_TAB4
+	local t1 = clock("`c(current_date)' `c(current_time)'", "DMYhms")
+	display as text "DONE score_v26_links in " %6.1f (`t1'-`t0')/60000 " min"
+}
+
 /*=========================== PROFILE NAMES (SLIDES) ========================*/
 /*AGREEMENT AND JARO-WINKLER SIMILARITY OF EACH 1940 TRANSCRIPTION TO THE    */
 /*NAME ON THE ATTACHED FAMILYSEARCH PROFILE: MATCHING/results/profile_names.md*/
@@ -142,7 +183,9 @@ foreach s in fs_avg_performance fs_cells {
 /*ORDER MATTERS: score WRITES (OR REUSES) THE SPLIT PROFILE NAMES refs_*.dta  */
 /*THAT jw READS, AND jw STOPS UNLESS IT REPRODUCES score's AGREEMENT SHARES. */
 /*SLOW: jw ABOUT 5 HOURS; score LONGER WHEN refs_*.dta MUST BE REBUILT.      */
-foreach s in profile_names_score profile_names_jw {
+local prof "profile_names_score profile_names_jw"
+if $REP_SKIP_PROFILE == 1 local prof ""
+foreach s of local prof {
 	local ++t
 	display as text _n "{hline 78}" _n "RUNNING MATCHING/`s'.do" _n "{hline 78}"
 	local t0 = clock("`c(current_date)' `c(current_time)'", "DMYhms")

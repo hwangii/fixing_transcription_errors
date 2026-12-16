@@ -237,6 +237,15 @@ powershell -File replication/Run-Stata.ps1 replication/build_v26_machineA.do -Ti
 ```
 
 Every step refuses to overwrite its outputs, so a rebuild needs the v26 outputs moved aside first.
+
+### The paper uses the v26 links (from 2026-12-16)
+
+By the author's decision of 2026-12-16, the draft's ABE exact results use the v26 links. "Before" is Old (v26); "after" is Target-only (v26), with our names on 1940 target records only and Ancestry's elsewhere.
+The link files are set once, in `config.do` (`global REP_LINKS`, default `v26`; the five `REP_LINK_*` tags). `CODE/create_figures_SSHA2025.do`, the two diagnostics, `MATCHING/fs_avg_performance.do`, `fs_cells.do`, the preflight in `run_machineA.do` and `hash_inputs.py` all read them from there.
+Under v26 the FamilySearch scripts check their Ancestry and Ours columns against the freshly written `results/create_figures_SSHA2025.tex` (`replication/stata/repnumget.ado`) instead of a hardcoded copy.
+To reproduce the draft as it stood before, set `global REP_LINKS pre_v26` before running.
+`MATCHING/score_v26_links.do` (`MATCHING/results/v26_linkage_abe.md`) scores the same files with separately written code, and its Old (v26) and Target-only (v26) columns must agree with Table 4.
+
 `python replication/hash_ipums_v26.py --check` confirms the files on disk are the ones sent; a rebuild changes their bytes (Stata stamps the save time), so it is checked cell by cell by step 3, not by checksum.
 Each step can also be run on its own, in this order.
 
