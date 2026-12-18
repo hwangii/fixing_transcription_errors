@@ -55,7 +55,7 @@ note = "Non-English half added 2026-10-31: disagreement 35.3% (non-English mothe
 
 [[claim]]
 id = "abstract-link-gain"
-text = 'increase linking rates by 119 percent for records where human transcribers disagree, while simultaneously improving match quality by 28 percent'
+text = 'increase linking rates by 120 percent for records where human transcribers disagree, while simultaneously improving match quality by 27 percent'
 values = ["linkGainTarget", "valGainTarget"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -63,7 +63,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-target-link"
-text = '28.2 percent of our sample---our improved transcriptions increase the linking rate from 8.9 to 19.4 percent, representing a 119 percent improvement'
+text = '28.2 percent of our sample---our improved transcriptions increase the linking rate from 9.0 to 19.8 percent, representing a 120 percent improvement'
 values = ["pctIncongruent", "linkRateTargetBefore", "linkRateTargetAfter", "linkGainTarget"]
 status = "scripted"
 script = "CODE/make_balance_exhibits.do + CODE/create_figures_SSHA2025.do"
@@ -71,7 +71,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-val-gain"
-text = 'accompanied by a 28 percent increase in match quality'
+text = 'accompanied by a 27 percent increase in match quality'
 values = ["valGainTarget"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -79,7 +79,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-all-gain"
-text = 'our improvements increase the overall linkage rate by 8 percent'
+text = 'our improvements increase the overall linkage rate by 12 percent'
 values = ["linkGainAll"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -87,7 +87,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-legibility"
-text = 'where the linkage rate rises by 20 percent against 1.6 percent in the most legible quartile'
+text = 'where the linkage rate rises by 26 percent against 4.6 percent in the most legible quartile'
 values = ["legGainLowest", "legGainHighest"]
 status = "scripted"
 script = "CODE/compute_legibility_quartiles.do"
@@ -95,7 +95,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-validation"
-text = 'rises from 523,091 to 1,319,555 and recall from 11.1 to 28.1 percent, while the share of links that the same data directly contradict falls in every specification we examine, from 5.09 to 2.56 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
+text = 'rises from 530,698 to 1,346,534 and recall from 11.3 to 28.6 percent, while the share of links that the same data directly contradict falls in every specification we examine, from 4.96 to 2.40 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 3)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 4)',
@@ -346,7 +346,7 @@ machine = "A"
 
 [[claim]]
 id = "results-target-link"
-text = 'the linking rate increased from 8.9 to 19.4\%, representing a 119 percent improvement'
+text = 'the linking rate increased from 9.0 to 19.8\%, representing a 120 percent improvement'
 values = ["linkRateTargetBefore", "linkRateTargetAfter", "linkGainTarget"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -354,7 +354,7 @@ machine = "A"
 
 [[claim]]
 id = "results-validated"
-text = 'increased from 65\% to 84\%, a 28 percent improvement'
+text = 'increased from 65\% to 83\%, a 27 percent improvement'
 values = ["shareValTargetBefore", "shareValTargetAfter", "valGainTarget"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -381,7 +381,7 @@ machine = "A"
 
 [[claim]]
 id = "validated-added-dropped"
-text = 'links that only our transcriptions produce agree in 82 to 85 percent of cases, against 71 percent for the links they replace'
+text = 'links that only our transcriptions produce agree in 82 to 86 percent of cases, against 71 percent for the links they replace'
 values = ["valAddedAncTarget", "valAddedFsTarget", "valDroppedFsTarget"]
 assert = "abs(valDroppedAncTarget - 71) < 0.5 and pctMiAddedAncTarget < 25 and pctMiDroppedAncTarget < 25 and pctMiAddedFsTarget < 25 and pctMiDroppedFsTarget < 25"
 status = "scripted"
@@ -400,7 +400,7 @@ machine = "A"
 
 [[claim]]
 id = "results-all"
-text = 'increased the overall linking rate by 8 percent and the overall validation rate by 1 percent'
+text = 'increased the overall linking rate by 12 percent and the overall validation rate by 2 percent'
 values = ["linkGainAll", "valGainAll"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -419,7 +419,7 @@ machine = "A"
 
 [[claim]]
 id = "deaglan-abe-disc"
-text = 'the exact-name algorithm links 8.9 percent of its denominator before our transcriptions and 19.4 percent after, a 119 percent increase'
+text = 'the exact-name algorithm links 9.0 percent of its denominator before our transcriptions and 19.8 percent after, a 120 percent increase'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 3)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 4)',
@@ -449,7 +449,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-mi"
-text = 'increases from 65.4 to 83.6 percent under exact names, from 72.4 to 83.9 percent under Jaro-Winkler, and from 76.5 to 84.0 percent under HLINK'
+text = 'increases from 65.4 to 83.3 percent under exact names, from 72.4 to 83.9 percent under Jaro-Winkler, and from 76.5 to 84.0 percent under HLINK'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 4)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 1)', 'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 2)',
@@ -462,7 +462,7 @@ issue = "These are discordant-sample values (full-sample MI rates are 86-87); th
 
 [[claim]]
 id = "deaglan-verified"
-text = 'from 523,091 to 1,319,555 on discordant records under exact names, and recall rises with it, from 11.1 to 28.1 percent, from 20.6 to 32.5 percent under Jaro-Winkler, and from 72.7 to 81.6 percent under HLINK'
+text = 'from 530,698 to 1,346,534 on discordant records under exact names, and recall rises with it, from 11.3 to 28.6 percent, from 20.6 to 32.5 percent under Jaro-Winkler, and from 72.7 to 81.6 percent under HLINK'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 4)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 4)',
@@ -475,7 +475,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-contradicted-counts"
-text = 'in the full sample it falls under all three algorithms, from 286,323 to 254,780 under Jaro-Winkler for example, though only from 232,396 to 231,567 under HLINK, but on the discordant sample it rises under exact names, from 65,137 to 71,662, and under HLINK, from 57,089 to 61,244'
+text = 'in the full sample it falls under all three algorithms, from 286,323 to 254,780 under Jaro-Winkler for example, though only from 232,396 to 231,567 under HLINK, but on the discordant sample it rises under exact names, from 64,325 to 68,661, and under HLINK, from 57,089 to 61,244'
 values = [
   'cell("figures/deaglan_abe_jw.tex", "Directly Contradicted", 1)', 'cell("figures/deaglan_abe_jw.tex", "Directly Contradicted", 2)',
   'cell("figures/deaglan_hlink.tex", "Directly Contradicted", 1)', 'cell("figures/deaglan_hlink.tex", "Directly Contradicted", 2)',
@@ -488,7 +488,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-contradicted-shares"
-text = 'from 2.43 to 2.03 percent under Jaro-Winkler and from 2.74 to 2.32 percent under exact names in the full sample, from 4.08 to 2.24 and from 5.09 to 2.56 percent on the discordant sample, and from 0.70 to 0.68 and from 0.74 to 0.69 percent under HLINK'
+text = 'from 2.43 to 2.03 percent under Jaro-Winkler and from 2.64 to 2.11 percent under exact names in the full sample, from 4.08 to 2.24 and from 4.96 to 2.40 percent on the discordant sample, and from 0.70 to 0.68 and from 0.74 to 0.69 percent under HLINK'
 values = [
   'contra("figures/deaglan_abe_jw.tex", 1)', 'contra("figures/deaglan_abe_jw.tex", 2)',
   'contra("figures/deaglan_abe_jw.tex", 3)', 'contra("figures/deaglan_abe_jw.tex", 4)',
@@ -541,7 +541,7 @@ machine = "B"
 
 [[claim]]
 id = "fs-versions-target"
-text = '''names link 20.1 percent of records, against 8.9 percent for Ancestry's and 19.4 percent for ours, and 83.4 percent of their links are validated, against 65.4 and 83.6 percent'''
+text = '''names link 20.5 percent of records, against 9.0 percent for Ancestry's and 19.8 percent for ours, and 83.5 percent of their links are validated, against 65.4 and 83.3 percent'''
 values = [
   'cell("figures/fs_versions_allstates.tex", "Linkage rate", 6)',
   'cell("figures/fs_versions_allstates.tex", "Linkage rate", 2)',
@@ -556,7 +556,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-versions-both"
-text = 'raises the target-set linkage rate further, to 22.3 percent'
+text = 'raises the target-set linkage rate further, to 22.7 percent'
 values = ['cell("figures/fs_versions_allstates.tex", "Linkage rate", 4)']
 status = "table"
 script = "MATCHING/fs_avg_performance.do -> MATCHING/fs_draft_tables.py -> figures/"
@@ -564,7 +564,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-versions-anc-initials"
-text = '''the share validated is 75.7 percent for our links and 74.8 percent for FamilySearch's 1940 links, against 65.4 percent for Ancestry's'''
+text = '''the share validated is 75.7 percent for our links and 74.9 percent for FamilySearch's 1940 links, against 65.4 percent for Ancestry's'''
 values = [
   'cell("figures/fs_versions_allstates.tex", "Share validated, Ancestry initials", 3)',
   'cell("figures/fs_versions_allstates.tex", "Share validated, Ancestry initials", 6)',
@@ -593,7 +593,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell1"
-text = '''There, Ancestry's names and ours link 21.6 and 21.4 percent of records, with 82.8 and 83.0 percent of links validated, while FamilySearch's 1940 names link only 13.0 percent, with 67.8 percent validated'''
+text = '''There, Ancestry's names and ours link 21.9 and 21.6 percent of records, with 82.9 and 83.1 percent of links validated, while FamilySearch's 1940 names link only 13.2 percent, with 67.9 percent validated'''
 values = [
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 2, 1)',
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 3, 1)',
@@ -609,7 +609,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell1-anc-initials"
-text = '''at 83.0 percent for our links against 77.5 percent for FamilySearch's'''
+text = '''at 83.1 percent for our links against 77.6 percent for FamilySearch's'''
 values = [
   'cell("figures/fs_cells_allstates.tex", "Share validated, Ancestry initials", 3, 1)',
   'cell("figures/fs_cells_allstates.tex", "Share validated, Ancestry initials", 6, 1)',
@@ -620,7 +620,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell2"
-text = '''the two give nearly identical results: 25.9 and 25.7 percent linked, with 87.5 and 87.6 percent validated, against 6.7 and 53.0 percent for Ancestry's names'''
+text = '''the two give nearly identical results: 26.3 and 26.3 percent linked, with 87.7 and 87.7 percent validated, against 6.8 and 53.1 percent for Ancestry's names'''
 values = [
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 3, 2)',
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 6, 2)',
@@ -635,7 +635,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell3"
-text = '''Here our names raise the linkage rate only from 6.7 to 8.9 percent and the share validated from 59.8 to 63.9 percent, while FamilySearch's 1940 names link 14.1 percent with 76.1 percent validated'''
+text = '''Here our names raise the linkage rate only from 6.7 to 9.4 percent and the share validated from 59.4 to 63.9 percent, while FamilySearch's 1940 names link 14.3 percent with 76.1 percent validated'''
 values = [
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 2, 3)',
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 3, 3)',
@@ -651,7 +651,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell4"
-text = 'at 8.4 against 6.9 percent'
+text = 'at 8.7 against 7.1 percent'
 values = [
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 3, 4)',
   'cell("figures/fs_cells_allstates.tex", "Linkage rate", 2, 4)',
@@ -662,7 +662,7 @@ machine = "A"
 
 [[claim]]
 id = "fs-cell4-note"
-text = 'rests on only 9,531 links with both initials in our own transcription, against 26,489 when'
+text = 'rests on 30,028 links with both initials in our own transcription, and on 29,852 when'
 values = [
   'cell("figures/fs_cells_allstates.tex", "links with both initials", 3, 7)',
   'cell("figures/fs_cells_allstates.tex", "links with both initials", 3, 8)',
@@ -737,7 +737,7 @@ issue = "The figure note's list of grouping variables omits non-English mother t
 
 [[claim]]
 id = "race-baseline"
-text = 'The baseline linking rate for non-white residents in our sample was 11.0\% compared to 24.1\% for white residents'
+text = 'The baseline linking rate for non-white residents in our sample was 11.1\% compared to 24.4\% for white residents'
 values = ["linkBaseNonwhite", "linkBaseWhite"]
 status = "scripted"
 script = "CODE/compute_race_linkage_rates.do"
@@ -745,7 +745,7 @@ machine = "A"
 
 [[claim]]
 id = "race-gain"
-text = 'Our improvements raised the linking rate by 6.4\% for non-white residents and 7.9\% for white residents'
+text = 'Our improvements raised the linking rate by 10.7\% for non-white residents and 12.2\% for white residents'
 values = ["linkGainNonwhite", "linkGainWhite"]
 status = "scripted"
 script = "CODE/compute_race_linkage_rates.do"
@@ -753,7 +753,7 @@ machine = "A"
 
 [[claim]]
 id = "subgroups"
-text = 'including foreign-born individuals (16.6 to 18.0\%, a gain of 8.1\%), those with no formal schooling (11.9 to 12.7\%, a gain of 7.0\%), and those with a non-English mother tongue (19.9 to 21.5\%, a gain of 7.8\%)'
+text = 'including foreign-born individuals (16.8 to 18.9\%, a gain of 12.4\%), those with no formal schooling (12.1 to 13.5\%, a gain of 11.6\%), and those with a non-English mother tongue (20.2 to 22.8\%, a gain of 13.1\%)'
 values = ["linkBaseForeignborn", "linkAfterForeignborn", "linkGainForeignborn",
           "linkBaseNoschool", "linkAfterNoschool", "linkGainNoschool",
           "linkBaseNonenglish", "linkAfterNonenglish", "linkGainNonenglish"]
@@ -763,7 +763,7 @@ machine = "A"
 
 [[claim]]
 id = "inmates"
-text = 'who start from one of the lowest baselines at 15.0\%, gain 7.3\%'
+text = 'who start from one of the lowest baselines at 15.2\%, gain 10.8\%'
 values = ["linkBaseInmate", "linkGainInmate"]
 status = "scripted"
 script = "CODE/verify_inmates_and_county_stats.do"
@@ -806,7 +806,7 @@ machine = "A"
 
 [[claim]]
 id = "legibility-headline"
-text = 'where the linkage rate rises by 20 percent, against 1.6 percent in the most legible quartile'
+text = 'where the linkage rate rises by 26 percent, against 4.6 percent in the most legible quartile'
 values = ["legGainLowest", "legGainHighest"]
 status = "scripted"
 script = "CODE/compute_legibility_quartiles.do"
@@ -814,7 +814,7 @@ machine = "A"
 
 [[claim]]
 id = "legibility-detail"
-text = 'their transcription disagreement rate is 46.2 percent against 14.0 percent in the highest quartile, and their baseline linkage rate is 16.9 percent against 27.7 percent'
+text = 'their transcription disagreement rate is 46.2 percent against 14.0 percent in the highest quartile, and their baseline linkage rate is 17.2 percent against 28.0 percent'
 values = ["legDisagreeLowest", "legDisagreeHighest", "legLinkBaseLowest", "legLinkBaseHighest"]
 status = "scripted"
 script = "CODE/compute_legibility_quartiles.do"
@@ -823,7 +823,7 @@ note = "Quartiles are record-weighted; since 2026-11-03 line 756 says so."
 
 [[claim]]
 id = "legibility-gain"
-text = 'from 16.9 to 20.3 percent, a gain of 20 percent, against 27.7 to 28.1 percent in the highest'
+text = 'from 17.2 to 21.7 percent, a gain of 26 percent, against 28.0 to 29.3 percent in the highest'
 values = ["legLinkBaseLowest", "legLinkAfterLowest", "legGainLowest", "legLinkBaseHighest", "legLinkAfterHighest"]
 status = "scripted"
 script = "CODE/compute_legibility_quartiles.do"

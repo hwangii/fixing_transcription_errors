@@ -1,50 +1,50 @@
 % Written by MATCHING/fs_cells.do; do not edit by hand.
-% Target set of tab:avg_performance, split by whether the model's name matches Ancestry's, FamilySearch's, neither, or is missing (definitions of compute_model_agreement_on_discordant.do).
+% Target set of tab:avg_performance, split by whether the model's name matches Ancestry's, FamilySearch's, neither, or is missing (definitions of compute_model_agreement_on_discordant.do, except that under v26 a literal InvalidPred field counts as missing, as in the v26 link inputs).
 % Own initials as in the paper; Ancestry initials hold the 1930 and 1940 initial fixed for every version.
 \begin{tabular}{llccccc}
 \toprule
  & & Ancestry & ML & FS 1930 \& 1940 & FS 1930 & FS 1940 \\
 \midrule
 \multicolumn{7}{l}{\textit{Model = Ancestry only: 2,061,332 records (14.3\% of target)}} \\
-Linkage rate (\%) & & 21.6 & 21.4 & 14.2 & 22.8 & 13.0 \\
-Share validated (\%) & & 82.8 & 83.0 & 68.3 & 82.9 & 67.8 \\
-\quad links with both initials & & 98,918 & 98,195 & 71,274 & 108,493 & 63,211 \\
-Share validated, Ancestry initials (\%) & & 82.8 & 83.0 & 78.3 & 82.9 & 77.5 \\
-\quad links with both initials & & 98,918 & 98,204 & 72,294 & 105,482 & 66,119 \\
+Linkage rate (\%) & & 21.9 & 21.6 & 14.3 & 23.2 & 13.2 \\
+Share validated (\%) & & 82.9 & 83.1 & 68.4 & 83.0 & 67.9 \\
+\quad links with both initials & & 100,359 & 99,511 & 72,310 & 110,654 & 64,490 \\
+Share validated, Ancestry initials (\%) & & 82.9 & 83.1 & 78.4 & 82.9 & 77.6 \\
+\quad links with both initials & & 100,359 & 99,511 & 73,350 & 107,588 & 67,466 \\
 \midrule
 \multicolumn{7}{l}{\textit{Model = FamilySearch only: 7,428,567 records (51.5\% of target)}} \\
-Linkage rate (\%) & & 6.7 & 25.9 & 28.7 & 6.6 & 25.7 \\
-Share validated (\%) & & 53.0 & 87.5 & 87.8 & 52.2 & 87.6 \\
-\quad links with both initials & & 126,300 & 429,979 & 487,743 & 131,887 & 427,004 \\
-Share validated, Ancestry initials (\%) & & 53.0 & 76.1 & 76.6 & 51.9 & 76.2 \\
-\quad links with both initials & & 126,300 & 413,416 & 458,213 & 126,922 & 410,511 \\
+Linkage rate (\%) & & 6.8 & 26.3 & 29.2 & 6.7 & 26.3 \\
+Share validated (\%) & & 53.1 & 87.7 & 87.9 & 52.1 & 87.7 \\
+\quad links with both initials & & 128,337 & 438,364 & 496,871 & 134,607 & 437,881 \\
+Share validated, Ancestry initials (\%) & & 53.1 & 76.2 & 76.7 & 51.8 & 76.3 \\
+\quad links with both initials & & 128,337 & 421,416 & 466,887 & 129,566 & 420,952 \\
 \midrule
-\multicolumn{7}{l}{\textit{Model = neither: 3,465,034 records (24.0\% of target)}} \\
-Linkage rate (\%) & & 6.7 & 8.9 & 15.6 & 6.8 & 14.1 \\
-Share validated (\%) & & 59.8 & 63.9 & 76.3 & 59.5 & 76.1 \\
-\quad links with both initials & & 58,394 & 81,000 & 127,892 & 62,096 & 112,263 \\
-Share validated, Ancestry initials (\%) & & 59.8 & 64.8 & 68.9 & 59.4 & 68.4 \\
-\quad links with both initials & & 58,394 & 79,467 & 124,091 & 59,858 & 112,189 \\
+\multicolumn{7}{l}{\textit{Model = neither: 3,349,755 records (23.2\% of target)}} \\
+Linkage rate (\%) & & 6.7 & 9.4 & 15.8 & 6.8 & 14.3 \\
+Share validated (\%) & & 59.4 & 63.9 & 76.3 & 59.1 & 76.1 \\
+\quad links with both initials & & 57,056 & 82,692 & 125,981 & 60,897 & 111,270 \\
+Share validated, Ancestry initials (\%) & & 59.4 & 64.9 & 68.9 & 59.0 & 68.4 \\
+\quad links with both initials & & 57,056 & 81,116 & 122,265 & 58,751 & 111,165 \\
 \midrule
-\multicolumn{7}{l}{\textit{No model output: 1,255,726 records (8.7\% of target)}} \\
-Linkage rate (\%) & & 6.9 & 8.4 & 16.4 & 7.1 & 15.0 \\
-Share validated (\%) & & 72.8 & 80.1 & 83.7 & 72.8 & 83.8 \\
-\quad links with both initials & & 22,061 & 9,531 & 49,812 & 24,044 & 43,406 \\
-Share validated, Ancestry initials (\%) & & 72.8 & 74.5 & 75.2 & 72.4 & 74.9 \\
-\quad links with both initials & & 22,061 & 26,489 & 48,080 & 23,060 & 43,111 \\
+\multicolumn{7}{l}{\textit{No model output: 1,371,005 records (9.5\% of target)}} \\
+Linkage rate (\%) & & 7.1 & 8.7 & 16.9 & 7.4 & 15.4 \\
+Share validated (\%) & & 72.3 & 76.1 & 83.5 & 72.3 & 83.5 \\
+\quad links with both initials & & 24,824 & 30,028 & 55,325 & 27,149 & 48,548 \\
+Share validated, Ancestry initials (\%) & & 72.3 & 74.1 & 74.8 & 71.9 & 74.5 \\
+\quad links with both initials & & 24,824 & 29,852 & 53,407 & 26,030 & 48,198 \\
 \midrule
 \multicolumn{7}{l}{\textit{A human field empty: 741 records (0.0\% of target)}} \\
-Linkage rate (\%) & & 5.5 & 10.3 & 26.2 & 10.3 & 8.8 \\
-Share validated (\%) & & 66.7 & 63.6 & 78.6 & 58.8 & 75.0 \\
-\quad links with both initials & & 6 & 11 & 42 & 17 & 8 \\
-Share validated, Ancestry initials (\%) & & 66.7 & 70.0 & 77.5 & 56.3 & 87.5 \\
-\quad links with both initials & & 6 & 10 & 40 & 16 & 8 \\
+Linkage rate (\%) & & 5.8 & 11.2 & 27.1 & 10.5 & 9.0 \\
+Share validated (\%) & & 66.7 & 57.1 & 76.7 & 63.2 & 75.0 \\
+\quad links with both initials & & 6 & 14 & 43 & 19 & 8 \\
+Share validated, Ancestry initials (\%) & & 66.7 & 61.5 & 75.6 & 61.1 & 87.5 \\
+\quad links with both initials & & 6 & 13 & 41 & 18 & 8 \\
 \midrule
 \multicolumn{7}{l}{\textit{Not classified: 205,143 records (1.4\% of target)}} \\
-Linkage rate (\%) & & 8.4 & 8.4 & 19.4 & 8.4 & 17.8 \\
-Share validated (\%) & & 66.6 & 100.0 & 82.9 & 66.2 & 83.7 \\
-\quad links with both initials & & 2,834 & 16 & 6,497 & 3,024 & 5,681 \\
-Share validated, Ancestry initials (\%) & & 66.6 & 66.7 & 75.9 & 66.0 & 75.6 \\
-\quad links with both initials & & 2,834 & 2,828 & 6,172 & 2,895 & 5,622 \\
+Linkage rate (\%) & & 8.5 & 8.5 & 19.7 & 8.5 & 18.2 \\
+Share validated (\%) & & 66.6 & 66.9 & 83.0 & 66.1 & 83.8 \\
+\quad links with both initials & & 2,881 & 2,864 & 6,618 & 3,075 & 5,842 \\
+Share validated, Ancestry initials (\%) & & 66.6 & 66.9 & 75.9 & 65.9 & 75.6 \\
+\quad links with both initials & & 2,881 & 2,864 & 6,285 & 2,943 & 5,778 \\
 \bottomrule
 \end{tabular}
