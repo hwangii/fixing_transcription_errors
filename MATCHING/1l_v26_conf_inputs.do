@@ -95,11 +95,14 @@ local k 0
 foreach f of local fl {
 	local ++k
 	use histid sex filename row using `"`src'/`f'"', clear
-	keep if sex==1
 	replace filename = filename + ".jpg"
 	merge m:1 filename row using `model', keep(1 3) keepusing(hasf prob)
+	/*N COUNTS BOTH SEXES, AS IN 1f: A ROW CLAIMED BY A MAN AND A WOMAN IS   */
+	/*AMBIGUOUS AND USED FOR NEITHER (FIRST RUN KEPT MEN FIRST: 3 RECORDS    */
+	/*DISAGREED WITH THE TARGET-ONLY INPUT, CAUGHT BY THE CHECK BELOW).      */
 	bysort filename row: gen long N = _N
 	gen byte exists = _merge==3 & N==1
+	keep if sex==1
 	replace hasf = 0 if !exists
 	replace prob = . if !exists
 	drop _merge N filename row sex
