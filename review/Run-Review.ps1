@@ -320,24 +320,43 @@ function Invoke-CodexReview {
     # Machine A (same day) still had CLI 0.154.0, which refuses gpt-6-sol
     # ("not supported when using Codex with a ChatGPT account"): a too-old
     # CLI gives that error too, so update the CLI before blaming the account.
-    $codexModel = if ([string]::IsNullOrWhiteSpace($Model)) { "gpt-6-sol" } else { $Model }
-    $args += @("--model", $codexModel, "-c", 'model_reasoning_effort="xhigh"')
+    # 2026-12-18: FALLBACK. The two machines' Codex logins differ (A: an
+    # Education plan that refused gpt-6-sol on 12-13), and one shared default
+    # cannot suit both. With no -Model given, try gpt-6-sol; if Codex refuses
+    # it ("not supported" / not a known model) and wrote no report, rerun once
+    # with gpt-5.6-sol and say so. An explicit -Model is never swapped.
+    $codexModels = if ([string]::IsNullOrWhiteSpace($Model)) { @("gpt-6-sol", "gpt-5.6-sol") } else { @($Model) }
     if ($External) {
         # The read-only sandbox is scoped to the working directory; the external
         # tree lives elsewhere on disk. Reading is widened, writing is not.
         $args += @("-c", 'sandbox_permissions=["disk-full-read-access"]')
     }
 
-    # The prompt goes in on stdin, which avoids Windows command-line length and
-    # quoting limits on a long multi-line prompt.
-    $prevEAP = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     $rc = 0
-    try { $prompt | & $CodexExe @args; $rc = $LASTEXITCODE }
-    catch { Write-Warning "codex invocation failed: $($_.Exception.Message)"; $rc = 1 }
-    finally { $ErrorActionPreference = $prevEAP }
+    foreach ($codexModel in $codexModels) {
+        $runArgs = $args + @("--model", $codexModel, "-c", 'model_reasoning_effort="xhigh"')
+        Write-Host "  model  : $codexModel (xhigh)"
+        # The prompt goes in on stdin, which avoids Windows command-line length
+        # and quoting limits on a long multi-line prompt. Output is shown as
+        # before and also kept, to recognise a model refusal; Out-Host keeps it
+        # out of this function's return value.
+        $prevEAP = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        $codexOut = $null
+        try { $prompt | & $CodexExe @runArgs 2>&1 | Tee-Object -Variable codexOut | Out-Host; $rc = $LASTEXITCODE }
+        catch { Write-Warning "codex invocation failed: $($_.Exception.Message)"; $rc = 1 }
+        finally { $ErrorActionPreference = $prevEAP }
 
-    if (-not (Test-Path $jsonOut)) {
-        Write-Warning "Codex produced no output file (exit $rc). If it said 'Not logged in', run: codex login --device-auth"
+        # A report is a NON-EMPTY file: a refused run still leaves a 0-byte
+        # --output-last-message file behind (tested 2026-12-18, CLI 0.177.4).
+        if ((Test-Path $jsonOut) -and (Get-Item $jsonOut).Length -gt 0) { break }
+        $refused = ($codexOut | Out-String) -match 'not supported|not a (known|valid) model|unknown model|model .*not (found|available)'
+        if (-not $refused -or $codexModel -eq $codexModels[-1]) { break }
+        if (Test-Path $jsonOut) { Remove-Item $jsonOut -Force }
+        Write-Warning "Codex refused $codexModel on this account; retrying with $($codexModels[-1])."
+    }
+
+    if (-not (Test-Path $jsonOut) -or (Get-Item $jsonOut).Length -eq 0) {
+        Write-Warning "Codex produced no report (exit $rc; no file, or an empty one). If it said 'Not logged in', run: codex login --device-auth"
         return $false
     }
     if ($rc -ne 0) { Write-Warning "codex exited with code $rc but wrote a report; rendering it." }
