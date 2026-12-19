@@ -129,10 +129,15 @@ keep if used
 assert !missing(prob)
 local nused = _N
 _pctile prob, percentiles(`cuts')
+/*STORE EVERY CUT-OFF BEFORE ANY count: count CLEARS r(), SO THE FIRST RUN  */
+/*(2026-12-19) GOT c40 = . AND REVERTED ALL TARGET FIRST NAMES.             */
 local j 0
 foreach c of local cuts {
 	local ++j
 	local cut`c' = r(r`j')
+}
+foreach c of local cuts {
+	assert !missing(`cut`c'')
 	quietly count if prob < `cut`c''
 	local nlow`c' = r(N)
 	display "c`c': cut-off " %12.0g `cut`c'' ", below it " %12.0fc `nlow`c'' " of " %12.0fc `nused' " (" %5.2f 100*`nlow`c''/`nused' "%)"
