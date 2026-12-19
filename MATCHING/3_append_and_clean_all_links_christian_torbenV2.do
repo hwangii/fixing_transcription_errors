@@ -155,7 +155,9 @@ if `"`fs_years'"'!="" | strtrim(`"`ml_years'"')!="" | "`anstype'"!="_ans_cleaned
 					gen byte fs_used`y' = fs_frst_used==1 | fs_last_used==1
 					drop fs_frst_used fs_last_used
 				}
-				else if inlist("`type'","_true_cleaned","_tgt_cleaned","_tgtns_cleaned","_v26_true_cleaned","_v26_tgt_cleaned") {
+				else if inlist("`type'","_true_cleaned","_tgt_cleaned","_tgtns_cleaned","_v26_true_cleaned","_v26_tgt_cleaned") | regexm("`type'","^_v26c[0-9]+_tgt_cleaned$") {
+					/*2026-12-18: _v26c<k>_tgt_cleaned = CONFIDENCE-GATED TARGET-ONLY*/
+					/*(1l_v26_conf_inputs.do), SAME LAYOUT AS _v26_tgt_cleaned.     */
 					/*OURS: THE ML MIDDLE INITIAL, AS THE PAPER'S ML LINK FILE  */
 					/*TAKES IT (ORIGINAL BRANCH BELOW: mi_true_cleaned).        */
 					merge m:1 id using `"`f_intermediate'divided_file`y'`type'/norace`b'.dta"', keepusing(mi_true_cleaned) keep(1 3)

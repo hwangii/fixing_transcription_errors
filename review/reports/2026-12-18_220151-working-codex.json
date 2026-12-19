@@ -1,0 +1,62 @@
+{
+  "summary": "The new confidence-gated inputs have useful ID and shard checks, and the scoring code excludes empty middle initials from agreement rates. The main issue is that its “verified correct” and recall figures use a selected FamilySearch-profile crosswalk as the reference. The scoring script also checks historical link files while describing the check as one against the current main table.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "selected-profile-links-treated-as-truth",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "Verified-correct and recall rows rely on a selected FamilySearch-profile crosswalk",
+      "location": "MATCHING/score_v26_conf_links.do:159-168, MATCHING/score_v26_conf_links.do:211-223, MATCHING/score_v26_conf_links.do:315-319, CODE/create_linked_sample_for_MLP_training.do:5-13",
+      "what_the_code_does": "The reference file first keeps profiles linked in both censuses with `keep(3)` and then requires complete vital dates. The scorer counts a proposed pair as verified when `histid1930 == true_histid1930` in that file and computes `recall = ver / (ver + FN)`. It labels these rows “Verified correct” and “Recall (%)”.",
+      "why_it_matters": "These figures describe agreement with, and recall within, the selected profile crosswalk. They do not establish correctness or recall for all 1940 records; selection into a FamilySearch profile can also depend on the names being evaluated. The report notes the reference sample, but its row labels still invite a broader interpretation.",
+      "how_to_check": "Merge the reference file onto `linkage_sample1940.dta` by 1940 ID and tabulate reference coverage by `target` and by bins of `namefrst_ml_prob`; report those coverage rates beside the verification and recall rows.",
+      "suggested_fix": "Label the rows as agreement with and recall within the FamilySearch-profile reference set, report its coverage and selection criteria, and use independently adjudicated links before calling a pair correct."
+    },
+    {
+      "id": "historical-main-table-check",
+      "dimension": "claims-vs-code",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The claimed main-table check validates historical links rather than the current v26 baseline",
+      "location": "MATCHING/score_v26_conf_links.do:22-64, MATCHING/score_v26_conf_links.do:257-292, replication/config.do:62-66",
+      "what_the_code_does": "The script tests `ans` and `true` against hard-coded historical values and prints “ans and true reproduce the main table.” The configured current paper pair is `v26_cleaned` and `v26_mltgt1940_cleaned`; the new script does not check those columns against the current Table 4 output.",
+      "why_it_matters": "A passing check does not establish that the baseline beside the gated columns matches the current paper table. The gated comparisons could be reported alongside a stale or inconsistent baseline without this check failing.",
+      "how_to_check": "Compare the script’s v26 and v26tgt rates and counts with `replication/results/create_figures_SSHA2025.tex`, using the Table 4 checks already present in `MATCHING/score_v26_links.do`.",
+      "suggested_fix": "Restore the current v26 Table 4 cross-check in this scorer and label the `ans`/`true` columns explicitly as historical."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The gated builder checks that each target shard has the same IDs as its reconstructed source and Ancestry shard.",
+      "evidence": "`merge 1:1 id ... assert(3)` is used for the target check and both write-stage merges at MATCHING/1l_v26_conf_inputs.do:111-112 and MATCHING/1l_v26_conf_inputs.do:154-157."
+    },
+    {
+      "item": "Missing confidence scores cannot silently enter the percentile calculation for records marked as using a model first name.",
+      "evidence": "After `keep if used`, the script runs `assert !missing(prob)` before `_pctile` at MATCHING/1l_v26_conf_inputs.do:125-128."
+    },
+    {
+      "item": "Middle-initial agreement does not count two blank strings as a match.",
+      "evidence": "Both agreement calculations require nonempty initials before equality counts at MATCHING/score_v26_conf_links.do:235-246."
+    },
+    {
+      "item": "The new append branch requires each linked ID to match its divided-file record.",
+      "evidence": "After the type-specific merge, it runs `assert _merge==3` at MATCHING/3_append_and_clean_all_links_christian_torbenV2.do:158-171."
+    },
+    {
+      "item": "The untracked Stata wrapper’s captured return code is handled by its runner.",
+      "evidence": "MATCHING/_run_1l_v26_conf_inputs.do:1-2 prints `RUN-STATA-RC`; replication/Run-Stata.ps1:56-61 parses it and treats nonzero values as errors."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper-language claims could not be checked.",
+    "External datasets and completed gated-link outputs were unavailable. The observed input-build log had no completion marker, so gated counts and downstream scores could not be verified.",
+    "The Stata pipeline was not run in this read-only review; runtime consequences beyond the traced source logic remain unverified."
+  ]
+}
