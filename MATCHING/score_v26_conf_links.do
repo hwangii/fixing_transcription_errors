@@ -18,6 +18,15 @@ local div   "$REP_F/enum_date/DATA/INTERMEDIATE"
 local true_links "$REP_F/fixing_transcription_errors/DATA/INTERMEDIATE/mlp_training1930_1940.dta"
 local sample_f   "$REP_SNU/fixing_transcription_errors/DATA/INTERMEDIATE/linkage_sample1940.dta"
 local md "$REP_REPO/MATCHING/results/v26_conf_linkage_abe.md"
+/*FAIL CLOSED ON THE 2026-12-19 INPUTS (Gemini 2026-12-20): until          */
+/*1l_v26_conf_inputs.do is rerun, its note carries the correction banner;  */
+/*a rerun rewrites the note without it.                                    */
+local cin "$REP_REPO/MATCHING/results/v26_conf_inputs.md"
+confirm file `"`cin'"'
+if strpos(fileread(`"`cin'"'), "Correction (2026-12-19)") {
+	display as error "v26_conf_inputs.md describes the 2026-12-19 inputs (missing c40 cut-off, no blank-Ancestry guard): rerun 1l_v26_conf_inputs.do and _v26_conf_run.do first"
+	exit 459
+}
 
 local f_ans   "`links'/link1930_1940_ans_cleaned_noraceblock0.dta"
 local f_true  "`links'/link1930_1940_true_cleaned_noraceblock0.dta"
