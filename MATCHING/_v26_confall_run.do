@@ -7,7 +7,11 @@
 /*can land on the paper's link files. Refuses to start if an output or      */
 /*matcher folder exists.                                                    */
 /*                                                                           */
-/*  powershell -NoProfile -File replication/Run-Stata.ps1 MATCHING/_v26_confall_run.do -TimeoutMinutes 600 */
+/*Run it only once both reviews of this code are dispositioned, through a   */
+/*two-line wrapper that sets the gate (a bare run stops with r(9)):         */
+/*    global CONFALL_REVIEWED 1                                              */
+/*    do "D:/repos/fixing_transcription_errors/MATCHING/_v26_confall_run.do" */
+/*  powershell -NoProfile -File replication/Run-Stata.ps1 <wrapper>.do -TimeoutMinutes 600 */
 
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
 local code "$REP_REPO/MATCHING/"
