@@ -1,6 +1,6 @@
 # Confidence-gated Target-only links: ABE exact, 1930-1940 men
 
-> **Correction (2026-12-19):** the "Gated p40" column is NOT the p40 rule. Its cut-off came out missing (a bug in 1l_v26_conf_inputs.do, since fixed), so it put Ancestry's first name and middle initial back on **every** target record: read it as "Target-only, surnames only". The p20 column is correct.
+> **Correction (2026-12-19):** the "Gated p40" column is NOT the p40 rule. Its cut-off came out missing (a bug in 1l_v26_conf_inputs.do, since fixed), so it put Ancestry's first name and middle initial back on **every** target record: read it as "Target-only, surnames only". The p20 column applies the p20 rule, but from code that predates a guard added 2026-12-20: it blanked 325 model first names (of 3,252,998 reverted) where Ancestry's was blank, so the current 1l_v26_conf_inputs.do would not reproduce it exactly. Neither column has been rerun.
 
 Written by MATCHING/score_v26_conf_links.do (definitions and checks of score_v26_links.do). Not a paper exhibit.
 
