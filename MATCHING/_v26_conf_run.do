@@ -7,7 +7,11 @@
 /*can land on the paper's link files. Refuses to start if an output or      */
 /*matcher folder exists.                                                    */
 /*                                                                           */
-/*  powershell -NoProfile -File replication/Run-Stata.ps1 MATCHING/_v26_conf_run.do -TimeoutMinutes 600 */
+/*Run it only once both reviews are dispositioned, through a two-line     */
+/*wrapper that sets the gate (a bare run stops with r(9)):                 */
+/*    global CONF_REVIEWED 1                                                 */
+/*    do "D:/repos/fixing_transcription_errors/MATCHING/_v26_conf_run.do"   */
+/*  powershell -NoProfile -File replication/Run-Stata.ps1 <wrapper>.do -TimeoutMinutes 600 */
 
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
 local code "$REP_REPO/MATCHING/"
@@ -36,6 +40,8 @@ foreach c of local cuts {
 	local d "divided_file1940_v26c`c'_tgt_cleaned"
 	local dfl : dir `"`fi'`d'"' files "norace*.dta"
 	local tfl : dir `"`fi'divided_file1940_v26_tgt_cleaned"' files "norace*.dta"
+	local dfl : list sort dfl
+	local tfl : list sort tfl
 	if `"`dfl'"'=="" | !`: list dfl === tfl' {
 		display as error "`fi'`d' does not hold the same shards as divided_file1940_v26_tgt_cleaned; run 1l_v26_conf_inputs.do"
 		exit 601

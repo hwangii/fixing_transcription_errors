@@ -165,7 +165,9 @@ foreach f of local fl {
 	merge 1:1 id using `a', assert(3) nogenerate
 	foreach c of local cuts {
 		preserve
-		gen byte low = used & prob < `cut`c''
+		/*AS 1f's FALLBACK: ONLY WHERE ANCESTRY HAS A FIRST NAME (Gemini        */
+		/*2026-12-20; THE FIRST RUN BLANKED 325 MODEL FIRST NAMES AT c20).     */
+		gen byte low = used & prob < `cut`c'' & f_a!=""
 		quietly count if low
 		local nrep`c' = `nrep`c'' + r(N)
 		quietly count if low & f_name != f_a

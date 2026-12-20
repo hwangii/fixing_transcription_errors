@@ -40,6 +40,8 @@ foreach c of local cuts {
 	local d "divided_file1940_v26a`c'_true_cleaned"
 	local dfl : dir `"`fi'`d'"' files "norace*.dta"
 	local tfl : dir `"`fi'divided_file1940_v26_true_cleaned"' files "norace*.dta"
+	local dfl : list sort dfl
+	local tfl : list sort tfl
 	if `"`dfl'"'=="" | !`: list dfl === tfl' {
 		display as error "`fi'`d' does not hold the same shards as divided_file1940_v26_true_cleaned; run 1m_v26_confall_inputs.do"
 		exit 601

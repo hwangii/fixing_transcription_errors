@@ -14,6 +14,10 @@
 /*  name) and does not rank the rest (RI check, 2026-12-18).                */
 /*Everything else is the New (v26) input, so a difference in the links      */
 /*comes from this rule alone.                                                */
+/*SCOPE (Gemini 2026-12-20): this gates FIRST NAMES ONLY; surnames stay   */
+/*the model's on every record, and most non-target overwrites are surnames.*/
+/*So it tests a first-name score on top of ungated model surnames, not a   */
+/*full substitute for the target flag.                                      */
 /*                                                                           */
 /*Cut-offs fixed in advance, not tuned: the 20th and 40th percentiles of    */
 /*namefrst_ml_prob among men whose model first name was used.               */
