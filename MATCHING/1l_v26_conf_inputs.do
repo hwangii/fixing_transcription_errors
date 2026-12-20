@@ -7,7 +7,8 @@
 /*  start from divided_file1940_v26_tgt_cleaned (1f_v26_inputs.do) and, on  */
 /*  target records whose model first name was used, put back Ancestry's     */
 /*  first name and middle initial (from divided_file1940_v26_ans_cleaned)  */
-/*  where namefrst_ml_prob is below a cut-off. Surnames are unchanged: their*/
+/*  where namefrst_ml_prob is below a cut-off and Ancestry has a first name*/
+/*  (2026-12-20, as 1f's fallback). Surnames are unchanged: their          */
 /*  score is ~0 on ditto-filled rows (it scores the ditto mark, not the     */
 /*  copied name) and does not rank the rest (RI check, 2026-12-18).         */
 /*Everything else is the Target-only input, so a difference in the links    */
@@ -150,6 +151,7 @@ clear
 foreach c of local cuts {
 	local nrep`c' 0
 	local nfch`c' 0
+	local nnoa`c' 0
 }
 local j 0
 foreach f of local fl {
@@ -167,6 +169,8 @@ foreach f of local fl {
 		preserve
 		/*AS 1f's FALLBACK: ONLY WHERE ANCESTRY HAS A FIRST NAME (Gemini        */
 		/*2026-12-20; THE FIRST RUN BLANKED 325 MODEL FIRST NAMES AT c20).     */
+		quietly count if used & prob < `cut`c'' & f_a==""
+		local nnoa`c' = `nnoa`c'' + r(N)
 		gen byte low = used & prob < `cut`c'' & f_a!=""
 		quietly count if low
 		local nrep`c' = `nrep`c'' + r(N)
@@ -184,11 +188,11 @@ foreach f of local fl {
 
 file open fh using `"`md'"', write replace text
 file write fh "# Confidence-gated Target-only inputs (v26)" _n _n
-file write fh "Written by MATCHING/1l_v26_conf_inputs.do. Target-only (v26) 1940 input with Ancestry's first name and middle initial put back where the model first name's score (namefrst_ml_prob) is below a cut-off fixed in advance; surnames unchanged." _n _n
+file write fh "Written by MATCHING/1l_v26_conf_inputs.do. Target-only (v26) 1940 input with Ancestry's first name and middle initial put back where the model first name's score (namefrst_ml_prob) is below a cut-off fixed in advance and Ancestry has a first name; surnames unchanged." _n _n
 file write fh "Target men whose model first name was used: " %12.0fc (`nused') _n _n
-file write fh "| Version | Cut-off (namefrst_ml_prob) | Records reverted to Ancestry | Share | Of which the cleaned first name changes |" _n "|---|---:|---:|---:|---:|" _n
+file write fh "| Version | Cut-off (namefrst_ml_prob) | Below cut-off | Reverted to Ancestry | Share of used | Of which the cleaned first name changes | Below cut-off but Ancestry blank (kept) |" _n "|---|---:|---:|---:|---:|---:|---:|" _n
 foreach c of local cuts {
-	file write fh "| c`c' (p`c') | " %9.6f (`cut`c'') " | " %12.0fc (`nrep`c'') " | " %5.2f (100*`nrep`c''/`nused') "% | " %12.0fc (`nfch`c'') " |" _n
+	file write fh "| c`c' (p`c') | " %9.6f (`cut`c'') " | " %12.0fc (`nlow`c'') " | " %12.0fc (`nrep`c'') " | " %5.2f (100*`nrep`c''/`nused') "% | " %12.0fc (`nfch`c'') " | " %12.0fc (`nnoa`c'') " |" _n
 }
 file write fh _n "Duplicate model rows whose first-name scores differ (mean used): `npdiff'" _n
 file close fh
