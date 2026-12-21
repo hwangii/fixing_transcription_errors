@@ -156,11 +156,16 @@ quietly count if exists
 local nex = r(N)
 /*TARGET STATUS FOR REPORTING: THE LINKAGE SAMPLE'S target.               */
 rename id histid
-merge 1:1 histid using `"`samp'"', keepusing(target) keep(1 3)
+merge 1:1 histid using `"`samp'"', keepusing(target)
+quietly count if _merge==2
+local nsampx = r(N)
+drop if _merge==2
 gen byte insamp = _merge==3
 drop _merge
 quietly count if insamp
 local nsamp = r(N)
+quietly count if insamp & target==1
+local ntgt_samp = r(N)
 keep if used
 assert !missing(prob)
 local nused = _N
@@ -221,15 +226,16 @@ foreach f of local fl {
 		gen l_name = cond(sel, l_m, l_a)
 		gen mi_true_cleaned = cond(sel, mi_m, mi_a)
 		gen byte name_true_cleaned_exists = ex_m & sel
-		keep id name_true_cleaned_exists age mi_true_cleaned f_name l_name
-		order id name_true_cleaned_exists age mi_true_cleaned f_name l_name
-		assert _N == `n0'
+		/*COUNT BEFORE keep DROPS sel, f_a, l_a (Gemini 2026-12-20).           */
 		if "`c'"!="tgt" {
 			quietly count if sel & f_name!=f_a
 			local nfch`c' = `nfch`c'' + r(N)
 			quietly count if sel & l_name!=l_a
 			local nlch`c' = `nlch`c'' + r(N)
 		}
+		keep id name_true_cleaned_exists age mi_true_cleaned f_name l_name
+		order id name_true_cleaned_exists age mi_true_cleaned f_name l_name
+		assert _N == `n0'
 		if "`c'"=="tgt" {
 			/*CHECK: WITH THE TARGET FLAG THIS IS EXACTLY TARGET-ONLY.       */
 			rename (name_true_cleaned_exists mi_true_cleaned f_name l_name) (e1 m1 f1 l1)
@@ -245,10 +251,10 @@ display "construction check passed: target flag in place of the score reproduces
 file open fh using `"`md'"', write replace text
 file write fh "# Score-selected target records (v26)" _n _n
 file write fh "Written by MATCHING/1n_v26_scoretgt_inputs.do. Target-only (v26) construction with the target flag replaced by a low model first-name score: Ancestry's names everywhere, except on records whose model first name was read and scored below a cut-off fixed in advance, which get the model's first name, surname and middle initial (as in New (v26)). Uses no target flag and no FamilySearch names. Built with the target flag instead, the same code reproduces the Target-only input exactly (checked). Precision, recall and decile shares below use the linkage sample (men in the 51M scoring sample) and its target variable." _n _n
-file write fh "Men: " %12.0fc (`nmen') "; with a model row: " %12.0fc (`nex') "; with a model first name (eligible): " %12.0fc (`nused') ". In the linkage sample: " %12.0fc (`nsamp') " men, " %12.0fc (`nus') " eligible, of them target " %12.0fc (`ntgt') " (" %5.2f (100*`ntgt'/`nus') "%)." _n _n
-file write fh "| Version | Cut-off (namefrst_ml_prob) | Selected (model names) | Share of eligible | First name changes | Surname changes | Sample: of selected, target (precision) | Sample: of eligible target, selected (recall) |" _n "|---|---:|---:|---:|---:|---:|---:|---:|" _n
+file write fh "Men: " %12.0fc (`nmen') "; with a model row: " %12.0fc (`nex') "; with a model first name (eligible): " %12.0fc (`nused') ". In the linkage sample: " %12.0fc (`nsamp') " men (" %9.0fc (`nsampx') " sample men not in the 1940 inputs), " %12.0fc (`ntgt_samp') " target; " %12.0fc (`nus') " eligible, of them target " %12.0fc (`ntgt') " (" %5.2f (100*`ntgt'/`nus') "%). Selection and change counts are over all eligible men (all ages); precision and recall over the linkage sample." _n _n
+file write fh "| Version | Cut-off (namefrst_ml_prob) | Selected (model names) | Share of eligible | First name changes | Surname changes | Sample: selected (share of eligible) | Sample: of selected, target (precision) | Sample: of eligible target, selected (recall) | Sample: of all target, selected (recall) |" _n "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|" _n
 foreach c of local cuts {
-	file write fh "| s`c' (p`c') | " %9.6f (`cut`c'') " | " %12.0fc (`nsel`c'') " | " %5.2f (100*`nsel`c''/`nused') "% | " %12.0fc (`nfch`c'') " | " %12.0fc (`nlch`c'') " | " %5.2f (100*`nselt`c''/`nsels`c'') "% | " %5.2f (100*`nselt`c''/`ntgt') "% |" _n
+	file write fh "| s`c' (p`c') | " %9.6f (`cut`c'') " | " %12.0fc (`nsel`c'') " | " %5.2f (100*`nsel`c''/`nused') "% | " %12.0fc (`nfch`c'') " | " %12.0fc (`nlch`c'') " | " %12.0fc (`nsels`c'') " (" %5.2f (100*`nsels`c''/`nus') "%) | " %5.2f (100*`nselt`c''/`nsels`c'') "% | " %5.2f (100*`nselt`c''/`ntgt') "% | " %5.2f (100*`nselt`c''/`ntgt_samp') "% |" _n
 }
 file write fh _n "Share target by decile of namefrst_ml_prob (eligible men in the linkage sample; deciles over all eligible men; 1 = lowest):" _n _n "| Decile | Upper score | Target (%) |" _n "|---:|---:|---:|" _n
 forvalues d = 1/10 {
