@@ -45,6 +45,15 @@ local based `"`fi'divided_file1940_v26_true_cleaned"'
 local ansd `"`fi'divided_file1940_v26_ans_cleaned"'
 local md "$REP_REPO/MATCHING/results/v26_confall_inputs.md"
 local cuts 20 40
+/*NEW INPUTS MUST NOT SIT NEXT TO LINKS BUILT FROM OLD ONES (Codex and     */
+/*Gemini 2026-12-20): MOVE THE LINK FILES ASIDE BEFORE REBUILDING.        */
+foreach c of local cuts {
+	capture confirm file "$REP_SNU/enum_date/DATA/INTERMEDIATE/link1930_1940_v26a`c'_ml1940_cleaned_noraceblock0.dta"
+	if !_rc {
+		display as error "link1930_1940_v26a`c'_ml1940 exists; move it aside first"
+		exit 602
+	}
+}
 
 foreach c of local cuts {
 	local d `"`fi'divided_file1940_v26a`c'_true_cleaned"'
