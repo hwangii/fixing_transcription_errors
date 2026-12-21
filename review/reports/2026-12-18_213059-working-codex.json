@@ -1,0 +1,38 @@
+{
+  "summary": "The tracked change adds a Codex model fallback, but its file-existence check may prevent the fallback precisely when the first model is refused. The review runner can then report success without a usable verdict. No paper draft was supplied, and the changed analysis code was not part of this working-tree diff.",
+  "dimensions_reviewed": ["correctness", "replication"],
+  "findings": [
+    {
+      "id": "empty-report-suppresses-model-fallback",
+      "dimension": "correctness",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "An empty output file can suppress the model fallback and produce a false successful review",
+      "location": "review/Run-Review.ps1:349-361",
+      "what_the_code_does": "After each attempt, `if (Test-Path $jsonOut) { break }` treats file existence as a completed report. The current invocation's output file exists at zero bytes while Codex runs. If a refused model leaves that file in place, the code skips the retry, attempts to render empty JSON, and still returns `$true`.",
+      "why_it_matters": "On the account for which the fallback was added, the review may produce no findings or usable verdict while the runner exits successfully. This defeats the review gate before submission.",
+      "how_to_check": "On the account that refuses gpt-6-sol, run `./review/Run-Review.ps1 -Target review/Run-Review.ps1 -Scope correctness`; check whether gpt-5.6-sol is attempted, whether the resulting `*-codex.json` is nonempty valid JSON, and whether the script exits nonzero if rendering fails.",
+      "suggested_fix": "Only stop retrying after a zero exit code and a nonempty, valid verdict. Remove any failed attempt's output before retrying, and propagate rendering failure as a failed review."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The fallback is limited to runs without an explicit model override.",
+      "evidence": "`$codexModels` contains two models only when `$Model` is blank at review/Run-Review.ps1:328."
+    },
+    {
+      "item": "The refusal text is captured for the fallback check.",
+      "evidence": "The native command is piped through `Tee-Object -Variable codexOut` at review/Run-Review.ps1:345, and a PowerShell read-only expression confirmed the captured text matches the pattern at :350."
+    },
+    {
+      "item": "The untracked historical reports do not present their failed reviews as substantive code findings.",
+      "evidence": "The newly untracked 2026-09-12 report JSON files have empty `findings` and explicitly state that their target code could not be read; for example, review/reports/2026-09-12_060749-CODE_count_num_files_in_zipped_folder.py.json:1."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so manuscript claims could not be checked against code.",
+    "The external census data and Stata pipeline were unavailable; no empirical results were rerun.",
+    "A model-refusal run was not executed in this read-only review, so whether Codex retains its empty output file after refusal remains unverified.",
+    "The untracked `.claude/worktrees/status-v26-jw-2026-12-10/` is a clean, older nested Git worktree with 1,009 files. Its pointer and status were checked, but its contents were not reviewed file by file."
+  ]
+}
