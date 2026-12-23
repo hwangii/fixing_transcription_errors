@@ -22,11 +22,16 @@ do "$LCODE/shared/paths.do"
 * Written by repnum to the tracked replication/results/linkage_mortality.tex.
 * Adds output only; nothing that writes the table changes.
 if `"$REP_REPO"' == "" do "F:/github_repos/fixing_transcription_errors/replication/config.do"
-repnum open using "$REP_RESULTS/linkage_mortality.tex", script(LINKAGE/code/03_mortality/05_make_linkage_table.do)
+* $mort_tag (empty, or _v26 from 00_master_run_v26.do; review/handoff_mortality_v26_machineB.md)
+* picks the matched files and keeps the outputs apart: the v26 table goes to
+* $OUT_TABLES/v26_mortality/ under the usual file name, and its numbers to
+* linkage_mortality_v26.tex. With no tag nothing changes.
+repnum open using "$REP_RESULTS/linkage_mortality${mort_tag}.tex", script(LINKAGE/code/03_mortality/05_make_linkage_table.do)
 
 global output_dir "$D_MORT/working"
 global bunmd_raw  "$D_MORT/raw/bunmd_v2/bunmd_v2.csv"
 global tables     "$OUT_TABLES"
+if `"$mort_tag"' == "_v26" global tables "$OUT_TABLES/v26_mortality"
 cap mkdir "$tables"
 
 *****************************************
@@ -48,6 +53,12 @@ else {
 qui count
 global denom = r(N)
 di "Denominator: $denom"
+* The denominator does not depend on the census names, so a rerun must
+* reproduce the earlier run's 20,886,324.
+if `"$mort_tag"' != "" & $denom != 20886324 {
+	di as error "denominator $denom, expected 20,886,324"
+	exit 9
+}
 repnum mortDenom = $denom, format(%15.0fc)
 
 * The denominator's people, so the numerator can be restricted to them.
@@ -73,7 +84,7 @@ foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 	}
 
 	use timediff_A timediff_B `mi' mname_B ssn_B using ///
-		"$output_dir/censoc_bunmd_matched_`spec'.dta", clear
+		"$output_dir/censoc_bunmd_matched_`spec'${mort_tag}.dta", clear
 	drop if missing(timediff_A) | missing(timediff_B)
 
 	* Numerator restricted to the denominator (BUNMD men, byear <= 1940).

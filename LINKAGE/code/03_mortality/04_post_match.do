@@ -4,7 +4,9 @@ drop _all
 clear all
 set more off 
 capture log close
-log using $log_dir/post_match.smcl, replace
+* $mort_tag (e.g. _v26, set by 00_master_run_v26.do) keeps a rerun's final
+* files apart from the earlier run's; empty by default.
+log using "$log_dir/post_match${mort_tag}.smcl", replace
 
 ** Raw match rates **
 
@@ -209,7 +211,7 @@ local exact_match_files: list exact_match_files - conservative_match_files
 foreach file of local exact_match_files {
 	qui append using "$match_bunmd_old/`file'"
 }
-save "$output_dir/censoc_bunmd_matched_oldnames.dta", replace
+save "$output_dir/censoc_bunmd_matched_oldnames${mort_tag}.dta", replace
 
 ** Old names — conservative matches
 drop _all
@@ -217,7 +219,7 @@ local conservative_match_files: dir "$match_bunmd_old" files "*5yr*.dta"
 foreach file of local conservative_match_files {
 	qui append using "$match_bunmd_old/`file'"
 }
-save "$output_dir/censoc_bunmd_matched_oldnames_conservative.dta", replace
+save "$output_dir/censoc_bunmd_matched_oldnames_conservative${mort_tag}.dta", replace
 
 ** New names — exact matches
 drop _all
@@ -227,7 +229,7 @@ local exact_match_files: list exact_match_files - conservative_match_files
 foreach file of local exact_match_files {
 	qui append using "$match_bunmd_new/`file'"
 }
-save "$output_dir/censoc_bunmd_matched_newnames.dta", replace
+save "$output_dir/censoc_bunmd_matched_newnames${mort_tag}.dta", replace
 
 ** New names — conservative matches
 drop _all
@@ -235,6 +237,6 @@ local conservative_match_files: dir "$match_bunmd_new" files "*5yr*.dta"
 foreach file of local conservative_match_files {
 	qui append using "$match_bunmd_new/`file'"
 }
-save "$output_dir/censoc_bunmd_matched_newnames_conservative.dta", replace
+save "$output_dir/censoc_bunmd_matched_newnames_conservative${mort_tag}.dta", replace
 
 capture log close
