@@ -1,6 +1,6 @@
 # Jaro-Winkler on the v26 inputs, 1930-1940 men
 
-Written by LINKAGE/code/01_abe_jw/v26_score_jw_links.do, 22 Dec 2026 (definitions of linkage_analysis.do; the paper's Old and New JW columns are checked against the tables linkage_analysis.do wrote on machine B). The ABE exact counterpart is machine A's MATCHING/results/v26_linkage_abe.md.
+Written by LINKAGE/code/01_abe_jw/v26_score_jw_links.do, 24 Dec 2026 (definitions of linkage_analysis.do; the paper's Old and New JW columns are checked against the tables linkage_analysis.do wrote on machine B). The ABE exact counterpart is machine A's MATCHING/results/v26_linkage_abe.md.
 
 Columns: **Old (paper)** and **New (paper)** = Deaglan's JW links (JW_matches_x2_unique_{old,new}). **Old (v26)**, **New (v26)**, **Target-only (v26)** = the same matcher rerun on machine A's v26 inputs (review/handoff_jw_v26_data_machineB.md): Ancestry's 1940 names, the model's on every 1940 record, and the model's on target records only. Same sample, denominators and truth as the paper.
 

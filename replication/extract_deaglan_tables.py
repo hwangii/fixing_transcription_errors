@@ -52,6 +52,14 @@ from pathlib import Path
 # from Deaglan's tables.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "MATCHING"))
 import v26_abe_columns  # noqa: E402
+# 2026-12-24: the Jaro-Winkler columns move the same way, from machine B's v26
+# JW rerun (LINKAGE/code/01_abe_jw/v26_jw_columns.py, LINKAGE/results/
+# v26_jw_columns.tex), and the mortality table (Table 12) is taken from the
+# tracked v26 table LINKAGE/results/linkage_table_mortality_bunmd_v26.tex
+# (05_make_linkage_table.do with mort_tag _v26) instead of linkage_tables/.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "LINKAGE" / "code" / "01_abe_jw"))
+import v26_jw_columns  # noqa: E402
+MORT_V26 = Path(__file__).resolve().parent.parent / "LINKAGE" / "results" / "linkage_table_mortality_bunmd_v26.tex"
 
 HERE = Path(__file__).resolve().parent
 TABLES = ["abe_jw", "abe_jw_restricted", "hlink", "hlink_restricted", "mortality_bunmd",
@@ -88,6 +96,12 @@ def check_reproduction(paper, regenerated):
         print(f"      regenerated {a}")
         print(f"      committed   {b}")
     print(f"  => {'all ' + str(len(ALL_TABLES)) + ' tables byte-identical' if ok else 'NOT all tables reproduced'}")
+    # Codex 2026-12-24_110623 #4: the hash above is of the pre-v26 mortality
+    # table. Unless --no-v26-mortality is given, the draft gets MORT_V26
+    # instead, which this check does not cover; say so rather than imply it.
+    print(f"  NOTE: the draft's mortality table comes from {MORT_V26.name} (tracked, v26),")
+    print("        not checked here: regenerate it with 05_make_linkage_table.do (global mort_tag _v26)")
+    print("        and confirm `git diff` shows no change.")
     return ok
 
 HEADER = [
@@ -127,6 +141,10 @@ def main():
     ap.add_argument("--check", action="store_true", help="write nothing; report what would change")
     ap.add_argument("--no-v26-abe", action="store_true",
                     help="leave the ABE columns as extracted (pre-v26), to reproduce the draft before 2026-12-16")
+    ap.add_argument("--no-v26-jw", action="store_true",
+                    help="leave the Jaro-Winkler columns as extracted (pre-v26), to reproduce the draft before 2026-12-24")
+    ap.add_argument("--no-v26-mortality", action="store_true",
+                    help="extract the mortality table from linkage_tables/ (pre-v26), to reproduce the draft before 2026-12-24")
     args = ap.parse_args()
 
     paper = args.paper_repo
@@ -172,6 +190,13 @@ def main():
                 source_label, text = regen.as_posix(), rtext
                 failed = True
 
+        if name == "mortality_bunmd" and not args.no_v26_mortality:
+            if not MORT_V26.exists():
+                sys.exit(f"{MORT_V26} not found: pull machine B's results, or pass --no-v26-mortality")
+            # Keep the committed figure's line endings; only the numbers change.
+            text, _ = read(MORT_V26)
+            source_label, ref = "LINKAGE/results/linkage_table_mortality_bunmd_v26.tex (v26)", MORT_V26
+
         target = paper / "figures" / f"deaglan_{name}.tex"
         new = build(source_label, tabular(text, ref), eol)
         if name in v26_abe_columns.BY_NAME and not args.no_v26_abe:
@@ -179,6 +204,11 @@ def main():
                 sys.exit(f"{v26_abe_columns.SRC} not found: pull machine A's results, or pass --no-v26-abe")
             new = v26_abe_columns.splice(new, v26_abe_columns.BY_NAME[name],
                                          v26_abe_columns.read_raw(), f"deaglan_{name}")
+        if name in v26_jw_columns.BY_NAME and not args.no_v26_jw:
+            if not v26_jw_columns.SRC.exists():
+                sys.exit(f"{v26_jw_columns.SRC} not found: pull machine B's results, or pass --no-v26-jw")
+            new = v26_jw_columns.splice(new, v26_jw_columns.BY_NAME[name],
+                                        v26_jw_columns.read_raw(), f"deaglan_{name}")
         old = target.read_bytes().decode("utf-8") if target.exists() else None
         same = old == new
         if args.check:

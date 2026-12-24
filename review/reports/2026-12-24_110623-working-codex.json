@@ -1,0 +1,81 @@
+{
+  "summary": "The new v26 mortality table reports a 10.38% increase in exact links, while the claim registry still records 7.08%. Reconcile those numbers before using the table in the draft. The JW table also exports a middle-initial comparison whose validation fields change between columns, and the extraction checks do not yet cover all v26 inputs.",
+  "dimensions_reviewed": [
+    "correctness",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "mortality-claim-registry-stale",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The mortality claim registry retains pre-v26 numbers after the extractor switches to v26",
+      "location": "replication/extract_deaglan_tables.py:187-192, replication/claims.toml:676-715, LINKAGE/results/linkage_table_mortality_bunmd_v26.tex:16-32",
+      "what_the_code_does": "The extractor replaces the mortality table with MORT_V26. That table reports 5,681,910 to 6,271,778 exact links, a 10.38% increase; the registry still records 5,658,793 to 6,059,234 and 7.08%, along with earlier linkage and initial-agreement rates.",
+      "why_it_matters": "The registered prose and the table now disagree. The draft itself was unavailable, so its current wording cannot be verified.",
+      "how_to_check": "Compare `rg -n '7.08|5,658,793|6,059,234' replication/claims.toml` with `rg -n '10.38|5,681,910|6,271,778' LINKAGE/results/linkage_table_mortality_bunmd_v26.tex`.",
+      "suggested_fix": "Update the registered claims from the v26 table, reconcile the draft text, and rerun the claims checker."
+    },
+    {
+      "id": "jw-mi-comparison-changes-yardstick",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The exported JW middle-initial comparison changes the validation fields between Old and New",
+      "location": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:332-350, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:568-575, LINKAGE/results/v26_linkage_jw.md:37-43",
+      "what_the_code_does": "The table exports `sv_` for each version, calculated after selecting that version's own middle initials. In the target sample, the tracked output gives 72.44% for v26 Old and 83.63% for Target-only; its fixed Ancestry-initial yardstick gives 72.44% and 76.74%.",
+      "why_it_matters": "The 72.44% to 83.63% contrast combines changes in links with changes in the validation fields and eligible records. It cannot by itself measure an improvement in link quality.",
+      "how_to_check": "Compare the `Share validated, MI (%)` and `Share validated, Ancestry 1940 MI (%)` rows in the target-record section of `LINKAGE/results/v26_linkage_jw.md`.",
+      "suggested_fix": "Use the same fixed initial fields for both exported comparison columns, or display both measures and state that the version-specific comparison changes its yardstick."
+    },
+    {
+      "id": "jw-extraction-source-absent",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The default extractor requires a JW result file absent from the working tree",
+      "location": "replication/extract_deaglan_tables.py:201-205, LINKAGE/code/01_abe_jw/v26_jw_columns.py:26-27",
+      "what_the_code_does": "Default extraction requires `LINKAGE/results/v26_jw_columns.tex` and exits if it does not exist. That file was absent at the final status check, although the previously generated JW summary was present.",
+      "why_it_matters": "The new default table-extraction path cannot complete from the current checkout.",
+      "how_to_check": "Run `Test-Path LINKAGE/results/v26_jw_columns.tex`; it returned `False` during this review.",
+      "suggested_fix": "Run the full JW scoring step that writes this file, inspect its gate results, and include the generated artifact in the submission checkout."
+    },
+    {
+      "id": "v26-mortality-not-reproduction-checked",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The reproduction check validates the old mortality file instead of the v26 table it extracts",
+      "location": "replication/extract_deaglan_tables.py:79-99, replication/extract_deaglan_tables.py:187-195",
+      "what_the_code_does": "`check_reproduction()` hashes `linkage_table_mortality_bunmd.tex` in the regenerated and committed directories. The extraction loop then replaces its text with the separate `MORT_V26` file, which that hash check never compares.",
+      "why_it_matters": "A report that all seven tables reproduced can pass while the v26 mortality table actually placed in the draft is stale or differs from a fresh run.",
+      "how_to_check": "Run the extractor with `--regenerated` on the paper machine and compare the mortality filename printed by the reproduction check with the MORT_V26 source selected for extraction.",
+      "suggested_fix": "Add a comparison between MORT_V26 and a freshly regenerated v26 mortality table, and report the old mortality table separately."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The new JW Panel B uses the original added and removed definitions and checks that each category partitions its total.",
+      "evidence": "The status, truth-merge and category-count logic in LINKAGE/code/01_abe_jw/v26_score_jw_links.do:429-480 matches the corresponding construction in LINKAGE/code/01_abe_jw/linkage_analysis.do:303-402."
+    },
+    {
+      "item": "The JW column writer runs only after the existing score gate and the new printed-Panel-B gate.",
+      "evidence": "Both gates precede the full-run `repnum` output in LINKAGE/code/01_abe_jw/v26_score_jw_links.do:395-400, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:486-500, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:563-587."
+    },
+    {
+      "item": "The newly generated mortality table agrees with its v26 number file for the inspected counts and rates.",
+      "evidence": "Exact and conservative link counts, rates and initial-agreement values in LINKAGE/results/linkage_table_mortality_bunmd_v26.tex:16-32 match replication/results/linkage_mortality_v26.tex:5-38."
+    },
+    {
+      "item": "The mortality initial-agreement count excludes blank initials on either side.",
+      "evidence": "The code requires both fields to be nonempty before comparing them in LINKAGE/code/03_mortality/05_make_linkage_table.do:108-115."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. Claims-versus-code in the draft, including its current captions and caveats, could not be assessed; the registry inconsistency is a finding about repository files.",
+    "External Stata data were not inspected and the Stata pipeline was not run. Runtime results and data-dependent merge behavior remain unverified.",
+    "The untracked `.claude/worktrees/status-v26-jw-2026-12-10/` directory is a separate Git checkout whose own status was clean; its duplicate repository contents were not reread in full."
+  ]
+}

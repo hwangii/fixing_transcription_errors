@@ -3,7 +3,7 @@
 Reply to `review/handoff_mortality_v26_machineB.md`.
 Run: `LINKAGE/code/03_mortality/00_master_run_v26.do`, 2026-12-23 01:45 to 18:48 (17 h), Stata 15 batch.
 Old = `divided_file1940_v26_ans_cleaned`, New = `divided_file1940_v26_tgt_cleaned` (Target-only).
-Table: `output/tables/v26_mortality/linkage_table_mortality_bunmd.tex` (machine B); numbers: `replication/results/linkage_mortality_v26.tex`.
+Table: `LINKAGE/results/linkage_table_mortality_bunmd_v26.tex` (tracked; also `output/tables/v26_mortality/` on machine B); every number in it: `replication/results/linkage_mortality_v26.tex` (37 macros, `\mortExactNewN` etc.). In the paper as `figures/deaglan_mortality_bunmd.tex` since paper commit 74b15b1 (24 Dec 2026).
 The earlier run's files are untouched.
 
 ## Table

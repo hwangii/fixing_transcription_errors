@@ -39,7 +39,9 @@ Usage:
   do v26_score_jw_links.do tgt          a subset (e.g. while the queue runs);
                                         writes $OUT/v26_linkage_jw_partial.md,
                                         untracked, never the results file
-Read-only except for those two files and the log.
+Read-only except for those two files, the log, and (full run only)
+LINKAGE/results/v26_jw_columns.tex: the JW cells of the draft's ABE/JW tables,
+Panel A and Panel B (PART 2, 2026-12-24), for v26_jw_columns.py.
 ------------------------------------------------------------------------------*/
 
 version 15
@@ -398,6 +400,107 @@ if `bad' {
 di "CHECK PASSED: the paper's JW columns reproduce linkage_analysis.do; every count partitions"
 
 * ============================================================
+* PART 2 (2026-12-24): PANEL B OF THE PAPER'S ABE/JW TABLES
+* ============================================================
+* Net added / net removed links, new transcription vs old, classified against
+* the truth, coded as machine A's MATCHING/score_v26_links.do PART 2 (itself
+* linkage_analysis.do PART 3): links restricted to the sample's 1940
+* denominator, one link per 1930 person, merged on the 1930 person; added =
+* 1930 person linked only by the new file, removed = only by the old. Run for
+* the paper's pair (jwold -> jwnew), which must reproduce the JW Panel B
+* printed in figures/deaglan_abe_jw{,_restricted}.tex, and for the v26 pair
+* the draft uses (v26old -> v26tgt: Old (v26) -> Target-only (v26)). Only
+* when both v26old and v26tgt are scored.
+local panelb = `: list posof "old" in tags' > 0 & `: list posof "tgt" in tags' > 0
+if `panelb' {
+    * Printed JW Panel B (figures/deaglan_abe_jw*.tex, Deaglan's package)
+    local p_addver_full 802625
+    local p_addunv_full 959160
+    local p_addcon_full 69428
+    local p_remver_full 412537
+    local p_remunv_full 561064
+    local p_remcon_full 97520
+    local p_addver_restr 688897
+    local p_addunv_restr 792178
+    local p_addcon_restr 42721
+    local p_remver_restr 132927
+    local p_remunv_restr 255963
+    local p_remcon_restr 55331
+    foreach pr in "jwold jwnew" "v26old v26tgt" {
+        local o : word 1 of `pr'
+        local n : word 2 of `pr'
+        foreach s in full restr {
+            foreach side in n o {
+                use `pairs_``side''', clear
+                rename histid1940 histid
+                merge m:1 histid using `den_`s'', keep(3) nogenerate
+                rename histid histid1940
+                * linkage_analysis.do: duplicates drop histid1930, force.
+                * Reported; for the v26 files (one-to-one, checked above) it
+                * must drop nothing.
+                quietly count
+                local before = r(N)
+                duplicates drop histid1930, force
+                di "Panel B `s' ``side'': " `before' - _N " links dropped as second links of a 1930 man"
+                if substr("``side''", 1, 3) == "v26" assert _N == `before'
+                rename histid1940 histid1940_`side'
+                tempfile pb_`side'
+                save `pb_`side''
+            }
+            use `pb_o', clear
+            merge 1:1 histid1930 using `pb_n', gen(id_merge)
+            gen str12 status = ""
+            replace status = "net_removed" if id_merge == 1
+            replace status = "net_added"   if id_merge == 2
+            replace status = "unchanged"   if id_merge == 3 & histid1940_o == histid1940_n
+            replace status = "changed"     if id_merge == 3 & histid1940_o != histid1940_n
+            merge m:1 histid1930 using `true_by1930', keep(1 3) gen(merge30)
+            foreach side in n o {
+                gen byte cat_`side' = .
+                rename histid1940_`side' histid1940
+                merge m:1 histid1940 using `true_by1940', keep(1 3) gen(m_`side')
+                local st = cond("`side'"=="n", `"inlist(status,"net_added","changed")"', `"inlist(status,"net_removed","changed")"')
+                replace cat_`side' = 2 if `st' & m_`side' == 1 & merge30 == 1
+                replace cat_`side' = 1 if `st' & m_`side' == 3 & histid1930 == true_histid1930
+                replace cat_`side' = 3 if `st' & ((m_`side' == 3 & histid1930 != true_histid1930) | (m_`side' == 1 & merge30 == 3))
+                rename histid1940 histid1940_`side'
+                drop true_histid1930 m_`side'
+            }
+            foreach k in add rem {
+                local stt = cond("`k'"=="add", "net_added", "net_removed")
+                local cv  = cond("`k'"=="add", "cat_n", "cat_o")
+                quietly count if status == "`stt'"
+                scalar `k'tot_`s'_`n' = r(N)
+                quietly count if status == "`stt'" & `cv' == 1
+                scalar `k'ver_`s'_`n' = r(N)
+                quietly count if status == "`stt'" & `cv' == 2
+                scalar `k'unv_`s'_`n' = r(N)
+                quietly count if status == "`stt'" & `cv' == 3
+                scalar `k'con_`s'_`n' = r(N)
+                assert `k'ver_`s'_`n' + `k'unv_`s'_`n' + `k'con_`s'_`n' == `k'tot_`s'_`n'
+            }
+            di "Panel B `s' `o'->`n': added " addtot_`s'_`n' " (V " addver_`s'_`n' " U " addunv_`s'_`n' " C " addcon_`s'_`n' ///
+                "), removed " remtot_`s'_`n' " (V " remver_`s'_`n' " U " remunv_`s'_`n' " C " remcon_`s'_`n' ")"
+        }
+    }
+    local bad 0
+    foreach s in full restr {
+        foreach k in addver addunv addcon remver remunv remcon {
+            if `k'_`s'_jwnew != `p_`k'_`s'' {
+                di as error "Panel B `s' `k': " `k'_`s'_jwnew ", printed `p_`k'_`s''"
+                local bad 1
+            }
+        }
+    }
+    if `bad' {
+        di as error "PANEL B CHECK FAILED: jwold->jwnew does not reproduce the printed Panel B; nothing written"
+        log close score
+        exit 9
+    }
+    di "PANEL B CHECK PASSED: jwold->jwnew reproduces the printed JW Panel B"
+}
+
+* ============================================================
 * OUTPUT
 * ============================================================
 local lab_jwold  "Old (paper)"
@@ -451,4 +554,36 @@ foreach s in full restr non {
 }
 file close md
 di "wrote `md'"
+
+* ---- The JW columns of the draft's ABE/JW tables (2026-12-24) ----
+* Old = Old (v26), New = Target-only (v26), as machine A's ABE columns.
+* LINKAGE/results/v26_jw_columns.tex, read by LINKAGE/code/01_abe_jw/
+* v26_jw_columns.py, which puts these cells into figures/deaglan_abe_jw*.tex.
+* MI Match Rate = share validated with each version's own initials.
+if `full_run' {
+    if `"$REP_REPO"' == "" do "$LCODE/../../replication/config.do"
+    repnum open using "$LCODE/../results/v26_jw_columns.tex", script(LINKAGE/code/01_abe_jw/v26_score_jw_links.do)
+    foreach s in full restr {
+        local S = cond("`s'"=="full", "Full", "Restr")
+        foreach c in v26old v26tgt {
+            local C = cond("`c'"=="v26old", "Old", "New")
+            repnum jw`S'`C'Rate   = 100*rate_`s'_`c',   format(%5.2f)
+            repnum jw`S'`C'Mi     = 100*sv_`s'_`c',     format(%5.2f)
+            repnum jw`S'`C'Ver    = ver_`s'_`c',        format(%12.0fc)
+            repnum jw`S'`C'Unv    = unv_`s'_`c',        format(%12.0fc)
+            repnum jw`S'`C'Con    = con_`s'_`c',        format(%12.0fc)
+            repnum jw`S'`C'Recall = 100*recall_`s'_`c', format(%5.2f)
+        }
+        foreach k in add rem {
+            local K = cond("`k'"=="add", "Added", "Removed")
+            repnum jw`S'`K'Total = `k'tot_`s'_v26tgt, format(%12.0fc)
+            foreach t in ver unv con {
+                local T = cond("`t'"=="ver", "Ver", cond("`t'"=="unv", "Unv", "Con"))
+                repnum jw`S'`K'`T' = `k'`t'_`s'_v26tgt, format(%12.0fc)
+            }
+        }
+    }
+    repnum close
+    di "wrote LINKAGE/results/v26_jw_columns.tex"
+}
 log close score
