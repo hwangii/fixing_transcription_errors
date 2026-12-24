@@ -17,7 +17,7 @@
 * rewritten by 04_post_match.do with the same contents, as on every run).
 * Outputs:
 *   data/mortality/intermediate/1940_census_old_and_new_names_v26.dta
-*   data/mortality/working/*_v26/ (cleaned, split and matched files)
+*   data/mortality/working/ folders ending in _v26 (cleaned, split, matched)
 *   data/mortality/working/censoc_bunmd_matched_*_v26.dta
 *   output/tables/v26_mortality/linkage_table_mortality_bunmd.tex
 *   replication/results/linkage_mortality_v26.tex
@@ -79,8 +79,12 @@ global match_bunmd_new  "$output_dir/matched-census-bunmd-newnames_v26"
 * 03_match.do's skip-what-exists logic is not reliable, and 02_1/02_2 add
 * files to their folders without clearing them, so start only from empty
 * folders. To rerun, move the old _v26 folders aside first.
+* (Stata 15 in batch mode ends without an error when -dir- lists a folder
+* that does not exist, so test for the folder first; 2026-12-23.)
 foreach d in clean_census clean_bunmd split_census split_bunmd match_bunmd_old match_bunmd_new {
-	local have : dir "${`d'}" files "*.dta"
+	mata: st_local("there", strofreal(direxists(st_global("`d'"))))
+	local have ""
+	if `there' local have : dir "${`d'}" files "*.dta"
 	if `"`have'"' != "" {
 		di as error "${`d'} already holds .dta files; move it aside before rerunning"
 		log close mortv26
