@@ -1,10 +1,12 @@
 # Replication package: *Fixing Transcription Errors in Historical Census Records*
 
 Draft: `DHTS-2026-10-12.tex` (paper repo, cloned from Overleaf).
-Package started 2026-10-15. **Status: in progress.** Latest claim check
-(2026-11-03): 54 claims match their source, none fail, and 21 cannot be
-checked because no code produces them (mostly the ML pipeline, item 1 below)
-or because their text holds a number that is not a result, such as "5th".
+Package started 2026-10-15. **Status: in progress.** Every link result except
+HLINK uses the v26 names; the HLINK tables wait for IPUMS to link the v26 files.
+Latest claim check (2026-12-25): 65 claims match their source, none fail, and 24
+cannot be fully checked because no code produces them (mostly the ML pipeline,
+item 1 below) or because their text holds a number that is not a result, such
+as "1940" or "5th".
 The section
 [What is not covered](#what-is-not-covered) is part of the package. It is not a
 footnote to it.
@@ -19,8 +21,8 @@ The paper's numbers come from three places:
 
 | Source | Runs on | Produces |
 |---|---|---|
-| Stata scripts in `CODE/` | machine A (`ARTS-ECON-CM`) | Tables 2-4, Figures 3-4, every in-text agreement, sample and subgroup statistic |
-| Deaglan's linkage package (code: `LINKAGE/`; data: `F:\Deaglan\Census_Transcriptions\`) | machine B (`ARTS-ECON-SHSRV`) | Tables 5-8 (ABE, Jaro-Winkler and HLINK linkage) and Table 12 (mortality), and the prose that quotes them |
+| Stata scripts in `CODE/` and `MATCHING/` | machine A (`ARTS-ECON-CM`) | Tables 2-4 and 9-11, the ABE columns of Tables 5-6, Figures 3-4, every in-text agreement, sample and subgroup statistic |
+| Deaglan's linkage package (code: `LINKAGE/`; data: `F:\Deaglan\Census_Transcriptions\`) | machine B (`ARTS-ECON-SHSRV`) | Tables 5-8 (Jaro-Winkler and HLINK linkage; the ABE columns come from A) and Table 12 (mortality), and the prose that quotes them |
 | The ML transcription pipeline (not in this repo) | ? | Table 1, the training-set counts, the hyperparameters, the GPU benchmark |
 
 The package does three things:
@@ -38,8 +40,9 @@ The package does three things:
 
 ```powershell
 .\Sync.ps1 -Pull
-.\replication\Run-MachineA.ps1 -SkipRebuild   # minutes: everything except the 22 GB analysis-file rebuild
+.\replication\Run-MachineA.ps1 -SkipRebuild   # hours: everything except the 22 GB analysis-file rebuild
 .\replication\Run-MachineA.ps1                # hours: full run, rebuilds the analysis file first
+.\replication\Run-MachineA.ps1 -SkipProfileNames   # the full run without the slide-only profile-name step (about 5 hours less)
 ```
 
 The driver refuses to start if the paper repo has uncommitted changes under
@@ -89,16 +92,19 @@ FamilySearch archive was replaced in 2024.
 
 ### Frozen intermediate files the analysis tier reads
 
-`run_machineA.do` checks for all 390 before it runs anything (391 with
-`-SkipRebuild`, which also needs the existing analysis file). 285 of them,
-added 2026-11-10, are read only by the Sec 4.3 scripts (the two rows before
-the analysis file).
+`run_machineA.do` checks for all of them before it runs anything (827 in the
+full run of 2026-12-16; most are the shards of the divided files, whose
+middle initials Tables 5-6 and 9-11 read). `input_manifest.md` lists every
+file with its checksum. The table shows the main ones. The paper's link files
+are the v26 rows; the `{ans,true}_cleaned` pair is now read only by
+`score_v26_links.do`, to check its code against the earlier printed columns.
 
 | File | Size | Dated | Built by |
 |---|---|---|---|
 | `...\fixing_transcription_errors\DATA\ORIGINAL\census1940_all_labeled_data.dta` | 43 GB | 2025-01-10 | `clean_FS_and_combineV5_nber.do`, block 5 (**now commented out**) |
 | `F:\enum_date\DATA\ORIGINAL\all_states_socio_demo_char_for_SSHA2025.dta` | 5.9 GB | 2025-11-21 | `usa00647_for_SSHA2025_socio_demo_char.do`. Supplies sex and age to both the linkage results and Tables 2-3 |
-| `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{ans,true}_cleaned_noraceblock0.dta` | 2.8 / 3.1 GB | 2026-02-15 | external (`enum_date` project) |
+| `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{v26,v26_mltgt1940}_cleaned_noraceblock0.dta` (**the paper's links**) | 2.9 / 3.2 GB | 2026-11-25 | `MATCHING/_v26_run.do` (see [v26 rebuild](#v26-rebuild-linking-inputs-and-the-ipums-mlp-files-machine-a)) |
+| `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{ans,true}_cleaned_noraceblock0.dta` (pre-v26) | 2.8 / 3.1 GB | 2026-02-15 | external (`enum_date` project) |
 | `F:\fixing_transcription_errors\DATA\INTERMEDIATE\merged_<state>1940.dta`, 50 jurisdictions (listed in `config.do`, `REP_A_STATES`) | 39 GB total | 2024-11-18 | `clean_FS_and_combineV5_nber.do:102` (stage commented out). Supplies the detailed-coded characteristics in Tables 2-3 |
 | `...\output_and_output1_ssha2025\<st>\merged_data.dta`, 49 jurisdictions | ~1 GB each | 2025-11 | external (ML pipeline) |
 | `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{fs1930_1940,fs1930,fs1940}_cleaned_noraceblock0.dta` | 5.5 / 4.8 / 4.0 GB | 2026-11-06/07 | `MATCHING/_matching_master_dofile.do` with FamilySearch names (`0b_create_fs_names.do`, `1b_fs_divided_files.do`); the placebo run reproduces the paper's Ancestry links (`check_placebo.do`). Sec 4.3 only |
@@ -162,10 +168,10 @@ replication/
   claims.toml          registry: every number and exhibit in the draft -> its source
   check_claims.py      compares the draft with results/, the exhibit tables, and claims.toml
   compare_figures.py   says whether a regenerated PDF has the same drawing as the committed one
-  hash_inputs.py       SHA-256 of machine A's 103 data inputs + temp.dta -> input_manifest.md
+  hash_inputs.py       SHA-256 of machine A's frozen data inputs + temp.dta -> input_manifest.md
   input_manifest.md    the input checksums as of the last full run
-  hash_inputs_machineB.py     SHA-256 of machine B's 17 data inputs -> input_manifest_machineB.md
-  input_manifest_machineB.md  machine B's input checksums (2026-11-09)
+  hash_inputs_machineB.py     SHA-256 of machine B's frozen data inputs -> input_manifest_machineB.md
+  input_manifest_machineB.md  machine B's input checksums (2026-12-25)
   diagnostics/         one-off sizing scripts: missing ages, blank names, merge outcomes,
                        and the 2026-10-31 decomposition of the old two-sample gap;
                        middle-initial validation: validation_by_link_status.do (kept/
@@ -198,7 +204,9 @@ Stata then never runs the file.
 | Table 2 | `tab:sample_characteristics` | `make_balance_exhibits.do` | A | `figures/balance_allstates.tex` |
 | Table 3 | `tab:cong_vs_incong` | `make_balance_exhibits.do` | A | `figures/incongruent_allstates.tex` |
 | Table 4 | `tab:avg_performance` | `create_figures_SSHA2025.do` | A | `figures/avg_performance_allstates.tex` |
-| Tables 5-8 | `tab:deaglan_{abe_jw,hlink}{,_restricted}` | `LINKAGE/code/00_run_all_tables.do`, then `extract_deaglan_tables.py` | B | `figures/deaglan_{abe_jw,hlink}{,_restricted}.tex` |
+| Tables 5-6, ABE columns | `tab:deaglan_abe_jw{,_restricted}` | `MATCHING/score_v26_links.do`, then `MATCHING/v26_abe_columns.py` | A | `figures/deaglan_abe_jw{,_restricted}.tex` |
+| Tables 5-6, Jaro-Winkler columns | same | `LINKAGE/code/01_abe_jw/v26_score_jw_links.do`, then `v26_jw_columns.py` (called by `extract_deaglan_tables.py`) | B | same files |
+| Tables 7-8 | `tab:deaglan_hlink{,_restricted}` | `LINKAGE/code/00_run_all_tables.do`, then `extract_deaglan_tables.py` (**pre-v26 links**) | B | `figures/deaglan_hlink{,_restricted}.tex` |
 | Tables 9-11 | `tab:fs_versions`, `tab:fs_cells_sizes`, `tab:fs_cells` | `MATCHING/fs_avg_performance.do`, `MATCHING/fs_cells.do`, then `MATCHING/fs_draft_tables.py` (run by the driver) | A | `figures/fs_{versions,cells_sizes,cells}_allstates.tex` |
 | Slide | 'Agreement with FamilySearch profiles' (`slides_ssha2026.tex`) | `MATCHING/profile_names_score.do`, then `MATCHING/profile_names_jw.do` | A | `MATCHING/results/profile_names_jw.md` (numbers copied by hand; not in `claims.toml`) |
 | Table 12 | `tab:deaglan_mortality` | `LINKAGE/code/03_mortality/05_make_linkage_table.do` with `$mort_tag` = `_v26` (run by `00_run_all_tables.do`; the initials split quoted in Sec 4.4 is `06_split_initials_by_link_status.do`), then `extract_deaglan_tables.py` | B | `figures/deaglan_mortality_bunmd.tex` |
@@ -209,7 +217,7 @@ Stata then never runs the file.
 | Table A1 | `tab: network-params` | **none** (hand-typed parameters) | ? | — |
 
 The registry (`claims.toml`) holds the same mapping for every **in-text**
-number: about 75 claims, each tied to a script, a result key, a table cell,
+number: 89 claims, each tied to a script, a result key, a table cell,
 or "no producing code".
 
 ### In-text numbers: scripts and result files
@@ -217,13 +225,13 @@ or "no producing code".
 | Script | Result file | What the draft quotes from it |
 |---|---|---|
 | `make_balance_exhibits.do` | `results/make_balance_exhibits.tex` | 55,347,491; 51,036,859; 14,416,543; 28.2%; 72%; urban and farm shares |
-| `create_figures_SSHA2025.do` | `results/create_figures_SSHA2025.tex` | 8.9 → 19.4%, +119%, 65 → 84%, +28%, +8%, +1%; "every group improved" |
-| `diagnostics/validation_fixed_initials.do` | `results/validation_fixed_initials.tex` | Sec 5.1's decomposition of the 65 → 84%: 8-10 of 18 points from the links; added vs dropped links 82-85% vs 71%; the "one in five" with initials; the overall 1% mostly re-reading |
+| `create_figures_SSHA2025.do` | `results/create_figures_SSHA2025.tex` | 9.0 → 19.8%, +120%, 65 → 83%, +27%, +12%, +2%; "every group improved" |
+| `diagnostics/validation_fixed_initials.do` | `results/validation_fixed_initials.tex` | Sec 5.1's decomposition of the 65 → 83%: 8-10 of 18 points from the links; added vs dropped links 82-86% vs 71%; the "one in five" with initials; the overall 2% mostly re-reading |
 | `compute_model_agreement_on_discordant.do` | `results/compute_model_agreement_on_discordant.tex` | 66%, 14%, 52%, 24%, 10%, 35.1 million, 66 → 73 |
-| `compute_race_linkage_rates.do` | `results/compute_race_linkage_rates.tex` | 11.0% / 24.1%; +6.4% / +7.9% |
+| `compute_race_linkage_rates.do` | `results/compute_race_linkage_rates.tex` | 11.1% / 24.4%; +10.7% / +12.2% |
 | `compute_subgroup_linkage_rates.do` | `results/compute_subgroup_linkage_rates.tex` | foreign-born, no-schooling and non-English baselines and gains; the conclusion's "similar proportions" (each within 1 point of the overall gain); the abstract's higher disagreement for foreign-born and non-English speakers |
-| `verify_inmates_and_county_stats.do` | `results/verify_inmates_and_county_stats.tex` | inmates 15.0%, +7.3%; county p5/p95 18% / 43% |
-| `compute_legibility_quartiles.do` | `results/compute_legibility_quartiles.tex` | 46.2 vs 14.0; 16.9 vs 27.7; +20% vs +1.6%; gains in all four quartiles, behind "by most where the records are hardest to read" (lines 102, 783) |
+| `verify_inmates_and_county_stats.do` | `results/verify_inmates_and_county_stats.tex` | inmates 15.2%, +10.8%; county p5/p95 18% / 43% |
+| `compute_legibility_quartiles.do` | `results/compute_legibility_quartiles.tex` | 46.2 vs 14.0; 17.2 vs 28.0; +26% vs +4.6%; gains in all four quartiles, behind "by most where the records are hardest to read" (lines 102, 783) |
 
 ## v26 rebuild: linking inputs and the IPUMS MLP files (machine A)
 
@@ -337,22 +345,22 @@ individually.
    intermediates the analysis reads exist only as products of earlier runs.
    Re-enabling those stages, and checking that they reproduce the frozen files,
    is the next big piece of work.
-3. **The 1930-1940 link files** come from the `enum_date` project, whose code
-   is not in this repo. That code also sets each file's middle initials. The
-   old-names file carries Ancestry's 1940 initial (99.97% agreement); the
-   new-names file carries one from our transcription. So the share validated
-   (65 → 84%) scores each version against its own 1940 initial. The author
+3. **The 1930-1940 link files are rebuilt separately.** Since 2026-12-16 the
+   paper uses the v26 links, whose code is here (`build_v26_machineA.do`), but
+   `run_machineA.do` reads the finished link files and does not rebuild them.
+   The pre-v26 files came from the `enum_date` project, whose code is not in
+   this repo. In both, each version carries its own 1940 middle initial, so
+   the share validated (65 → 83%) scores each version against its own. The author
    kept that measure (2026-11-02), and the draft discloses its decomposition:
    about half from the links, half from the initial being read differently
-   (`diagnostics/validation_fixed_initials.do`). A referee asking how the
-   initials were built would need the `enum_date` code.
+   (`diagnostics/validation_fixed_initials.do`).
 4. **Deaglan's matching is not rerun.** Machine B reruns his table tier
    only. The ABE/JW and HLINK link files it reads are frozen; HLINK matching
    was done by a third party. See `LINKAGE/DOCUMENTATION.md`, "Known gaps".
 5. **Checksums cover both machines.** `input_manifest.md` holds the SHA-256
-   of machine A's 103 frozen data inputs, plus the analysis file `temp.dta` that a
-   full run writes and `-SkipRebuild` reads, as of the 2026-11-01 full run (written by
-   `hash_inputs.py`, 17 minutes; `--check` recomputes and lists any that
+   of machine A's 827 frozen data inputs, plus the analysis file `temp.dta` that a
+   full run writes and `-SkipRebuild` reads, as of 2026-12-18 (written by
+   `hash_inputs.py`, 33 minutes; `--check` recomputes and lists any that
    changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 20
    frozen data inputs, the data files `run_machineB.do` preflights, as of
    2026-12-25, when the v26 mortality inputs were added; the replaced truth copy is listed
