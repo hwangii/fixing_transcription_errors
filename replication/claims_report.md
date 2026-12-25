@@ -46,7 +46,7 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 | **MATCH** | `intro-legibility` | 101 | A | 26: ok<br>4.6: ok |  |
 | **MATCH** | `intro-hardest-baseline` | 102 | A | assert: holds  [legGainLowest > legGainSecond and legGainLowest > legGainThird and legGainLowest > legGainHighest and legLinkBaseLowest < legLinkBaseHighest] |  |
 | **MATCH** | `intro-validation` | 108 | B | 530,698: ok<br>1,346,534: ok<br>11.3: ok<br>28.6: ok<br>4.96: ok<br>2.40: ok<br>0.74: ok<br>0.69: ok |  |
-| **MATCH** | `intro-mortality` | 110 | B | 10.4: ok |  |
+| **MATCH** | `intro-mortality` | 110 | B | 10.4: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051] |  |
 | **MATCH** | `intro-doubling` | 135 | A | assert: holds  [linkRateTargetAfter / linkRateTargetBefore >= 2] |  |
 | **MATCH** | `sec3-disagree` | 181 | A | 28.2: ok |  |
 | **MATCH** | `sec3-disagree-selection` | 289 | A | 28: ok |  |
@@ -83,9 +83,9 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 | **MATCH** | `fs-cell2` | 693 | A | 26.3: ok<br>26.3: ok<br>87.7: ok<br>87.7: ok<br>6.8: ok<br>53.1: ok |  |
 | **MATCH** | `fs-cell4` | 699 | A | 8.7: ok<br>7.1: ok |  |
 | **MATCH** | `fs-cell4-note` | 728 | A | 30,028: ok<br>29,852: ok |  |
-| **MATCH** | `mortality-exact` | 740 | B | 5,681,910: ok<br>6,271,778: ok<br>10.38: ok<br>27.20: ok<br>30.03: ok |  |
-| **MATCH** | `mortality-conservative` | 741 | B | 20.32: ok<br>22.66: ok |  |
-| **MATCH** | `mortality-initials` | 742 | B | 83.17: ok<br>86.23: ok<br>87.62: ok<br>90.17: ok |  |
+| **MATCH** | `mortality-exact` | 740 | B | 5,681,910: ok<br>6,271,778: ok<br>10.38: ok<br>27.20: ok<br>30.03: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1) - mortExactOldN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2) - mortExactNewN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1) - mortExactOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2) - mortExactNewRate) < 0.0051] |  |
+| **MATCH** | `mortality-conservative` | 741 | B | 20.32: ok<br>22.66: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2) - mortConsOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2) - mortConsNewRate) < 0.0051] |  |
+| **MATCH** | `mortality-initials` | 742 | B | 83.17: ok<br>86.23: ok<br>87.62: ok<br>90.17: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1) - mortExactOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2) - mortExactNewAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2) - mortConsOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2) - mortConsNewAgree) < 0.0051] |  |
 | **MATCH** | `mortality-initials-dropped-added` | 745 | B | 58.6: ok<br>81.5: ok |  |
 | **MATCH** | `mortality-initials-fixed-links` | 746 | B | 86.3: ok<br>84.9: ok |  |
 | **MATCH** | `socio-all-improved` | 817 | A | assert: holds  [socioGroupsNotImproved == 0 and socioGroupsMissing == 0] | The figure note's list of grouping variables omits non-English mother tongue, which the figure includes and line 712 quotes. |
@@ -112,7 +112,7 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 | `figures/avg_performance_allstates.tex` | tab:avg_performance | yes | 539 | A | NO GENERATED-BY HEADER |  |
 | `figures/all_states_hetero_combinedV2.pdf` | fig:hetero_legibility | yes | 851 | A |  |  |
 | `figures/all_states_socio_demo_combinedV2.pdf` | fig:hetero_socio | yes | 811 | A |  |  |
-| `figures/deaglan_abe_jw.tex` | tab:deaglan_abe_jw | yes | 602,617 | B | header: extracted from Deaglan's package | The extraction step from deaglan_results/current/ into figures/ has no script. |
+| `figures/deaglan_abe_jw.tex` | tab:deaglan_abe_jw | yes | 602,617 | B | header: extracted from Deaglan's package |  |
 | `figures/deaglan_abe_jw_restricted.tex` | tab:deaglan_abe_jw_restricted | yes | 617 | B | header: extracted from Deaglan's package |  |
 | `figures/deaglan_hlink.tex` | tab:deaglan_hlink | yes | 633,648 | B | header: extracted from Deaglan's package |  |
 | `figures/deaglan_hlink_restricted.tex` | tab:deaglan_hlink_restricted | yes | 648 | B | header: extracted from Deaglan's package |  |

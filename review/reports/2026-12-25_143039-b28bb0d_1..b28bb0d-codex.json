@@ -1,0 +1,70 @@
+{
+  "summary": "The changed JW and mortality numbers agree with the tracked v26 result files, and the duplicate-key exception is limited to equal numeric values. The main issue is that the advertised machine B replication run does not regenerate the v26 inputs behind those numbers. The revised JW validation figures also need clearer interpretation because the comparison changes both the links and the initials used to assess them.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "machine-b-driver-does-not-regenerate-v26-results",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The machine B replication driver checks old linkage outputs while the revised claims use v26 outputs",
+      "location": "replication/run_machineB.do:98-111, replication/extract_deaglan_tables.py:193-211, replication/claims.toml:435-439, replication/claims.toml:693-698",
+      "what_the_code_does": "`run_machineB.do` calls `00_run_all_tables.do` on existing link files. Extraction then replaces the JW cells from tracked `v26_jw_columns.tex` and the mortality table from tracked `linkage_table_mortality_bunmd_v26.tex`. The driver does not run the v26 JW scoring or mortality master that produced those files.",
+      "why_it_matters": "The advertised replication run can finish and the claim check can report MATCH without reproducing the revised JW and mortality numbers from their v26 inputs.",
+      "how_to_check": "Search `replication/Run-MachineB.ps1` and `replication/run_machineB.do` for `v26_score_jw_links` and `00_master_run_v26`; then trace the v26 files read at `replication/extract_deaglan_tables.py:193-211`.",
+      "suggested_fix": "Add the v26 JW and mortality production steps to a documented driver, and compare their regenerated outputs with the tracked v26 files before extracting tables or reporting claim matches."
+    },
+    {
+      "id": "jw-mi-comparison-changes-validation-yardstick",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The revised JW middle-initial comparison changes the initials being evaluated",
+      "location": "replication/claims.toml:451-459, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:332-350, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:558-571",
+      "what_the_code_does": "The reported `MI Match Rate` is `count(mi1930 == mi1940) / count(both initials nonempty)` using each link version’s own 1940 initial. The same script also computes a fixed Ancestry-initial yardstick but does not place it in the revised table cells.",
+      "why_it_matters": "The quoted target-sample rise from 72.4% to 83.6% combines changes in linked pairs, initial transcription, and the set with two observed initials. In the tracked JW results, the fixed-initial comparison rises only from 72.44% to 76.74%; the larger increase cannot be attributed to link quality alone.",
+      "how_to_check": "Compare the target-record rows `Share validated, MI (%)`, `Share validated, Ancestry 1940 MI (%)`, and `Links with both initials` in `LINKAGE/results/v26_linkage_jw.md` at commit `b28bb0d`.",
+      "suggested_fix": "Report the fixed-initial comparison and both validation-sample counts alongside the version-specific rate, and describe what each rate measures."
+    },
+    {
+      "id": "jw-recall-uses-familysearch-selected-reference-links",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "The revised JW recall and verification counts depend on a FamilySearch-selected reference set",
+      "location": "replication/claims.toml:464-469, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:229-248, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:311-327, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:519",
+      "what_the_code_does": "The scorer labels a pair verified when it matches `mlp_training1930_1940.dta` and computes `recall = verified / (verified + reference pairs not recovered)`. Its output description identifies those reference links as a FamilySearch-profile sample.",
+      "why_it_matters": "These are agreement and recovery rates against a selected, noisy link source. They need not equal correctness or recall among all true links, and selection through FamilySearch’s index may favor the model. The revised 21.0% to 33.3% JW figures inherit that limitation.",
+      "how_to_check": "Inspect the construction and coverage of `mlp_training1930_1940.dta`; tabulate reference availability and JW outcomes by target status, and compare with any independently hand-validated pairs.",
+      "suggested_fix": "Label these measures as reference-link verification and recall, disclose the reference set’s selection, and use an independent validation sample before interpreting them as population accuracy."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The revised JW cells agree with the tracked v26 JW output.",
+      "evidence": "`LINKAGE/results/v26_jw_columns.tex` at `b28bb0d` contains target rates 15.71 and 23.52, MI rates 72.44 and 83.63, recalls 20.95 and 33.30, and the revised contradicted counts; these round as registered at replication/claims.toml:435-496."
+    },
+    {
+      "item": "The revised mortality arithmetic agrees with the tracked v26 outputs.",
+      "evidence": "`replication/results/linkage_mortality_v26.tex` at `b28bb0d` gives 5,681,910 and 6,271,778 links and a 10.3815% increase, matching replication/claims.toml:675-713 after rounding."
+    },
+    {
+      "item": "The duplicate-key exception accepts the duplicated denominator without accepting conflicting values.",
+      "evidence": "Both mortality result files at `b28bb0d` contain `mortDenom` with raw value 20,886,324; replication/check_claims.py:46-53 skips an equal value and exits on a differing value."
+    },
+    {
+      "item": "The JW scoring code checks that its three link classifications partition the scored links.",
+      "evidence": "LINKAGE/code/01_abe_jw/v26_score_jw_links.do:311-319 asserts that unverifiable, verified, and contradicted counts sum to `_N`."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. Claims-versus-code review was limited to the registry’s quoted text; the report’s draft-line matches could not be independently checked.",
+    "The external paper repository and underlying census/linkage data were unavailable. Exhibit cells and empirical rates could not be independently regenerated.",
+    "The Stata pipeline was not run. Runtime behavior and the provenance of the reference links were assessed from tracked source and output files."
+  ]
+}

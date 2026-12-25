@@ -107,7 +107,7 @@ values = [
   'contra("figures/deaglan_hlink_restricted.tex", 2)',
 ]
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 
 [[claim]]
@@ -428,7 +428,7 @@ values = [
 # 2026-11-15: the ABE columns now ARE the main table's links and sample; the
 # do-file stops unless they reproduce it, so the gain is the main table's.
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py"
 machine = "B"
 
 [[claim]]
@@ -436,7 +436,7 @@ id = "deaglan-jw-disc"
 text = 'rises from 15.7 to 23.5 percent'
 values = ['cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 1)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 2)']
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py -> replication/extract_deaglan_tables.py -> figures/"
 machine = "B"
 
 [[claim]]
@@ -444,7 +444,7 @@ id = "deaglan-hlink-disc"
 text = 'rises from 53.8 to 61.8 percent'
 values = ['cell("figures/deaglan_hlink_restricted.tex", "Match Rate", 1)', 'cell("figures/deaglan_hlink_restricted.tex", "Match Rate", 2)']
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links) -> replication/extract_deaglan_tables.py -> figures/"
 machine = "B"
 
 [[claim]]
@@ -456,7 +456,7 @@ values = [
   'cell("figures/deaglan_hlink_restricted.tex", "MI Match Rate", 1)', 'cell("figures/deaglan_hlink_restricted.tex", "MI Match Rate", 2)',
 ]
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 issue = "These are discordant-sample values (full-sample MI rates are 86-87); the sentence does not say which sample."
 
@@ -470,7 +470,7 @@ values = [
   'cell("figures/deaglan_hlink_restricted.tex", "Recall", 1)', 'cell("figures/deaglan_hlink_restricted.tex", "Recall", 2)',
 ]
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 
 [[claim]]
@@ -483,7 +483,7 @@ values = [
   'cell("figures/deaglan_hlink_restricted.tex", "Directly Contradicted", 1)', 'cell("figures/deaglan_hlink_restricted.tex", "Directly Contradicted", 2)',
 ]
 status = "table"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 
 [[claim]]
@@ -498,7 +498,7 @@ values = [
   'contra("figures/deaglan_hlink_restricted.tex", 1)', 'contra("figures/deaglan_hlink_restricted.tex", 2)',
 ]
 status = "table"
-script = "computed from the exhibit tables (contra)"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 
 [[claim]]
@@ -676,8 +676,10 @@ machine = "A"
 [[claim]]
 id = "intro-mortality"
 text = 'where the number of links rises by 10.4 percent'
-values = ['cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4)']
-status = "table"
+values = ["mortExactPctN"]
+# the printed table carries the same numbers
+assert = 'abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051'
+status = "scripted"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
 
@@ -692,26 +694,30 @@ machine = "B"
 [[claim]]
 id = "mortality-exact"
 text = 'the number of exact matches rises from 5,681,910 to 6,271,778, a 10.38 percent increase, and the linkage rate from 27.20 to 30.03 percent'
-values = ['cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4)',
-          'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2)']
-status = "table"
+values = ["mortExactOldN", "mortExactNewN", "mortExactPctN", "mortExactOldRate", "mortExactNewRate"]
+# the printed table carries the same numbers
+assert = 'abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1) - mortExactOldN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2) - mortExactNewN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1) - mortExactOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2) - mortExactNewRate) < 0.0051'
+status = "scripted"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
 
 [[claim]]
 id = "mortality-conservative"
 text = 'Under the conservative variant the linkage rate rises from 20.32 to 22.66 percent'
-values = ['cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2)']
-status = "table"
+values = ["mortConsOldRate", "mortConsNewRate"]
+# the printed table carries the same numbers
+assert = 'abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2) - mortConsOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2) - mortConsNewRate) < 0.0051'
+status = "scripted"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
 
 [[claim]]
 id = "mortality-initials"
 text = 'increases from 83.17 to 86.23 percent for exact matches and from 87.62 to 90.17 percent for conservative ones'
-values = ['cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2)',
-          'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2)']
-status = "table"
+values = ["mortExactOldAgree", "mortExactNewAgree", "mortConsOldAgree", "mortConsNewAgree"]
+# the printed table carries the same numbers
+assert = 'abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1) - mortExactOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2) - mortExactNewAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2) - mortConsOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2) - mortConsNewAgree) < 0.0051'
+status = "scripted"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
 
@@ -931,32 +937,31 @@ machine = "A"
 [[exhibit]]
 file = "figures/deaglan_abe_jw.tex"
 label = "tab:deaglan_abe_jw"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py"
 machine = "B"
-issue = "The extraction step from deaglan_results/current/ into figures/ has no script."
 
 [[exhibit]]
 file = "figures/deaglan_abe_jw_restricted.tex"
 label = "tab:deaglan_abe_jw_restricted"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py"
 machine = "B"
 
 [[exhibit]]
 file = "figures/deaglan_hlink.tex"
 label = "tab:deaglan_hlink"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links) -> replication/extract_deaglan_tables.py -> figures/"
 machine = "B"
 
 [[exhibit]]
 file = "figures/deaglan_hlink_restricted.tex"
 label = "tab:deaglan_hlink_restricted"
-script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
+script = "LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links) -> replication/extract_deaglan_tables.py -> figures/"
 machine = "B"
 
 [[exhibit]]
 file = "figures/deaglan_mortality_bunmd.tex"
 label = "tab:deaglan_mortality"
-script = "LINKAGE/code/03_mortality/05_make_linkage_table.do -> linkage_tables/ -> figures/"
+script = "LINKAGE/code/03_mortality/05_make_linkage_table.do (mort_tag _v26) -> LINKAGE/results/ -> replication/extract_deaglan_tables.py -> figures/"
 machine = "B"
 
 [[exhibit]]
