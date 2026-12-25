@@ -3,7 +3,7 @@
 Reply to `review/handoff_mortality_v26_machineB.md`.
 Run: `LINKAGE/code/03_mortality/00_master_run_v26.do`, 2026-12-23 01:45 to 18:48 (17 h), Stata 15 batch.
 Old = `divided_file1940_v26_ans_cleaned`, New = `divided_file1940_v26_tgt_cleaned` (Target-only).
-Table: `LINKAGE/results/linkage_table_mortality_bunmd_v26.tex` (tracked; also `output/tables/v26_mortality/` on machine B); every number in it: `replication/results/linkage_mortality_v26.tex` (37 macros, `\mortExactNewN` etc.). In the paper as `figures/deaglan_mortality_bunmd.tex` since paper commit 74b15b1 (24 Dec 2026).
+Table: `LINKAGE/results/linkage_table_mortality_bunmd_v26.tex` (tracked; also `output/tables/v26_mortality/` on machine B); every number in it: `replication/results/linkage_mortality_v26.tex` (35 macros, `\mortExactNewN` etc., earlier miscounted as 37; plus 10 Ancestry-initial ones, below). In the paper as `figures/deaglan_mortality_bunmd.tex` since paper commit 74b15b1 (24 Dec 2026).
 The earlier run's files are untouched.
 
 ## Table
@@ -41,8 +41,10 @@ The table checks each column with its own census initial, so New's agreement can
 | Conservative: initials agree (%) | 87.62 | 90.17 | 88.34 |
 | Conservative: validation sample (N) | 1,050,304 | 1,165,503 | 1,162,286 |
 
-On the fixed yardstick, agreement still rises (+1.33 and +0.72 points), about half the table's +3.06 and +2.56; the rest comes from the initials themselves changing.
-(Computed by a diagnostic script on machine B, not part of the pipeline.)
+On the fixed yardstick, agreement still rises (+1.33 and +0.72 points), against the table's +3.06 and +2.56. This is a comparison across two link sets, not a decomposition: the men linked and the links with an initial differ between Old and New, so the +1.33 cannot be read as the part due to better links, nor the remainder as the part due to better initials.
+Since 2026-12-25 `05_make_linkage_table.do` computes the Ancestry-initial column itself and writes it to `replication/results/linkage_mortality_v26.tex` (`mortExactNewAgreeAnc`, `mortExactNewValAnc`, `mortConsNewAgreeAnc`, `mortConsNewValAnc`); the values reproduce the diagnostic's.
+
+The two New columns cover the same links but not the same validation sample: a link counts only if that version has an initial. On the links where both versions have one, agreement is 86.31 (ours) against 84.93 (Ancestry) for exact matches (1,568,532 links) and 90.26 against 88.83 for conservative ones (1,153,836). Keys: `mort{Exact,Cons}NewBothVal`, `...NewBothAgree` (ours), `...NewBothAgreeAnc`.
 
 ## For machine A
 

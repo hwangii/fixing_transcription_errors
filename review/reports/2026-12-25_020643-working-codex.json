@@ -1,0 +1,58 @@
+{
+  "summary": "The new Ancestry-initial calculation is traceable to the source data, but the reported 86.2 versus 84.5 comparison uses different validation samples. Report the comparison on links with both initials, and remove the attribution of the remaining aggregate difference to link quality unless it is separately established.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "initial-comparison-uses-different-validation-samples",
+      "dimension": "claims-vs-code",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The 86.2 versus 84.5 comparison uses different validation records",
+      "location": "LINKAGE/code/03_mortality/05_make_linkage_table.do:125-128, LINKAGE/code/03_mortality/05_make_linkage_table.do:141-149, replication/claims.toml:719-721, replication/results/linkage_mortality_v26.tex:12-14, replication/results/linkage_mortality_v26.tex:39-40",
+      "what_the_code_does": "It scores the model initial where `mi_new_A != \"\" & mname_B != \"\"` and the Ancestry initial where `mi_anc != \"\" & mname_B != \"\"`. The recorded denominators are 1,584,187 and 1,579,460. The claim registry presents their 86.2 and 84.5 rates as a comparison over the same set of links.",
+      "why_it_matters": "The two percentages do not measure agreement on the same validation records, although they come from the same New link file. The result note reports 86.31 versus 84.93 on the 1,568,532 links with both initials, so the paired comparison retains the direction but has different numbers.",
+      "how_to_check": "Run step 05 and inspect its `links with both initials` log line; compare that count and its two rates with `mortExactNewVal`, `mortExactNewValAnc`, and the rates in the claim registry.",
+      "suggested_fix": "Export both agreement rates using the existing common-sample filter at lines 131-135, state its N, and update the registered comparison. If retaining 86.2 and 84.5, describe their distinct validation subsets."
+    },
+    {
+      "id": "aggregate-initial-gain-does-not-identify-link-quality",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The fixed-initial change does not isolate improved link quality",
+      "location": "LINKAGE/code/03_mortality/05_make_linkage_table.do:89-112, LINKAGE/code/03_mortality/05_make_linkage_table.do:159-192, review/results_mortality_v26_machineB.md:33-47",
+      "what_the_code_does": "It calculates Old and New agreement from separate matched files, then compares 83.17 percent on Old links with 84.50 percent on New links using Ancestry initials. The result note treats this as a fixed yardstick and attributes the remainder of the table's increase to changed initials.",
+      "why_it_matters": "Holding the initial source fixed does not hold the linked people or their validation-sample membership fixed. The 1.33-point difference can reflect selection into the New links; subtracting it from the 3.06-point table difference does not identify how much came from better links versus changed initials.",
+      "how_to_check": "Merge the Old and New exact matched files on `id_A ssn_B`; tabulate common, Old-only, and New-only pairs, then calculate Ancestry-initial agreement and initial availability in each group.",
+      "suggested_fix": "Present the fixed-initial result as a descriptive comparison across link sets. Use a common-pair, common-initial sample for the initial comparison, and an independent link-quality check or explicit decomposition before attributing an amount to better links."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The Ancestry initial has the intended provenance.",
+      "evidence": "The Old shard field `mi` becomes `mi_old` in LINKAGE/code/03_mortality/0_merge_new_names.do:53-64; the New match keeps `mi_new` in LINKAGE/code/03_mortality/03_match.do:129-133."
+    },
+    {
+      "item": "The added merge checks key uniqueness and missing census IDs.",
+      "evidence": "`isid id` precedes the merge, and unmatched master records trigger an exit in LINKAGE/code/03_mortality/05_make_linkage_table.do:78-82 and :119-124."
+    },
+    {
+      "item": "Blank initials are excluded before agreement is counted.",
+      "evidence": "Both the added Ancestry calculation and the existing model calculation require nonempty census and BUNMD initials in LINKAGE/code/03_mortality/05_make_linkage_table.do:125-135 and :141-149."
+    },
+    {
+      "item": "The new exact and conservative macros map to the intended link files.",
+      "evidence": "The band mapping selects `newnames` or `newnames_conservative` before writing the corresponding macros in LINKAGE/code/03_mortality/05_make_linkage_table.do:216-223."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. The quoted claim was checked as recorded in replication/claims.toml, but its wording in the draft could not be independently verified.",
+    "The external census and BUNMD data were unavailable, and the Stata pipeline was not run. Recorded counts and percentages could not be independently reproduced.",
+    "The untracked .claude/worktrees directory is a separate, clean Git worktree; its files were not treated as newly authored changes in this working tree."
+  ]
+}

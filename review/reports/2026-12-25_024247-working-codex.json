@@ -1,0 +1,56 @@
+{
+  "summary": "The new mortality validation counts exclude blank initials and check merge uniqueness. Two issues remain: the comparison marked MATCH uses different validation subsets, and the machine B replication driver does not regenerate the v26 results. The priority is to align the checked comparison with the common-sample rates and make the driver reproduce those rates.",
+  "dimensions_reviewed": [
+    "correctness",
+    "replication"
+  ],
+  "findings": [
+    {
+      "id": "initial-comparison-uses-different-validation-samples",
+      "dimension": "correctness",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The checked 86.2 versus 84.5 comparison uses different validation records",
+      "location": "LINKAGE/code/03_mortality/05_make_linkage_table.do:125-135, LINKAGE/code/03_mortality/05_make_linkage_table.do:141-149, replication/claims.toml:719-721, replication/claims_report.md:89",
+      "what_the_code_does": "The model rate conditions on `mi_new_A != \"\" & mname_B != \"\"`; the Ancestry rate conditions on `mi_anc != \"\" & mname_B != \"\"`. Their recorded denominators are 1,584,187 and 1,579,460. The registry checks those two rates for a comparison described as using the same links, while the code also computes rates on the common validation subset.",
+      "why_it_matters": "The registered rates are 86.23% versus 84.50%, a 1.73-point gap. On the 1,568,532 links with both initials, the exported rates are 86.31% versus 84.93%, a 1.38-point gap. Marking the former comparison MATCH does not establish its magnitude on identical validation records.",
+      "how_to_check": "Compare `mortExactNewVal`, `mortExactNewValAnc`, and `mortExactNewBothVal`, then their agreement rates, in `replication/results/linkage_mortality_v26.tex`; inspect the two keys selected at `replication/claims.toml:721`.",
+      "suggested_fix": "Use the existing `mortExactNewBothAgree` and `mortExactNewBothAgreeAnc` outputs for a paired comparison, include `mortExactNewBothVal`, and update the registered check. If retaining 86.2 and 84.5, state their separate validation denominators."
+    },
+    {
+      "id": "machine-b-driver-does-not-regenerate-v26-mortality",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The machine B driver checks a tracked v26 mortality table without regenerating it",
+      "location": "replication/run_machineB.do:69-73, replication/run_machineB.do:104, LINKAGE/code/00_run_all_tables.do:49, LINKAGE/code/03_mortality/05_make_linkage_table.do:77-83, LINKAGE/code/03_mortality/05_make_linkage_table.do:204-232, replication/extract_deaglan_tables.py:193-198",
+      "what_the_code_does": "`run_machineB.do` preflights the untagged matched files and calls `00_run_all_tables.do`, which runs step 05 without setting `$mort_tag` to `_v26`. Step 05 writes the new macros only in its v26 branch. The extraction script then reads the already tracked `LINKAGE/results/linkage_table_mortality_bunmd_v26.tex`.",
+      "why_it_matters": "The advertised replication run cannot detect stale v26 mortality numbers or regenerate the new Ancestry-initial comparison, even if its extraction and claim check succeed.",
+      "how_to_check": "Trace the call with `rg -n 'mort_tag|05_make_linkage_table|censoc_bunmd_matched_' replication/run_machineB.do LINKAGE/code/00_run_all_tables.do LINKAGE/code/03_mortality/05_make_linkage_table.do`; then inspect the v26 source selection in `replication/extract_deaglan_tables.py`.",
+      "suggested_fix": "Preflight the v26 names and four matched files, run step 05 with `$mort_tag` set to `_v26`, clear the tag afterward, and check the freshly generated v26 table against the tracked artifact before extraction."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The added Ancestry-initial counts exclude blank initials.",
+      "evidence": "The rate and common-sample filters require nonempty census and BUNMD initials at LINKAGE/code/03_mortality/05_make_linkage_table.do:125-135."
+    },
+    {
+      "item": "The new merge checks key uniqueness and missing linked census IDs.",
+      "evidence": "`isid id` checks the names file; `merge 1:1 id_A` and the `_merge == 1` count guard the linked records at LINKAGE/code/03_mortality/05_make_linkage_table.do:78-82 and :119-124."
+    },
+    {
+      "item": "The denominator merge rejects duplicate SSNs rather than silently counting them.",
+      "evidence": "`isid ssn` precedes `merge 1:1 ssn` at LINKAGE/code/03_mortality/05_make_linkage_table.do:69-72 and :104-108."
+    },
+    {
+      "item": "The new common-sample outputs have distinct exact and conservative keys.",
+      "evidence": "The band mapping selects `newnames` or `newnames_conservative` before writing the five corresponding macros at LINKAGE/code/03_mortality/05_make_linkage_table.do:221-230."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied; claims-versus-code and the draft's surrounding wording could not be assessed.",
+    "External census and BUNMD data were unavailable, and the Stata pipeline was not run. The recorded counts and data-dependent merge outcomes were not independently reproduced.",
+    "The untracked `.claude/worktrees/` directory is a separate, clean Git worktree with 1,008 files. Its contents were not reviewed file by file as changes to this working tree."
+  ]
+}

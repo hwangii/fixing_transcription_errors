@@ -71,6 +71,17 @@ isid ssn
 tempfile denom_ssn
 save `denom_ssn'
 
+* v26 only: the Ancestry (Old) 1940 initial of every census man, to score the
+* New links on Ancestry's initials as well as on ours (2026-12-25, handoff
+* follow-up; Sec 4.4). The newnames files carry only mi_new_A (03_match.do).
+if `"$mort_tag"' == "_v26" {
+	use id mi_old using "$D_MORT/intermediate/1940_census_old_and_new_names_v26.dta", clear
+	isid id
+	rename (id mi_old) (id_A mi_anc)
+	tempfile anc_mi
+	save `anc_mi'
+}
+
 *****************************************
 * Counts from each of the four final matched files
 *****************************************
@@ -84,7 +95,7 @@ foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 		local mi "mi_new_A"
 	}
 
-	use timediff_A timediff_B `mi' mname_B ssn_B using ///
+	use id_A timediff_A timediff_B `mi' mname_B ssn_B using ///
 		"$output_dir/censoc_bunmd_matched_`spec'${mort_tag}.dta", clear
 	drop if missing(timediff_A) | missing(timediff_B)
 
@@ -93,12 +104,39 @@ foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 	rename ssn_B ssn
 	qui count
 	local pre = r(N)
-	merge m:1 ssn using `denom_ssn', keep(3) nogenerate
+	merge 1:1 ssn using `denom_ssn', keep(3) nogenerate
 	di "`spec': " `pre' - _N " of " `pre' " links dropped: BUNMD record outside the denominator"
 
 	* linked records
 	qui count
 	global n_`spec' = r(N)
+
+	* v26 New links scored with the Ancestry initial: same links, but the
+	* validation sample is the links with an Ancestry initial, so its size
+	* differs from the table's. Not in the table (it keeps own initials).
+	if `"$mort_tag"' == "_v26" & strpos("`spec'", "new") > 0 {
+		preserve
+		merge 1:1 id_A using `anc_mi', keep(master match)
+		qui count if _merge == 1
+		if r(N) > 0 {
+			di as error "`spec': " r(N) " linked census men are not in the names file"
+			exit 9
+		}
+		qui count if mi_anc != "" & mname_B != ""
+		global vanc_`spec' = r(N)
+		qui count if mi_anc != "" & mname_B != "" & lower(mi_anc) == lower(mname_B)
+		global aanc_`spec' = r(N)
+		di "`spec', Ancestry initial: validated=${vanc_`spec'} agree=${aanc_`spec'}"
+		* both initials scored on the links that have both
+		qui keep if mi_anc != "" & `mi' != "" & mname_B != ""
+		global vboth_`spec' = _N
+		qui count if lower(`mi') == lower(mname_B)
+		global bown_`spec' = r(N)
+		qui count if lower(mi_anc) == lower(mname_B)
+		global banc_`spec' = r(N)
+		di "`spec', both initials: links=${vboth_`spec'} own agree=${bown_`spec'} Ancestry agree=${banc_`spec'}"
+		restore
+	}
 
 	* subset with a middle initial recorded in both sources
 	qui keep if `mi' != "" & mname_B != ""
@@ -161,18 +199,36 @@ foreach band in e c {
 * Same values and rounding as the table cells below.
 *****************************************
 
-foreach band in e c {
-	local B = cond("`band'" == "e", "Exact", "Cons")
-	foreach w in o n d {
-		local W = cond("`w'" == "o", "Old", cond("`w'" == "n", "New", "Diff"))
-		repnum mort`B'`W'N     = `N_`w'_`band'', format(%15.0fc)
-		repnum mort`B'`W'Rate  = `R_`w'_`band'', format(%5.2f)
-		repnum mort`B'`W'Val   = `V_`w'_`band'', format(%15.0fc)
-		repnum mort`B'`W'Share = `S_`w'_`band'', format(%5.2f)
-		repnum mort`B'`W'Agree = `A_`w'_`band'', format(%5.2f)
+* v26 only: an untagged (pre-v26) run would write the same keys with other
+* values to linkage_mortality.tex, and check_claims.py stops on that.
+if `"$mort_tag"' == "_v26" {
+	foreach band in e c {
+		local B = cond("`band'" == "e", "Exact", "Cons")
+		foreach w in o n d {
+			local W = cond("`w'" == "o", "Old", cond("`w'" == "n", "New", "Diff"))
+			repnum mort`B'`W'N     = `N_`w'_`band'', format(%15.0fc)
+			repnum mort`B'`W'Rate  = `R_`w'_`band'', format(%5.2f)
+			repnum mort`B'`W'Val   = `V_`w'_`band'', format(%15.0fc)
+			repnum mort`B'`W'Share = `S_`w'_`band'', format(%5.2f)
+			repnum mort`B'`W'Agree = `A_`w'_`band'', format(%5.2f)
+		}
+		repnum mort`B'PctN   = `N_p_`band'', format(%5.2f)
+		repnum mort`B'PctVal = `V_p_`band'', format(%5.2f)
 	}
-	repnum mort`B'PctN   = `N_p_`band'', format(%5.2f)
-	repnum mort`B'PctVal = `V_p_`band'', format(%5.2f)
+}
+
+* Not in the table: the New links scored with the Ancestry 1940 initial
+if `"$mort_tag"' == "_v26" {
+	foreach band in e c {
+		local B = cond("`band'" == "e", "Exact", "Cons")
+		local n = cond("`band'" == "e", "newnames", "newnames_conservative")
+		repnum mort`B'NewAgreeAnc = 100 * ${aanc_`n'} / ${vanc_`n'}, format(%5.2f)
+		repnum mort`B'NewValAnc   = ${vanc_`n'}, format(%15.0fc)
+		* the same comparison on the links where both versions have an initial
+		repnum mort`B'NewBothVal      = ${vboth_`n'}, format(%15.0fc)
+		repnum mort`B'NewBothAgree    = 100 * ${bown_`n'} / ${vboth_`n'}, format(%5.2f)
+		repnum mort`B'NewBothAgreeAnc = 100 * ${banc_`n'} / ${vboth_`n'}, format(%5.2f)
+	}
 }
 
 *****************************************
