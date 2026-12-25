@@ -433,7 +433,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-jw-disc"
-text = 'rises from 15.4 to 22.9 percent'
+text = 'rises from 15.7 to 23.5 percent'
 values = ['cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 1)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Match Rate", 2)']
 status = "table"
 script = "LINKAGE/code/00_run_all_tables.do -> linkage_tables/ -> figures/"
@@ -449,7 +449,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-mi"
-text = 'increases from 65.4 to 83.3 percent under exact names, from 72.4 to 83.9 percent under Jaro-Winkler, and from 76.5 to 84.0 percent under HLINK'
+text = 'increases from 65.4 to 83.3 percent under exact names, from 72.4 to 83.6 percent under Jaro-Winkler, and from 76.5 to 84.0 percent under HLINK'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 4)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 1)', 'cell("figures/deaglan_abe_jw_restricted.tex", "MI Match Rate", 2)',
@@ -462,7 +462,7 @@ issue = "These are discordant-sample values (full-sample MI rates are 86-87); th
 
 [[claim]]
 id = "deaglan-verified"
-text = 'from 530,698 to 1,346,534 on discordant records under exact names, and recall rises with it, from 11.3 to 28.6 percent, from 20.6 to 32.5 percent under Jaro-Winkler, and from 72.7 to 81.6 percent under HLINK'
+text = 'from 530,698 to 1,346,534 on discordant records under exact names, and recall rises with it, from 11.3 to 28.6 percent, from 21.0 to 33.3 percent under Jaro-Winkler, and from 72.7 to 81.6 percent under HLINK'
 values = [
   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 4)',
   'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 3)', 'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 4)',
@@ -475,7 +475,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-contradicted-counts"
-text = 'in the full sample it falls under all three algorithms, from 286,323 to 254,780 under Jaro-Winkler for example, though only from 232,396 to 231,567 under HLINK, but on the discordant sample it rises under exact names, from 64,325 to 68,661, and under HLINK, from 57,089 to 61,244'
+text = 'in the full sample it falls under all three algorithms, from 277,203 to 237,896 under Jaro-Winkler for example, though only from 232,396 to 231,567 under HLINK, but on the discordant sample it rises under exact names, from 64,325 to 68,661, and under HLINK, from 57,089 to 61,244'
 values = [
   'cell("figures/deaglan_abe_jw.tex", "Directly Contradicted", 1)', 'cell("figures/deaglan_abe_jw.tex", "Directly Contradicted", 2)',
   'cell("figures/deaglan_hlink.tex", "Directly Contradicted", 1)', 'cell("figures/deaglan_hlink.tex", "Directly Contradicted", 2)',
@@ -488,7 +488,7 @@ machine = "B"
 
 [[claim]]
 id = "deaglan-contradicted-shares"
-text = 'from 2.43 to 2.03 percent under Jaro-Winkler and from 2.64 to 2.11 percent under exact names in the full sample, from 4.08 to 2.24 and from 4.96 to 2.40 percent on the discordant sample, and from 0.70 to 0.68 and from 0.74 to 0.69 percent under HLINK'
+text = 'from 2.31 to 1.82 percent under Jaro-Winkler and from 2.64 to 2.11 percent under exact names in the full sample, from 3.93 to 2.08 and from 4.96 to 2.40 percent on the discordant sample, and from 0.70 to 0.68 and from 0.74 to 0.69 percent under HLINK'
 values = [
   'contra("figures/deaglan_abe_jw.tex", 1)', 'contra("figures/deaglan_abe_jw.tex", 2)',
   'contra("figures/deaglan_abe_jw.tex", 3)', 'contra("figures/deaglan_abe_jw.tex", 4)',
@@ -675,7 +675,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-mortality"
-text = 'where the number of links rises by 7.08 percent'
+text = 'where the number of links rises by 10.4 percent'
 values = ['cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4)']
 status = "table"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
@@ -691,7 +691,7 @@ machine = "B"
 
 [[claim]]
 id = "mortality-exact"
-text = 'the number of exact matches rises from 5,658,793 to 6,059,234, a 7.08 percent increase, and the linkage rate from 27.09 to 29.01 percent'
+text = 'the number of exact matches rises from 5,681,910 to 6,271,778, a 10.38 percent increase, and the linkage rate from 27.20 to 30.03 percent'
 values = ['cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4)',
           'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2)']
 status = "table"
@@ -700,7 +700,7 @@ machine = "B"
 
 [[claim]]
 id = "mortality-conservative"
-text = 'Under the conservative variant the linkage rate rises from 20.22 to 21.79 percent'
+text = 'Under the conservative variant the linkage rate rises from 20.32 to 22.66 percent'
 values = ['cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2)']
 status = "table"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
@@ -708,7 +708,7 @@ machine = "B"
 
 [[claim]]
 id = "mortality-initials"
-text = 'increases from 83.14 to 85.33 percent for exact matches and from 87.60 to 89.36 percent for conservative ones'
+text = 'increases from 83.17 to 86.23 percent for exact matches and from 87.62 to 90.17 percent for conservative ones'
 values = ['cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1)', 'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2)',
           'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2)', 'cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2)']
 status = "table"

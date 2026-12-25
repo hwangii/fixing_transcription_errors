@@ -44,6 +44,10 @@ def load_results(results_dir):
                 continue
             key, _shown, raw = m.groups()
             if key in vals:
+                # A rerun's file may repeat a key (mortDenom in linkage_mortality
+                # and linkage_mortality_v26); only differing values are ambiguous.
+                if vals[key] == float(raw):
+                    continue
                 sys.exit(f"duplicate result key \\{key} in {f.name} and {where[key]}")
             vals[key] = float(raw)
             where[key] = f.name
