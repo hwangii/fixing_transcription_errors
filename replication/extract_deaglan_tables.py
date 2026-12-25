@@ -100,8 +100,8 @@ def check_reproduction(paper, regenerated):
     # table. Unless --no-v26-mortality is given, the draft gets MORT_V26
     # instead, which this check does not cover; say so rather than imply it.
     print(f"  NOTE: the draft's mortality table comes from {MORT_V26.name} (tracked, v26),")
-    print("        not checked here: regenerate it with 05_make_linkage_table.do (global mort_tag _v26)")
-    print("        and confirm `git diff` shows no change.")
+    print("        not hashed here. Run-MachineB.ps1 regenerates it (00_run_all_tables.do) and fails")
+    print("        if it differs from the committed copy.")
     return ok
 
 HEADER = [

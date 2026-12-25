@@ -201,7 +201,7 @@ Stata then never runs the file.
 | Tables 5-8 | `tab:deaglan_{abe_jw,hlink}{,_restricted}` | `LINKAGE/code/00_run_all_tables.do`, then `extract_deaglan_tables.py` | B | `figures/deaglan_{abe_jw,hlink}{,_restricted}.tex` |
 | Tables 9-11 | `tab:fs_versions`, `tab:fs_cells_sizes`, `tab:fs_cells` | `MATCHING/fs_avg_performance.do`, `MATCHING/fs_cells.do`, then `MATCHING/fs_draft_tables.py` (run by the driver) | A | `figures/fs_{versions,cells_sizes,cells}_allstates.tex` |
 | Slide | 'Agreement with FamilySearch profiles' (`slides_ssha2026.tex`) | `MATCHING/profile_names_score.do`, then `MATCHING/profile_names_jw.do` | A | `MATCHING/results/profile_names_jw.md` (numbers copied by hand; not in `claims.toml`) |
-| Table 12 | `tab:deaglan_mortality` | `LINKAGE/code/03_mortality/05_make_linkage_table.do` (run by `00_run_all_tables.do`), then `extract_deaglan_tables.py` | B | `figures/deaglan_mortality_bunmd.tex` |
+| Table 12 | `tab:deaglan_mortality` | `LINKAGE/code/03_mortality/05_make_linkage_table.do` with `$mort_tag` = `_v26` (run by `00_run_all_tables.do`; the initials split quoted in Sec 4.4 is `06_split_initials_by_link_status.do`), then `extract_deaglan_tables.py` | B | `figures/deaglan_mortality_bunmd.tex` |
 | Figure 1 | `fig:schedule` | **none** (image crop) | ? | `figures/rhode_island_4_252_61.png` |
 | Figure 2 | `fig:error_examples` | **none** (image crops) | ? | three `.png` |
 | Figure 3 | `fig:hetero_socio` | `create_figures_SSHA2025.do` | A | `figures/all_states_socio_demo_combinedV2.pdf` |
@@ -288,7 +288,7 @@ see the other's data.
   Deaglan's code is in this repo as `LINKAGE/` (canonical since 2026-10-18);
   his data stays in `F:\Deaglan\Census_Transcriptions\`, which `config.do`
   passes to his `paths.do` as `$ROOT` (data) and `$LCODE` (code). The driver
-  runs `run_machineB.do` (preflight of 22 inputs, then
+  runs `run_machineB.do` (preflight of 26 inputs, then
   `LINKAGE/code/00_run_all_tables.do`, about 4 hours), then
   `extract_deaglan_tables.py --regenerated`, which compares each regenerated
   table with the committed copy in the paper repo's `linkage_tables/`
@@ -353,11 +353,11 @@ individually.
    of machine A's 103 frozen data inputs, plus the analysis file `temp.dta` that a
    full run writes and `-SkipRebuild` reads, as of the 2026-11-01 full run (written by
    `hash_inputs.py`, 17 minutes; `--check` recomputes and lists any that
-   changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 17
+   changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 20
    frozen data inputs, the data files `run_machineB.do` preflights, as of
-   2026-11-09, after the truth-file switch; the replaced truth copy is listed
+   2026-12-25, when the v26 mortality inputs were added; the replaced truth copy is listed
    there as superseded (written by `hash_inputs_machineB.py`, which parses its list from
-   that preflight; 66.9 GB, 4 minutes; `--check` as on A). B's five code inputs
+   that preflight; `--check` as on A). B's six code inputs
    are in `LINKAGE/` and versioned by git. Still not hashed: the raw files the
    build tier would read, on either machine.
 6. **Data provenance: partly filled** from file dates (see the table above).

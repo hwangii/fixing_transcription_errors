@@ -13,6 +13,13 @@
 *     linkage_table_hlink.tex              HLINK
 *     linkage_table_hlink_restricted.tex     "   (congruent == 0)
 *     linkage_table_mortality_bunmd.tex    1940 census x BUNMD mortality
+*                                          (pre-v26 links; kept because
+*                                          extract_deaglan_tables.py compares
+*                                          it with the committed original)
+* and, for the draft's Table 12 (v26 names, 2026-12-25), in tracked files:
+*     LINKAGE/results/linkage_table_mortality_bunmd_v26.tex
+*     replication/results/linkage_mortality_v26.tex
+*     replication/results/linkage_mortality_split_v26.tex
 *
 * Runtime: ~4h 10m end to end, measured 2026-09-06 on
 * StataMP-64 15.1 (~3 cores, 12.6 GB peak):
@@ -46,6 +53,12 @@ di as result _newline(2) "=== 2/3  HLINK ==="
 do "$C_HLINK/linkage_analysis_newlinks.do"
 
 di as result _newline(2) "=== 3/3  Census-BUNMD mortality ==="
+* $mort_tag picks the links; globals survive the scripts' -clear all-.
+global mort_tag ""
 do "$C_MORT/05_make_linkage_table.do"
+global mort_tag "_v26"
+do "$C_MORT/05_make_linkage_table.do"
+do "$C_MORT/06_split_initials_by_link_status.do"
+global mort_tag ""
 
 di as result _newline(2) "=== all tables rebuilt into output/tables/ ==="

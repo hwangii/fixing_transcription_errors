@@ -1,0 +1,61 @@
+{
+  "summary": "The new split reconciles with the Table 12 counts and excludes blank initials from agreement rates. Its dropped and added link rates, however, describe only about one quarter of those links; the registered wording should state that denominator. The interpretation of the link component and the v26 reproduction check also need tightening.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "dropped-added-rates-omit-denominator",
+      "dimension": "claims-vs-code",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "The registered dropped and added link claim omits its complete-case restriction",
+      "location": "replication/claims.toml:727-732, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:99-128, replication/results/linkage_mortality_split_v26.tex:29-38",
+      "what_the_code_does": "It sets `has_v = mi_anc != \"\" & mi_our != \"\" & mname_B != \"\"` and computes agreement only where `has_v == 1`. The 58.9% rate uses 58,592 of 252,416 dropped links; the 83.2% rate uses 191,578 of 842,284 added links. The registered prose says the rates are for the dropped and added exact links without stating this restriction.",
+      "why_it_matters": "Readers could take the rates as describing all dropped and added links. The unseen links may differ systematically; whether surrounding draft text supplies the qualification could not be checked.",
+      "how_to_check": "Compare `msplitExactDroppedN` with `msplitExactDroppedLinks`, and `msplitExactAddedN` with `msplitExactAddedLinks` in replication/results/linkage_mortality_split_v26.tex.",
+      "suggested_fix": "State in the registered claim and draft that both percentages are among links with the BUNMD initial and both census initials present; report the two sample counts beside the rates."
+    },
+    {
+      "id": "links-component-includes-sample-selection",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The component attributed to better links also includes changes in who can be scored",
+      "location": "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:99-128, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:146-150, review/results_mortality_v26_machineB.md:64-66",
+      "what_the_code_does": "The reported 1.51-point `links` component is `New_anc - Old_anc`: Ancestry-initial agreement across two different link sets, each restricted to links with all three initials. It does not isolate a change in true link correctness. The results note attributes this component to dropping and replacing poor links.",
+      "why_it_matters": "Agreement can change through the mix of people and initial availability, even at a fixed transcription. Similar overall availability shares do not establish that this selection is harmless.",
+      "how_to_check": "Compare the Old and New scored counts and shares in replication/results/linkage_mortality_split_v26.tex, then inspect the `links` formula at lines 146-150. A validation or sensitivity tabulation is needed to assess the unscored links.",
+      "suggested_fix": "Describe 1.51 points as the difference in fixed-initial agreement across the observed link sets. Qualify the link-quality interpretation and assess selection into the scored subset."
+    },
+    {
+      "id": "v26-table-not-reproduction-gated",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The machine B driver can succeed when the regenerated v26 table differs",
+      "location": "replication/extract_deaglan_tables.py:76-105, replication/Run-MachineB.ps1:60-77",
+      "what_the_code_does": "`check_reproduction()` hashes the seven pre-v26 tables and explicitly excludes the draft's v26 mortality table. The driver lists Git changes to that table but exits according to the pre-v26 extraction and claim-check statuses; the listing cannot fail the run.",
+      "why_it_matters": "A v26 table cell that changes without causing a registered claim mismatch can pass a run presented as a reproduction check.",
+      "how_to_check": "Trace the files in `ALL_TABLES` through `check_reproduction()` and the final `exit $checkExit` in Run-MachineB.ps1; neither tests equality of the regenerated v26 table with its committed baseline.",
+      "suggested_fix": "Compare the regenerated v26 table byte-for-byte with its committed baseline and return a nonzero status on a mismatch, before extracting it into the paper figure."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The split guards against blank-initial agreement and checks its Table 12 inputs.",
+      "evidence": "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:63-101 requires nonblank initials and BUNMD name, then stops if each link, validation, or agreement count differs from its gate."
+    },
+    {
+      "item": "The link-status partition and kept-link scoring have explicit checks.",
+      "evidence": "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:108-116 checks kept-link scores; lines 132-133 assert that the status link counts sum to Old and New totals."
+    },
+    {
+      "item": "The new driver includes the v26 inputs and invokes the split.",
+      "evidence": "replication/run_machineB.do:70-77 preflights the v26 files; LINKAGE/code/00_run_all_tables.do:57-62 runs both mortality versions and the split."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. Claims-versus-code review was limited to the registered claim text and internal results note; surrounding paper wording could not be checked.",
+    "The external data were unavailable and the Stata pipeline was not run. Reported counts were read from tracked results, while runtime behavior was inferred from source.",
+    "The untracked .claude/worktrees/status-v26-jw-2026-12-10/ directory is a separate clean Git checkout, not a single new source file; its contents were outside this working-tree diff review."
+  ]
+}

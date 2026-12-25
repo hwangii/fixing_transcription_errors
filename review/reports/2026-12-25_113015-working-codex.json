@@ -1,0 +1,65 @@
+{
+  "summary": "The new mortality split reconciles with the tracked Table 12 counts, and the machine B driver now checks regenerated results for drift. The main remaining issue is an interpretation that calls dropped links “poor” when the code measures middle-initial agreement on only about a quarter of links.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "initial-agreement-treated-as-link-quality",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The results note calls dropped links poor without measuring whether they are wrong",
+      "location": "review/results_mortality_v26_machineB.md:65-68, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:107-110, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:164-167",
+      "what_the_code_does": "The `links` component is `New_Aanc - Old_Aanc`: a difference in Ancestry-initial agreement between two selected link sets. The note says this component comes from “dropping and replacing poor links,” although the calculation does not establish link correctness.",
+      "why_it_matters": "An initial can disagree on a correct link because either initial was transcribed incorrectly. Roughly three quarters of links lack the initials needed for this check, so the 1.33-point component cannot be attributed to improved true-link quality.",
+      "how_to_check": "Compare `msplitExactOldAncPct`, `msplitExactNewAncPct`, and `msplitExactLinks` in replication/results/linkage_mortality_split_v26.tex with the formula at lines 164-167 and the wording at review/results_mortality_v26_machineB.md:66.",
+      "suggested_fix": "Describe the component as higher Ancestry-initial agreement across the scored Old and New link sets. Reserve a claim about fewer wrong links for independently adjudicated links."
+    },
+    {
+      "id": "dropped-added-claim-omits-scored-subset",
+      "dimension": "claims-vs-code",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "The registered dropped-versus-added claim does not state its initial-availability denominator",
+      "location": "replication/claims.toml:728-733, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:107-109, LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:133-136, replication/results/linkage_mortality_split_v26.tex:44-55",
+      "what_the_code_does": "`hasA_v = mi_anc != \"\" & mname_B != \"\"` restricts the 58.6% dropped-link rate to 60,067 of 252,416 links and the 81.5% added-link rate to 196,740 of 842,284 links. The registered claim describes the rates as applying to dropped and added exact matches without stating that restriction.",
+      "why_it_matters": "Readers may interpret the rates as covering all dropped and added links. Initial availability may be selective; surrounding draft wording might supply the qualification, but no draft was available to check.",
+      "how_to_check": "Divide `msplitExactDroppedAncVal` by `msplitExactDroppedLinks` and `msplitExactAddedAncVal` by `msplitExactAddedLinks` in replication/results/linkage_mortality_split_v26.tex; the shares are 23.8% and 23.4%.",
+      "suggested_fix": "State in the registered wording and draft that the percentages concern links with both an Ancestry and a BUNMD initial, and give the scored counts."
+    },
+    {
+      "id": "claims-report-stale-after-registry-change",
+      "dimension": "replication",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The tracked claims report still verifies the old mortality sentence",
+      "location": "replication/claims.toml:718-733, replication/claims_report.md:10, replication/claims_report.md:89",
+      "what_the_code_does": "`claims.toml` now registers 86.3 versus 84.9 and a new dropped-versus-added claim. The tracked `claims_report.md` still shows 86.2 versus 84.5, does not list the new claim, and omits `linkage_mortality_split_v26.tex` from its result files.",
+      "why_it_matters": "The committed verification artifact cannot establish that the revised sentences are present in the draft or pass the claim check.",
+      "how_to_check": "Run `rg -n 'mortality-initials-fixed-links|mortality-initials-dropped-added|linkage_mortality_split_v26' replication/claims.toml replication/claims_report.md`.",
+      "suggested_fix": "Run `python replication/check_claims.py` against the updated draft and commit the regenerated report after resolving any mismatches."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The split excludes blank initials and checks merge keys.",
+      "evidence": "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:47-59 uses `isid`; lines 79-89 restrict and check merges; lines 95-110 require nonblank initials before agreement comparisons."
+    },
+    {
+      "item": "The link-status counts partition Old and New links, and the split reconciles with Table 12.",
+      "evidence": "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do:69-103 gates all four link, validation, and agreement counts; lines 145-146 assert the partitions. The tracked counts in replication/results/linkage_mortality_split_v26.tex:4-123 reconcile with replication/results/linkage_mortality_v26.tex:4-48."
+    },
+    {
+      "item": "The machine B wiring includes the v26 outputs and detects changed tracked results.",
+      "evidence": "LINKAGE/code/00_run_all_tables.do:55-62 invokes both mortality versions and the split. replication/Run-MachineB.ps1:43-49 requires clean result files at startup, and lines 86-95 fail on changed results."
+    },
+    {
+      "item": "The input parser finds the added v26 inputs.",
+      "evidence": "A read-only call to `hash_inputs_machineB.input_list()` returned 20 distinct inputs, including all five v26 mortality files; see replication/hash_inputs_machineB.py:34-65 and replication/run_machineB.do:70-80."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. Claims-versus-code review was limited to the registered wording and internal results note; surrounding paper qualifications could not be checked.",
+    "The external census and BUNMD data were unavailable, and the Stata pipeline and machine B driver were not run. Runtime behavior was inferred from source and tracked results; true link correctness could not be measured.",
+    "The untracked .claude/worktrees/status-v26-jw-2026-12-10/ directory is a separate clean Git checkout. Its historical contents were outside this diff-scoped source review."
+  ]
+}

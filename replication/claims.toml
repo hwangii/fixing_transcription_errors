@@ -717,12 +717,20 @@ machine = "B"
 
 [[claim]]
 id = "mortality-initials-fixed-links"
-text = "over the same set of links, our initials agree with the Social Security records more often than Ancestry's do, 86.2 against 84.5 percent for exact matches"
-values = ["mortExactNewAgree", "mortExactNewAgreeAnc"]
+text = "over the same new links, our initials agree with those records more often than Ancestry's do, 86.3 against 84.9 percent"
+values = ["mortExactNewBothAgree", "mortExactNewBothAgreeAnc"]
 status = "scripted"
 script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
-note = "mortExactNewAgreeAnc (84.50) is so far only in review/results_mortality_v26_machineB.md, from an untracked diagnostic on B; PENDING until B adds it (review/handoff_mortality_v26_machineB.md, 2026-12-25)."
+note = "Links where both versions have a 1940 initial (1,568,532). Until 2026-12-25 the draft quoted 86.2 against 84.5, each over the links with that version's own initial."
+
+[[claim]]
+id = "mortality-initials-dropped-added"
+text = "Where both sources record an initial, Ancestry's initials agree with the Social Security records for only 58.6 percent of the exact matches that our transcriptions drop, against 81.5 percent of those they add"
+values = ["msplitExactDroppedAncAgree", "msplitExactAddedAncAgree"]
+status = "scripted"
+script = "LINKAGE/code/03_mortality/06_split_initials_by_link_status.do"
+machine = "B"
 
 [[claim]]
 id = "mortality-note-denominator"

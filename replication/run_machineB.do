@@ -46,6 +46,7 @@ local inputs `"`inputs' "$LCODE/shared/paths.do""'
 local inputs `"`inputs' "$LCODE/01_abe_jw/linkage_analysis.do""'
 local inputs `"`inputs' "$LCODE/02_hlink/linkage_analysis_newlinks.do""'
 local inputs `"`inputs' "$LCODE/03_mortality/05_make_linkage_table.do""'
+local inputs `"`inputs' "$LCODE/03_mortality/06_split_initials_by_link_status.do""'
 /*Table 5-6: ABE / Jaro-Winkler*/
 local inputs `"`inputs' "`D'/names/cleaned/clean_names_1930_old.dta""'
 local inputs `"`inputs' "`D'/links/derived/JW_matches_x2_unique_new.dta""'
@@ -66,10 +67,16 @@ local inputs `"`inputs' "`D'/names/flags/linkage_sample1940.dta""'
 /*2026-11-09: machine A's complete truth file; data/truth/ holds the damaged */
 /*copy (LINKAGE/notes/truth_file_provenance.md). Must match $D_TRUTH.       */
 local inputs `"`inputs' "`D'/truth_from_machineA/mlp_training1930_1940.dta""'
-/*Mortality (not in the draft; rebuilt because 00_run_all_tables.do runs it)*/
+/*Table 12, mortality. The draft uses the v26 links (2026-12-24); the        */
+/*pre-v26 ones are read too, for the comparison with linkage_tables/.        */
+local inputs `"`inputs' "`D'/mortality/intermediate/1940_census_old_and_new_names_v26.dta""'
 local inputs `"`inputs' "`D'/mortality/temp.dta""'
 foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 	local inputs `"`inputs' "`D'/mortality/working/censoc_bunmd_matched_`spec'.dta""'
+}
+/*One input per loop: hash_inputs_machineB.py parses these lines.          */
+foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
+	local inputs `"`inputs' "`D'/mortality/working/censoc_bunmd_matched_`spec'_v26.dta""'
 }
 
 local nmiss 0

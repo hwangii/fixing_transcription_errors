@@ -38,6 +38,17 @@ if ($dirty) {
     exit 1
 }
 
+# The same for the tracked results this run rewrites here (2026-12-25). The
+# draft's Table 12 (v26) is written to LINKAGE/results/, not output/tables/.
+$mortV26 = "LINKAGE/results/linkage_table_mortality_bunmd_v26.tex"
+$dirtyRes = git -C $repo status --porcelain -- replication/results/ $mortV26
+if ($LASTEXITCODE -ne 0) { Write-Error "git status failed in $repo"; exit 1 }
+if ($dirtyRes -and -not $PreflightOnly) {
+    Write-Host "This repo has uncommitted result files -- commit them first:" -ForegroundColor Red
+    $dirtyRes | ForEach-Object { Write-Host "  $_" }
+    exit 1
+}
+
 # Pass the switch to Stata through a global, set in a one-line wrapper.
 $wrapper = Join-Path $env:TEMP "run_machineB_entry.do"
 $pre = if ($PreflightOnly) { 1 } else { 0 }
@@ -69,8 +80,16 @@ Write-Host "`n=== exhibits changed in the paper repo (a changed deaglan_*.tex di
 git -C $paper status --short --untracked-files=no figures/ deaglan_results/ linkage_tables/
 git -C $paper diff --stat figures/
 Write-Host "`n=== result files changed in this repo (a changed line is a number that moved) ==="
-git -C $repo status --short replication/results/
-git -C $repo diff --stat replication/results/
+git -C $repo status --short replication/results/ $mortV26
+git -C $repo diff --stat replication/results/ $mortV26
 
+# As on machine A: a table or number that moved fails the run.
+$changedTex = git -C $paper status --porcelain --untracked-files=no -- "figures/deaglan_*.tex"
+$changedRes = git -C $repo status --porcelain -- replication/results/ $mortV26
+if ($changedTex -or $changedRes) {
+    Write-Host "`nFAILED TO REPRODUCE: generated tables or result files differ from the committed versions (listed above)." -ForegroundColor Red
+    Write-Host "If the change is intended, review it and commit it; otherwise find what moved." -ForegroundColor Red
+    exit 1
+}
 if ($extractExit -ne 0) { exit 1 }
 exit $checkExit
