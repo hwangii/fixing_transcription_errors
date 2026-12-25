@@ -716,6 +716,15 @@ script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
 machine = "B"
 
 [[claim]]
+id = "mortality-initials-fixed-links"
+text = "over the same set of links, our initials agree with the Social Security records more often than Ancestry's do, 86.2 against 84.5 percent for exact matches"
+values = ["mortExactNewAgree", "mortExactNewAgreeAnc"]
+status = "scripted"
+script = "LINKAGE/code/03_mortality/05_make_linkage_table.do"
+machine = "B"
+note = "mortExactNewAgreeAnc (84.50) is so far only in review/results_mortality_v26_machineB.md, from an untracked diagnostic on B; PENDING until B adds it (review/handoff_mortality_v26_machineB.md, 2026-12-25)."
+
+[[claim]]
 id = "mortality-note-denominator"
 text = 'Linkage rates use a denominator of the 20,886,324 BUNMD men born in or before 1940'
 values = ["mortDenom", ""]

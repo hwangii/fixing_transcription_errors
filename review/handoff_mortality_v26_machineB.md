@@ -45,3 +45,19 @@ Every new or changed script goes through the Codex + Antigravity review before i
 
 Push the new `figures/deaglan_mortality_bunmd.tex` (via `extract_deaglan_tables.py`) and a short results note under `review/`.
 Machine A then updates the draft prose (Sec 4.4 and the intro's 7.08 percent), removes the "still the earlier links" sentence from the note, updates `replication/claims.toml`, and rebuilds the change document.
+
+## Follow-up for machine B (2026-12-25): put the Ancestry-initial numbers in the tracked results
+
+The author has added this sentence to Sec 4.4: "Part of the rise reflects better links and part reflects more accurate middle initials: over the same set of links, our initials agree with the Social Security records more often than Ancestry's do, 86.2 against 84.5 percent for exact matches."
+The 84.5 comes from your fixed-yardstick check (`review/results_mortality_v26_machineB.md`), which is not in the pipeline, so `check_claims.py` reports the claim as PENDING.
+
+In `05_make_linkage_table.do`, for the two `newnames` files, also score the links with the Ancestry (Old) 1940 initial, as your diagnostic did, and write with `repnum`:
+
+| Key | Expected |
+|---|---:|
+| `mortExactNewAgreeAnc` | 84.50 |
+| `mortExactNewValAnc` | 1,579,460 |
+| `mortConsNewAgreeAnc` | 88.34 |
+| `mortConsNewValAnc` | 1,162,286 |
+
+Leave the table itself unchanged (it keeps each version's own initials, by the author's decision), rerun step 05 alone, confirm the existing 37 values do not move, have the change reviewed, and push.
