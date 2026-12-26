@@ -1,0 +1,57 @@
+{
+  "summary": "The new v26 Jaro–Winkler step is wired into the master script, and its 27 listed inputs match the manifest. The main issue to address is that its validation benchmark consists of FamilySearch-profile links, so the relative linkage results need a coverage check. The machine B driver also permits numerical changes in a generated JW diagnostic file to pass its reproduction check.",
+  "dimensions_reviewed": ["correctness", "replication", "identification"],
+  "findings": [
+    {
+      "id": "familysearch-selected-validation-benchmark",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "The newly wired v26 JW validation relies on FamilySearch-selected profile links",
+      "location": "LINKAGE/code/00_run_all_tables.do:58, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:230-253, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:311-327, LINKAGE/notes/truth_file_provenance.md:33-48",
+      "what_the_code_does": "The scorer loads FamilySearch-profile pairs as `true_links`, counts a link as verified when `person_merge == 3 & histid1930 == true_histid1930`, and computes recall as `ver / (ver + FN)`. The provenance note says users found and attached records through FamilySearch's index. These statistics therefore measure agreement with a selectively assembled link benchmark.",
+      "why_it_matters": "Selection into that benchmark can depend on FamilySearch's transcription. If model names resemble FamilySearch names more often than Ancestry names, the Old versus Target-only comparison may favor the model. The generated markdown acknowledges this risk, but the code does not measure its size.",
+      "how_to_check": "In the 1940 analysis sample, merge a truth-file membership indicator on `histid1940`; tabulate membership separately where the model agrees only with FamilySearch and where it agrees only with Ancestry. Compare the two coverage rates and rescore an independently hand-checked subsample if available.",
+      "suggested_fix": "Report benchmark coverage by source-agreement group and qualify verified and recall results as FamilySearch-profile benchmark measures. Add an independent validation or sensitivity check for the relative Old versus Target-only result."
+    },
+    {
+      "id": "jw-markdown-numbers-excluded-from-reproduction-gate",
+      "dimension": "replication",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "Numerical changes in the JW markdown diagnostic cannot fail the machine B reproduction check",
+      "location": "replication/Run-MachineB.ps1:45-49, replication/Run-MachineB.ps1:86-94, LINKAGE/code/01_abe_jw/v26_score_jw_links.do:520-550",
+      "what_the_code_does": "The scorer writes numerical rows for all five JW variants into `v26_linkage_jw.md`. The driver prints that file's diff, but its final `$changedRes = git ... replication/results/ $v26Files` excludes `$jwNote`; only the generated TeX files can fail this gate. The preflight, conversely, treats any prior markdown change, including its run date, as dirty.",
+      "why_it_matters": "A rerun can report successful reproduction while New (v26), non-target, or fixed-initial diagnostic values in the tracked markdown have changed. A date-only change can also block the next rerun until committed.",
+      "how_to_check": "After a rerun, compare `git diff -- LINKAGE/results/v26_linkage_jw.md` with `git status --short -- replication/results/ LINKAGE/results/linkage_table_mortality_bunmd_v26.tex LINKAGE/results/v26_jw_columns.tex`. A markdown-only numerical change appears in the first command but is absent from the driver's failure set.",
+      "suggested_fix": "Compare the markdown with its committed version after removing only the generated date line. Use that normalized comparison in both the preflight and the final reproduction gate."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The manifest parser lists the newly preflighted inputs without omissions or duplicates.",
+      "evidence": "A read-only call to `input_list()` returned 27 distinct paths, all present among the manifest's 27 active rows; the parser and input declarations are at replication/hash_inputs_machineB.py:52-68 and replication/run_machineB.do:55-90."
+    },
+    {
+      "item": "The v26 scorer checks link uniqueness and input membership before scoring.",
+      "evidence": "It checks duplicate pairs and both IDs, then asserts each v26 link's 1930 and 1940 IDs are in the corresponding v26 files at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:259-293."
+    },
+    {
+      "item": "Blank middle initials do not count as matches.",
+      "evidence": "Both initials must be nonempty before either validation share is calculated at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:336-350."
+    },
+    {
+      "item": "The scorer checks the prior JW columns and count partitions before writing results.",
+      "evidence": "The comparison gates and full/target/non-target partition checks precede output at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:362-400."
+    },
+    {
+      "item": "The generated diagnostic discloses the FamilySearch-profile selection concern.",
+      "evidence": "The scorer writes an explicit caveat at LINKAGE/code/01_abe_jw/v26_score_jw_links.do:519."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so claims-versus-code wording and table citations could not be checked.",
+    "The external data were not readable and the Stata pipeline was not run; hashes, runtime behavior, and the direction or size of benchmark selection bias remain unverified.",
+    "The untracked `.claude/worktrees/status-v26-jw-2026-12-10` directory is a clean linked checkout at an older commit. Its duplicate repository was not reviewed file by file as new source."
+  ]
+}

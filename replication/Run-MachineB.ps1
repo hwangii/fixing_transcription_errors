@@ -39,9 +39,11 @@ if ($dirty) {
 }
 
 # The same for the tracked results this run rewrites here (2026-12-25). The
-# draft's Table 12 (v26) is written to LINKAGE/results/, not output/tables/.
-$mortV26 = "LINKAGE/results/linkage_table_mortality_bunmd_v26.tex"
-$dirtyRes = git -C $repo status --porcelain -- replication/results/ $mortV26
+# draft's Table 12 and the JW columns of Tables 5-6 (v26) are written to
+# LINKAGE/results/, not output/tables/.
+$v26Files = @("LINKAGE/results/linkage_table_mortality_bunmd_v26.tex", "LINKAGE/results/v26_jw_columns.tex",
+              "LINKAGE/results/v26_linkage_jw.md")
+$dirtyRes = git -C $repo status --porcelain -- replication/results/ $v26Files
 if ($LASTEXITCODE -ne 0) { Write-Error "git status failed in $repo"; exit 1 }
 if ($dirtyRes -and -not $PreflightOnly) {
     Write-Host "This repo has uncommitted result files -- commit them first:" -ForegroundColor Red
@@ -57,7 +59,7 @@ Set-Content -Path $wrapper -Encoding ASCII -Value @(
     "do `"$($repo -replace '\\','/')/replication/run_machineB.do`""
 )
 
-& (Join-Path $PSScriptRoot "Run-Stata.ps1") -DoFile $wrapper -TimeoutMinutes 480
+& (Join-Path $PSScriptRoot "Run-Stata.ps1") -DoFile $wrapper -TimeoutMinutes 900
 $stataExit = $LASTEXITCODE
 $log = Join-Path $env:TEMP "run_machineB_entry.log"
 # A preflight-only run keeps its own log: on 2026-11-11 one overwrote the only
@@ -80,12 +82,12 @@ Write-Host "`n=== exhibits changed in the paper repo (a changed deaglan_*.tex di
 git -C $paper status --short --untracked-files=no figures/ deaglan_results/ linkage_tables/
 git -C $paper diff --stat figures/
 Write-Host "`n=== result files changed in this repo (a changed line is a number that moved) ==="
-git -C $repo status --short replication/results/ $mortV26
-git -C $repo diff --stat replication/results/ $mortV26
+git -C $repo status --short replication/results/ $v26Files
+git -C $repo diff --stat replication/results/ $v26Files
 
 # As on machine A: a table or number that moved fails the run.
 $changedTex = git -C $paper status --porcelain --untracked-files=no -- "figures/deaglan_*.tex"
-$changedRes = git -C $repo status --porcelain -- replication/results/ $mortV26
+$changedRes = git -C $repo status --porcelain -- replication/results/ $v26Files
 if ($changedTex -or $changedRes) {
     Write-Host "`nFAILED TO REPRODUCE: generated tables or result files differ from the committed versions (listed above)." -ForegroundColor Red
     Write-Host "If the change is intended, review it and commit it; otherwise find what moved." -ForegroundColor Red

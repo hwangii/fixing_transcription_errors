@@ -34,16 +34,20 @@ if "$REP_MACHINE" != "B" {
 
 
 /*================================ PREFLIGHT ================================*/
-/*EVERY INPUT THE THREE TABLE SCRIPTS READ, PLUS THE CODE ITSELF. A MISSING  */
+/*EVERY INPUT THE TABLE SCRIPTS READ, PLUS THE CODE ITSELF. A MISSING  */
 /*ONE STOPS THE RUN HERE, IN SECONDS, INSTEAD OF HOURS IN.                    */
 /*05_make_linkage_table.do REBUILDS mortality/temp.dta FROM THE 7 GB BUNMD    */
 /*CSV IF IT IS ABSENT. That would be a different computation from the one     */
 /*being reproduced, so its absence is an error here, not a fallback.          */
+/*hash_inputs_machineB.py PARSES THE .dta LINES BELOW (D AND A PATHS):       */
+/*ONE INPUT PER LINE, ONE LINE PER LOOP.                                     */
 local D "$REP_LINK/data"
+local A "$REP_LINK/abe_jw/data"
 
 local inputs `""$LCODE/00_run_all_tables.do""'
 local inputs `"`inputs' "$LCODE/shared/paths.do""'
 local inputs `"`inputs' "$LCODE/01_abe_jw/linkage_analysis.do""'
+local inputs `"`inputs' "$LCODE/01_abe_jw/v26_score_jw_links.do""'
 local inputs `"`inputs' "$LCODE/02_hlink/linkage_analysis_newlinks.do""'
 local inputs `"`inputs' "$LCODE/03_mortality/05_make_linkage_table.do""'
 local inputs `"`inputs' "$LCODE/03_mortality/06_split_initials_by_link_status.do""'
@@ -53,6 +57,14 @@ local inputs `"`inputs' "`D'/links/derived/JW_matches_x2_unique_new.dta""'
 local inputs `"`inputs' "`D'/links/derived/JW_matches_x2_unique_old.dta""'
 local inputs `"`inputs' "`D'/links/derived/link1930_1940_true_cleaned_noraceblock0.dta""'
 local inputs `"`inputs' "`D'/links/derived/link1930_1940_ans_cleaned_noraceblock0.dta""'
+/*Tables 5-6, Jaro-Winkler columns: the v26 rerun (2026-12-25)*/
+local inputs `"`inputs' "`D'/names/cleaned_v26/clean_names_1930_v26.dta""'
+foreach v in old new tgt {
+	local inputs `"`inputs' "`D'/names/cleaned_v26/clean_names_1940_v26_`v'.dta""'
+}
+foreach v in old new tgt {
+	local inputs `"`inputs' "`A'/matched_v26_`v'/JW_matches_x2_unique.dta""'
+}
 /*Tables 7-8: HLINK*/
 local inputs `"`inputs' "`D'/transcriptions/appended/divided_file1930_ans_cleaned_women_added.dta""'
 local inputs `"`inputs' "`D'/links/derived/matches_after.dta""'
@@ -74,7 +86,6 @@ local inputs `"`inputs' "`D'/mortality/temp.dta""'
 foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 	local inputs `"`inputs' "`D'/mortality/working/censoc_bunmd_matched_`spec'.dta""'
 }
-/*One input per loop: hash_inputs_machineB.py parses these lines.          */
 foreach spec in oldnames oldnames_conservative newnames newnames_conservative {
 	local inputs `"`inputs' "`D'/mortality/working/censoc_bunmd_matched_`spec'_v26.dta""'
 }

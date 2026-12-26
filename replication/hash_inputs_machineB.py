@@ -1,14 +1,15 @@
-"""Write a SHA-256 manifest of machine B's 20 frozen data inputs.
+"""Write a SHA-256 manifest of machine B's 27 frozen data inputs.
 
     python replication/hash_inputs_machineB.py            # all inputs (tens of GB; minutes)
     python replication/hash_inputs_machineB.py --check    # recompute and compare with the manifest
 
 Machine B's counterpart to hash_inputs.py (machine A's, not edited here). The
 input list is parsed from the preflight in run_machineB.do -- the data files
-under `D' = $REP_LINK/data -- so the two cannot drift apart; the script stops
-if it does not find exactly 20 (17 before 2026-11-15, when three 1940
+under `D' = $REP_LINK/data and `A' = $REP_LINK/abe_jw/data -- so the two cannot drift apart; the script stops
+if it does not find exactly 27 (17 before 2026-11-15, when three 1940
 inputs were replaced by linkage_sample1940.dta, built on machine A; 15 until
-2026-12-25, when the five v26 mortality inputs were added). The six code files that preflight also
+2026-12-25, when the five v26 mortality inputs and the seven v26
+Jaro-Winkler inputs were added). The seven code files that preflight also
 checks are in LINKAGE/ and versioned by git, so they are not hashed.
 
 mortality/temp.dta is a frozen input here, not a generated file: only
@@ -33,7 +34,9 @@ from hash_inputs import sha256  # noqa: E402  (machine A's helper, reused unchan
 
 REPO = HERE.parent
 MANIFEST = REPO / "replication" / "input_manifest_machineB.md"
-EXPECTED = 20
+EXPECTED = 27
+# The macros run_machineB.do's preflight uses, relative to $REP_LINK
+BASES = {"D": "data", "A": "abe_jw/data"}
 
 
 def rep_link():
@@ -51,24 +54,24 @@ def input_list():
     master = (REPO / "replication" / "run_machineB.do").read_text(encoding="utf-8")
     rels = []
     # Literal entries: local inputs `"`inputs' "`D'/names/cleaned/x.dta""'
-    for m in re.finditer(r'^\s*local inputs .*"`D\'/([^"`]+\.dta)"', master, re.M):
-        rels.append(m.group(1))
+    for m in re.finditer(r'^\s*local inputs .*"`([DA])\'/([^"`]+\.dta)"', master, re.M):
+        rels.append(f"{BASES[m.group(1)]}/{m.group(2)}")
     # Loop entries: foreach spec in a b c { ... "`D'/.../x_`spec'.dta" ... }
-    for m in re.finditer(r'^\s*foreach (\w+) in ([\w ]+)\{\s*\n\s*local inputs .*"`D\'/([^"]+\.dta)"', master, re.M):
-        var, values, template = m.group(1), m.group(2).split(), m.group(3)
+    for m in re.finditer(r'^\s*foreach (\w+) in ([\w ]+)\{\s*\n\s*local inputs .*"`([DA])\'/([^"]+\.dta)"', master, re.M):
+        var, values, template = m.group(1), m.group(2).split(), f"{BASES[m.group(3)]}/{m.group(4)}"
         token = f"`{var}'"
         if token not in template:
             sys.exit(f"run_machineB.do: loop template does not use {token}: {template}")
         rels += [template.replace(token, v) for v in values]
     if len(rels) != EXPECTED or len(set(rels)) != EXPECTED:
         sys.exit(f"run_machineB.do: expected {EXPECTED} distinct data inputs, parsed {len(rels)}:\n  " + "\n  ".join(rels))
-    return ["data/" + r for r in rels]
+    return rels
 
 
-NOTE = ("20 rows, all frozen inputs: the data files `run_machineB.do` preflights. "
+NOTE = ("27 rows, all frozen inputs: the data files `run_machineB.do` preflights. "
         "`data/mortality/temp.dta` (the BUNMD denominator) is written upstream by "
         "`LINKAGE/code/03_mortality/04_post_match.do`, which `run_machineB.do` does not run; "
-        "the run only reads it. The six code files the preflight also checks are in "
+        "the run only reads it. The seven code files the preflight also checks are in "
         "`LINKAGE/` and versioned by git, not hashed here.")
 
 
