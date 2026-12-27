@@ -24,7 +24,9 @@
 *     replication/results/linkage_mortality_v26.tex
 *     replication/results/linkage_mortality_split_v26.tex
 *
-* Runtime: ~4h 10m end to end, measured 2026-09-06 on
+* Runtime: 6h 35m on 2026-12-27, beside the MDE jobs (steps 1-4:
+* 102, 116, 152 and 25 min). Before the v26 steps were added:
+* ~4h 10m end to end, measured 2026-09-06 on
 * StataMP-64 15.1 (~3 cores, 12.6 GB peak):
 *     1/3  ABE + Jaro-Winkler    88 min
 *     2/3  HLINK                159 min   <- the long pole

@@ -18,8 +18,8 @@
 /*originals are committed byte-for-byte in the paper repo's                  */
 /*deaglan_results/current/, which is what the driver compares against.       */
 /*                                                                           */
-/*RUNTIME. ~4h10m on 2026-09-06 (ABE/JW 88 min, HLINK 159 min, mortality      */
-/*minutes). Stata's tempfiles need headroom on the scratch drive.             */
+/*RUNTIME. 6h35m on 2026-12-27 beside the MDE jobs (ABE/JW 102 min, v26 JW   */
+/*116, HLINK 152, mortality 25). Stata's tempfiles need headroom on the scratch drive.             */
 /*****************************************************************************/
 
 version 15.1

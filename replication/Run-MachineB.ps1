@@ -7,7 +7,7 @@
      under figures/, deaglan_results/ or linkage_tables/ -- otherwise a regenerated exhibit could
      not be told apart from a hand edit when the diff is read afterwards.
   2. Runs replication/run_machineB.do through Run-Stata.ps1: preflight, then
-     LINKAGE/code/00_run_all_tables.do (~4 hours).
+     LINKAGE/code/00_run_all_tables.do (~6.5 hours).
   3. Runs extract_deaglan_tables.py --regenerated: compares each regenerated
      table with the committed copy in the paper repo's linkage_tables/ by
      SHA-256, then writes the tabular into figures/deaglan_*.tex.
