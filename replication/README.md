@@ -369,9 +369,9 @@ individually.
    `hash_inputs.py`, 33 minutes; `--check` recomputes and lists any that
    changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 27
    frozen data inputs, the data files `run_machineB.do` preflights, as of
-   2026-12-25, when the v26 mortality inputs were added; the replaced truth copy is listed
+   2026-12-26, when the v26 Jaro-Winkler inputs were added; the replaced truth copy is listed
    there as superseded (written by `hash_inputs_machineB.py`, which parses its list from
-   that preflight; `--check` as on A). B's six code inputs
+   that preflight; `--check` as on A). B's seven code inputs
    are in `LINKAGE/` and versioned by git. Still not hashed: the raw files the
    build tier would read, on either machine.
 6. **Data provenance: partly filled** from file dates (see the table above).
