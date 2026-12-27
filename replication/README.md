@@ -168,7 +168,7 @@ replication/
   hash_inputs.py       SHA-256 of machine A's frozen data inputs + temp.dta -> input_manifest.md
   input_manifest.md    the input checksums as of the last full run
   hash_inputs_machineB.py     SHA-256 of machine B's frozen data inputs -> input_manifest_machineB.md
-  input_manifest_machineB.md  machine B's input checksums (2026-12-25)
+  input_manifest_machineB.md  machine B's input checksums (2026-12-26)
   diagnostics/         one-off sizing scripts: missing ages, blank names, merge outcomes,
                        and the 2026-10-31 decomposition of the old two-sample gap;
                        middle-initial validation: validation_by_link_status.do (kept/
@@ -293,8 +293,8 @@ see the other's data.
   Deaglan's code is in this repo as `LINKAGE/` (canonical since 2026-10-18);
   his data stays in `F:\Deaglan\Census_Transcriptions\`, which `config.do`
   passes to his `paths.do` as `$ROOT` (data) and `$LCODE` (code). The driver
-  runs `run_machineB.do` (preflight of 26 inputs, then
-  `LINKAGE/code/00_run_all_tables.do`, about 4 hours), then
+  runs `run_machineB.do` (preflight of 34 inputs: 27 data files, 7 code files, then
+  `LINKAGE/code/00_run_all_tables.do`, about 6.6 hours), then
   `extract_deaglan_tables.py --regenerated`, which compares each regenerated
   table with the committed copy in the paper repo's `linkage_tables/`
   (Deaglan's original output stays frozen in `deaglan_results/current/`) and writes the `tabular` into `figures/deaglan_*.tex`. As on A, a changed
@@ -302,10 +302,19 @@ see the other's data.
 
   ```powershell
   .\replication\Run-MachineB.ps1 -PreflightOnly   # seconds: config, code and inputs resolve
-  .\replication\Run-MachineB.ps1                  # ~4 hours: rerun Tables 5-8 and 12
+  .\replication\Run-MachineB.ps1                  # ~6.6 hours: rerun Tables 5-8 and 12
   ```
 
-  **Full run, 2026-11-09:** 258 minutes, on machine A's complete truth file,
+  **Last full run (2026-12-27, code `8f1e6fe`, paper `1dfa514`):** 396 minutes
+  beside other jobs, driver exit code 0, no table or number moved: the pre-v26
+  tables byte-identical to `linkage_tables/`, and the v26 Jaro-Winkler columns,
+  Table 12, the result files and all seven `figures/deaglan_*.tex` unchanged
+  (`review/results_replication_v26_machineB.md`). By step: ABE and
+  Jaro-Winkler 102, Jaro-Winkler on the v26 names 116, HLINK 152, mortality 25.
+  No matching is rerun: the run starts from the link files. The HLINK tables
+  are still on the pre-v26 links.
+
+  **Earlier full run, 2026-11-09:** 258 minutes, on machine A's complete truth file,
   with the code committed as `f8c22d9` (the run started from that working tree
   shortly before the commit). It was a deliberate rerun after the truth-file
   switch (`LINKAGE/notes/truth_file_provenance.md`), so changes were expected,
@@ -358,7 +367,7 @@ individually.
    of machine A's 827 frozen data inputs, plus the analysis file `temp.dta` that a
    full run writes and `-SkipRebuild` reads, as of 2026-12-18 (written by
    `hash_inputs.py`, 33 minutes; `--check` recomputes and lists any that
-   changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 20
+   changed). `input_manifest_machineB.md` holds the SHA-256 of machine B's 27
    frozen data inputs, the data files `run_machineB.do` preflights, as of
    2026-12-25, when the v26 mortality inputs were added; the replaced truth copy is listed
    there as superseded (written by `hash_inputs_machineB.py`, which parses its list from
