@@ -35,11 +35,36 @@ paper_repo = "F:/github_repos/6638fa0fd89fbec05130caeb"
 
 # ===================================================================== ABSTRACT, INTRO
 
-# VALUES ARE IN MATCHING/results/crosswalk_linkage_rates.md (1930-1940, MLPv2.0, all: forward 58.97, backward 66.046, WHICH ROUNDS TO 66.0), NOT IN A repnum FILE, SO THEY ARE CHECKED BY HAND.
+# THE FOUR CLAIMS BELOW ARE CHECKED BY HAND: MATCHING/results/crosswalk_linkage_rates.md, 1930-1940, all.
+# MLPv2.0 FORWARD 58.97, BACKWARD 66.046 (ROUNDS TO 66.0); CensusTree FORWARD 68.72, BACKWARD 77.07.
 [[claim]]
-id = "intro-mlp2-rates"
-text = 'links 59.0 percent of men in the 1930 census to the 1940 census, or 66.0 percent of men aged 11 and over in the 1940 census to the 1930 census'
-values = ["", "", "", "", "", "", ""]
+id = "intro-links-range"
+text = 'links only about 59 to 66 percent of men between the 1930 and 1940 censuses'
+values = ["", "", "", ""]
+status = "scripted"
+script = "MATCHING/crosswalk_linkage_rates.do"
+machine = "A"
+
+[[claim]]
+id = "intro-links-mlp2-forward"
+text = 'The rate is 59.0 percent of all men in the 1930 census'
+values = ["", ""]
+status = "scripted"
+script = "MATCHING/crosswalk_linkage_rates.do"
+machine = "A"
+
+[[claim]]
+id = "intro-links-mlp2-backward"
+text = '66.0 percent of men aged 11 and over in the 1940 census'
+values = ["", "", ""]
+status = "scripted"
+script = "MATCHING/crosswalk_linkage_rates.do"
+machine = "A"
+
+[[claim]]
+id = "intro-links-censustree"
+text = 'links 68.7 and 77.1 percent on the same two bases'
+values = ["", ""]
 status = "scripted"
 script = "MATCHING/crosswalk_linkage_rates.do"
 machine = "A"
