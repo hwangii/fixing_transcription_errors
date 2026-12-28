@@ -13,7 +13,7 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 
 | result | id | draft line | machine | checks | known issue |
 |---|---|---|---|---|---|
-| **UNCHECKED** | `intro-links-range` | 87 | A | 59: unchecked<br>66: unchecked<br>1930: unchecked<br>1940: unchecked |  |
+| **UNCHECKED** | `intro-links-max` | 87 | A | 59: unchecked<br>1930: unchecked<br>1940: unchecked |  |
 | **UNCHECKED** | `training-labels` | 184 | ? | 392,085: unchecked<br>121,465: unchecked | No training-set construction code in the package. Also: this line says the sample is 'Rhode Island and selected regions of other states'; line 393 says the method was developed 'on Rhode Island alone'. |
 | **UNCHECKED** | `training-unique-names` | 191 | ? | 29,641: unchecked<br>28,032: unchecked |  |
 | **UNCHECKED** | `table1-accuracy` | 270 | ? | 97.38: unchecked<br>98.61: unchecked | Table 1 is hand-typed and has no producing code (HANDOFF item 4). Same numbers at 276-277 and 924. |
