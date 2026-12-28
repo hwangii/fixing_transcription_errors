@@ -35,6 +35,15 @@ paper_repo = "F:/github_repos/6638fa0fd89fbec05130caeb"
 
 # ===================================================================== ABSTRACT, INTRO
 
+# VALUES ARE IN MATCHING/results/crosswalk_linkage_rates.md (1930-1940, MLPv2.0, all: forward 58.97, backward 66.046, WHICH ROUNDS TO 66.0), NOT IN A repnum FILE, SO THEY ARE CHECKED BY HAND.
+[[claim]]
+id = "intro-mlp2-rates"
+text = 'links 59.0 percent of men in the 1930 census to the 1940 census, or 66.0 percent of men aged 11 and over in the 1940 census to the 1930 census'
+values = ["", "", "", "", "", "", ""]
+status = "scripted"
+script = "MATCHING/crosswalk_linkage_rates.do"
+machine = "A"
+
 [[claim]]
 id = "abstract-disagree"
 text = 'Independent human transcribers disagree on names in 28 percent of records'
@@ -1212,6 +1221,8 @@ reason = "design choice of the ML pipeline"
 text = 'of which we again reserve 10\% as a test set'
 reason = "design choice of the ML pipeline"
 
+
+
 [[ignore]]
-text = 'matches between 69 and 86 percent of men across adjacent census rounds'
-reason = "cited from Buckles et al. (2023)"
+text = 'Our calculations from the version 2.0 crosswalk'
+reason = "a version number"
