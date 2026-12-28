@@ -131,3 +131,6 @@ desktop.ini
 .claude/settings.local.json
 .claude/*.local.json
 CLAUDE.local.md
+
+# Run-Stata.ps1 wrappers
+_run_*.do

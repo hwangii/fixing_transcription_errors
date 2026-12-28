@@ -30,9 +30,7 @@ set more off
 if `"$REP_REPO"'=="" do "D:/repos/fixing_transcription_errors/replication/config.do"
 repnum open using "$REP_RESULTS/make_balance_exhibits.tex", script(CODE/make_balance_exhibits.do)
 
-local dropbox "D:\SNU ECON Dropbox\sam hwang\"
-local overleaf "D:\repos\6638fa0fd89fbec05130caeb\"
-local figure "`overleaf'figures\"
+local figure "$REP_PAPER/figures/"
 
 /*THE 18 CHARACTERISTICS, IN THE ORDER THE COMMITTED TABLES USE.*/
 local chars "black american_indian asian northeast_bpl midwest_bpl south_bpl west_bpl foreign_born father_foreign_born urban farm no_ed grad_elem white_color skilled unskilled farmer incwage"
@@ -49,10 +47,14 @@ local chars "black american_indian asian northeast_bpl midwest_bpl south_bpl wes
 /*                  create_figures_SSHA2025.do:66 MERGES ON                  */
 /*  ANALYSIS SAMPLE THE RECORDS create_figures_SSHA2025.do SAVES, WHICH IS   */
 /*                  THEREFORE A PREREQUISITE (run_machineA.do RUNS IT FIRST). */
-/*THE 18 CHARACTERISTICS STILL COME FROM THE STATE FILES, AS BEFORE: THE      */
+/*17 OF THE 18 CHARACTERISTICS STILL COME FROM THE STATE FILES, AS BEFORE: THE*/
 /*EXTRACT KEEPS ONLY IPUMS'S GENERAL CODES FOR race, bpl, fbpl AND higrade,  */
 /*AND create_socio_demographic_vars.do IS WRITTEN FOR THE DETAILED ONES      */
 /*(TRIED 2026-10-31: RACE CAME OUT MISSING, BIRTH REGIONS ZERO).             */
+/*incwage COMES FROM THE EXTRACT (2026-12-28). THE STATE FILES HOLD 5001, THE */
+/*TOP CODE, WHERE THE EXTRACT HAS 999998/999999 (MISSING OR NOT ASKED): IN    */
+/*RHODE ISLAND, 49,614 OF 51,099 SUCH MEN 10+. THEY PASSED THE incwage>5001   */
+/*FILTER AND ROUGHLY DOUBLED THE MEAN (1,395 INSTEAD OF ABOUT 697).          */
 /*PATHS FROM replication/config.do, WITH FORWARD SLASHES: A BACKSLASH BEFORE */
 /*A MACRO ESCAPES IT (r(601) ON 2026-10-31).                                 */
 local trans_intermediate_f "$REP_F/fixing_transcription_errors/DATA/INTERMEDIATE/"
@@ -66,7 +68,7 @@ local code "$REP_REPO/CODE/"
 tempfile chars_all
 local z = 0
 foreach s of global REP_A_STATES {
-	use histid _merge race_anc higrade bpl fbpl school relate marst occ1950 urban farm incwage using `"`trans_intermediate_f'merged_`s'1940.dta"', clear
+	use histid _merge race_anc higrade bpl fbpl school relate marst occ1950 urban farm using `"`trans_intermediate_f'merged_`s'1940.dta"', clear
 	keep if _merge==1 | _merge==3
 	drop _merge
 	if `z' > 0 append using `chars_all'
@@ -82,7 +84,7 @@ rename race_anc race
 /*THE OBSERVATIONS ROW AND DROP OUT OF EACH ROW'S MEAN. STATE-FILE RECORDS    */
 /*NOT IN THE EXTRACT HAVE NO sex THERE AND DROP OUT, AS THEY DO FROM THE      */
 /*ANALYSIS SAMPLE.                                                           */
-merge 1:1 histid using `"`original_ed'all_states_socio_demo_char_for_SSHA2025.dta"', keepusing(serial pernum sex age)
+merge 1:1 histid using `"`original_ed'all_states_socio_demo_char_for_SSHA2025.dta"', keepusing(serial pernum sex age incwage)
 tab _merge
 quietly count if _merge==2 & sex==1 & age>=10 & age<.
 display "men 10+ in the extract with no state-file record (no characteristics): " r(N)
@@ -92,10 +94,26 @@ drop _merge
 /*age<. : MISSING AGE WOULD OTHERWISE PASS age>=10 (0 MISSING IN THE EXTRACT).*/
 keep if sex==1 & age>=10 & age<.
 
+/*999998 = MISSING, 999999 = NOT ASKED. NOTHING ELSE MAY BE ABOVE 5001.      */
+assert inrange(incwage,0,5001) | inlist(incwage,999998,999999)
+gen byte inc_miss = incwage==999998
+gen byte inc_na   = incwage==999999
+
 do `"`code'create_socio_demographic_vars.do"'
+
+/*THE FILTER ON incwage IS IN THE FILE ABOVE. SHOW WHAT IT LEAVES.           */
+assert inrange(incwage,0,5001) if incwage<.
+assert (incwage==.) == (inc_miss | inc_na)
+quietly count if incwage==.
+display "income missing or not asked : " %12.0fc r(N) " of " %12.0fc _N
+quietly count if incwage==. & age<14
+display "  of them under 14          : " %12.0fc r(N)
+quietly count if incwage==5001
+display "income at the top code 5001 : " %12.0fc r(N)
 
 capture label var white_color "White-collar occupation"
 capture label var skilled "Skilled occupation"
+label var incwage "Yearly wage income, dollars"
 capture label var unskilled "Unskilled occupation"
 
 /*EVERY ANALYSIS RECORD MUST BE A MAN 10+ IN THE EXTRACT: IT WAS SELECTED ON */
@@ -167,6 +185,11 @@ foreach v of local chars {
 	else {
 		local s_us = trim(string(`m_us',"%4.3f"))
 		local s_as = trim(string(`m_as',"%4.3f"))
+	}
+
+	if "`v'"=="incwage" {
+		repnum incwageUS     = `m_us', format(%9.0fc)
+		repnum incwageSample = `m_as', format(%9.0fc)
 	}
 
 	/*THE TWO ROWS THE PROSE QUOTES, IN PERCENT.*/
@@ -251,6 +274,19 @@ display "congruent / incongruent    : `n_cong' / `n_inc'"
 quietly summarize incongruent
 display "incongruent share          : " %5.4f r(mean)
 display "==============================================="
+
+/*SHARE OF EACH COLUMN WITH INCOME RECORDED: THE INCOME ROW'S OWN SAMPLE.    */
+tab incongruent inc_miss, row
+tab incongruent inc_na, row
+gen byte inc_ok = incwage<.
+quietly summarize inc_ok
+repnum covIncwageUS     = 100*r(mean), format(%4.1f)
+quietly summarize inc_ok if in_analysis_sample==1
+repnum covIncwageSample = 100*r(mean), format(%4.1f)
+quietly summarize inc_ok if incongruent==0
+repnum covIncwageCong   = 100*r(mean), format(%4.1f)
+quietly summarize inc_ok if incongruent==1
+repnum covIncwageIncong = 100*r(mean), format(%4.1f)
 
 repnum nMalesTen    = `n_us',   format(%15.0fc)
 repnum nAnalysis    = `n_as',   format(%15.0fc)

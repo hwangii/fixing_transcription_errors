@@ -102,10 +102,10 @@ are the v26 rows; the `{ans,true}_cleaned` pair is now read only by
 | File | Size | Dated | Built by |
 |---|---|---|---|
 | `...\fixing_transcription_errors\DATA\ORIGINAL\census1940_all_labeled_data.dta` | 43 GB | 2025-01-10 | `clean_FS_and_combineV5_nber.do`, block 5 (**now commented out**) |
-| `F:\enum_date\DATA\ORIGINAL\all_states_socio_demo_char_for_SSHA2025.dta` | 5.9 GB | 2025-11-21 | `usa00647_for_SSHA2025_socio_demo_char.do`. Supplies sex and age to both the linkage results and Tables 2-3 |
+| `F:\enum_date\DATA\ORIGINAL\all_states_socio_demo_char_for_SSHA2025.dta` | 5.9 GB | 2025-11-21 | `usa00647_for_SSHA2025_socio_demo_char.do`. Supplies sex and age to both the linkage results and Tables 2-3, and wage income to Tables 2-3 (since 2026-12-28; the state files code missing and not-asked income as 5001) |
 | `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{v26,v26_mltgt1940}_cleaned_noraceblock0.dta` (**the paper's links**) | 2.9 / 3.2 GB | 2026-11-25 | `MATCHING/_v26_run.do` (see [v26 rebuild](#v26-rebuild-linking-inputs-and-the-ipums-mlp-files-machine-a)) |
 | `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{ans,true}_cleaned_noraceblock0.dta` (pre-v26) | 2.8 / 3.1 GB | 2026-02-15 | external (`enum_date` project) |
-| `F:\fixing_transcription_errors\DATA\INTERMEDIATE\merged_<state>1940.dta`, 50 jurisdictions (listed in `config.do`, `REP_A_STATES`) | 39 GB total | 2024-11-18 | `clean_FS_and_combineV5_nber.do:102` (stage commented out). Supplies the detailed-coded characteristics in Tables 2-3 |
+| `F:\fixing_transcription_errors\DATA\INTERMEDIATE\merged_<state>1940.dta`, 50 jurisdictions (listed in `config.do`, `REP_A_STATES`) | 39 GB total | 2024-11-18 | `clean_FS_and_combineV5_nber.do:102` (stage commented out). Supplies the detailed-coded characteristics in Tables 2-3, except wage income |
 | `...\output_and_output1_ssha2025\<st>\merged_data.dta`, 49 jurisdictions | ~1 GB each | 2025-11 | external (ML pipeline) |
 | `...\enum_date\DATA\INTERMEDIATE\link1930_1940_{fs1930_1940,fs1930,fs1940}_cleaned_noraceblock0.dta` | 5.5 / 4.8 / 4.0 GB | 2026-11-06/07 | `MATCHING/_matching_master_dofile.do` with FamilySearch names (`0b_create_fs_names.do`, `1b_fs_divided_files.do`); the placebo run reproduces the paper's Ancestry links (`check_placebo.do`). Sec 4.3 only |
 | `F:\enum_date\DATA\INTERMEDIATE\divided_file{1930,1940}_ans_cleaned\norace*.dta`, 143 + 139 files | 4.9 / 5.3 GB | 2025-11-17 | `MATCHING/1_divide_and_clean_everyoneV5_women_addedV2.do` (the men-only Ancestry divided files behind the paper's ABE links). Ancestry middle initials for Sec 4.3 |
@@ -215,14 +215,14 @@ Stata then never runs the file.
 | Table A1 | `tab: network-params` | **none** (hand-typed parameters) | ? | — |
 
 The registry (`claims.toml`) holds the same mapping for every **in-text**
-number: 98 claims, each tied to a script, a result key, a table cell,
+number: 100 claims, each tied to a script, a result key, a table cell,
 or "no producing code".
 
 ### In-text numbers: scripts and result files
 
 | Script | Result file | What the draft quotes from it |
 |---|---|---|
-| `make_balance_exhibits.do` | `results/make_balance_exhibits.tex` | 55,347,491; 51,036,859; 14,416,543; 28.2%; 72%; urban and farm shares |
+| `make_balance_exhibits.do` | `results/make_balance_exhibits.tex` | 55,347,491; 51,036,859; 14,416,543; 28.2%; 72%; urban and farm shares; wage income and its coverage |
 | `create_figures_SSHA2025.do` | `results/create_figures_SSHA2025.tex` | 9.0 → 19.8%, +120%, 65 → 83%, +27%, +12%, +2%; "every group improved" |
 | `diagnostics/validation_fixed_initials.do` | `results/validation_fixed_initials.tex` | Sec 5.1's decomposition of the 65 → 83%: 8-10 of 18 points from the links; added vs dropped links 82-86% vs 71%; the "one in five" with initials; the overall 2% mostly re-reading |
 | `compute_model_agreement_on_discordant.do` | `results/compute_model_agreement_on_discordant.tex` | 66%, 14%, 52%, 24%, 10%, 35.1 million, 66 → 73 |

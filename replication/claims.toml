@@ -342,6 +342,22 @@ status = "scripted"
 script = "CODE/make_balance_exhibits.do"
 machine = "A"
 
+[[claim]]
+id = "table2-note-income"
+text = '82.5 percent of all males and 83.1 percent of the analysis sample'
+values = ["covIncwageUS", "covIncwageSample"]
+status = "scripted"
+script = "CODE/make_balance_exhibits.do"
+machine = "A"
+
+[[claim]]
+id = "table3-note-income"
+text = '83.1 percent of men with congruent and 82.8 percent of men with incongruent transcriptions'
+values = ["covIncwageCong", "covIncwageIncong"]
+status = "scripted"
+script = "CODE/make_balance_exhibits.do"
+machine = "A"
+
 # ================================================================ SECTION 5: LINKAGE
 
 [[claim]]
