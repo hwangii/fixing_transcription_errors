@@ -207,6 +207,7 @@ Stata then never runs the file.
 | Tables 9-11 | `tab:fs_versions`, `tab:fs_cells_sizes`, `tab:fs_cells` | `MATCHING/fs_avg_performance.do`, `MATCHING/fs_cells.do`, then `MATCHING/fs_draft_tables.py` (run by the driver) | A | `figures/fs_{versions,cells_sizes,cells}_allstates.tex` |
 | Slide | 'Agreement with FamilySearch profiles' (`slides_ssha2026.tex`) | `MATCHING/profile_names_score.do`, then `MATCHING/profile_names_jw.do` | A | `MATCHING/results/profile_names_jw.md` (numbers copied by hand; not in `claims.toml`) |
 | Table 12 | `tab:deaglan_mortality` | `LINKAGE/code/03_mortality/05_make_linkage_table.do` with `$mort_tag` = `_v26` (run by `00_run_all_tables.do`; the initials split quoted in Sec 4.4 is `06_split_initials_by_link_status.do`), then `extract_deaglan_tables.py` | B | `figures/deaglan_mortality_bunmd.tex` |
+| Table 13 | `tab:linked_groups` | `make_linked_groups_table.do` | A | `figures/linked_groups_allstates.tex` |
 | Figure 1 | `fig:schedule` | **none** (image crop) | ? | `figures/rhode_island_4_252_61.png` |
 | Figure 2 | `fig:error_examples` | **none** (image crops) | ? | three `.png` |
 | Figure 3 | `fig:hetero_socio` | `create_figures_SSHA2025.do` | A | `figures/all_states_socio_demo_combinedV2.pdf` |
@@ -214,7 +215,7 @@ Stata then never runs the file.
 | Table A1 | `tab: network-params` | **none** (hand-typed parameters) | ? | — |
 
 The registry (`claims.toml`) holds the same mapping for every **in-text**
-number: 89 claims, each tied to a script, a result key, a table cell,
+number: 98 claims, each tied to a script, a result key, a table cell,
 or "no producing code".
 
 ### In-text numbers: scripts and result files
@@ -226,6 +227,7 @@ or "no producing code".
 | `diagnostics/validation_fixed_initials.do` | `results/validation_fixed_initials.tex` | Sec 5.1's decomposition of the 65 → 83%: 8-10 of 18 points from the links; added vs dropped links 82-86% vs 71%; the "one in five" with initials; the overall 2% mostly re-reading |
 | `compute_model_agreement_on_discordant.do` | `results/compute_model_agreement_on_discordant.tex` | 66%, 14%, 52%, 24%, 10%, 35.1 million, 66 → 73 |
 | `compute_race_linkage_rates.do` | `results/compute_race_linkage_rates.tex` | 11.1% / 24.4%; +10.7% / +12.2% |
+| `make_linked_groups_table.do` | `results/make_linked_groups_table.tex` | who gains and loses a link: counts, Black, elementary school and foreign-born shares; coverage of each row |
 | `compute_subgroup_linkage_rates.do` | `results/compute_subgroup_linkage_rates.tex` | foreign-born, no-schooling and non-English baselines and gains; the conclusion's "similar proportions" (each within 1 point of the overall gain); the abstract's higher disagreement for foreign-born and non-English speakers |
 | `verify_inmates_and_county_stats.do` | `results/verify_inmates_and_county_stats.tex` | inmates 15.2%, +10.8%; county p5/p95 18% / 43% |
 | `compute_legibility_quartiles.do` | `results/compute_legibility_quartiles.tex` | 46.2 vs 14.0; 17.2 vs 28.0; +26% vs +4.6%; gains in all four quartiles, behind "by most where the records are hardest to read" (lines 102, 783) |

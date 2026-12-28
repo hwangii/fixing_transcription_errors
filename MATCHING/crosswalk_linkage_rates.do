@@ -19,7 +19,9 @@
 /*LINK FILES                                                                 */
 /*  CENSUS TREE  links<y0>_<y1>.dta (histids ONLY), ALL PAIRS.               */
 /*  CENSUS TREE  1930_1940.csv, SAME LINKS WITH SOURCE FLAGS, 1930-1940 ONLY. */
-/*  MLP          VERSION 1.0 (2020), 1930-1940 ONLY.                         */
+/*  MLP          VERSION 2.0 (JUNE 2025), ALL PAIRS: ONE ROW PER PERSON (hik),*/
+/*               ONE histid COLUMN PER CENSUS; A LINK y0-y1 IS A ROW WITH BOTH.*/
+/*  MLP          VERSION 1.0 (2020), 1930-1940 ONLY, FOR COMPARISON.         */
 /*FULL COUNTS: temp<y>_combined.dta, BUILT FROM THE IPUMS RESTRICTED FILES.  */
 /*1950 HAS NO SUCH FILE, SO 1940-1950 HAS A FORWARD RATE ONLY.               */
 /*                                                                           */
@@ -35,6 +37,7 @@ local fc  "$REP_F/updated_census_recvd_aug2021"
 local ct  "$REP_F/sshrc_idg_mortality/DATA/ORIGINAL/census_tree_links"
 local csv "$REP_F/enum_date/DATA/ORIGINAL/1930_1940.csv"
 local mlp "$REP_F/test_selection_on_unobservable/DATA/INTERMEDIATE/MLP/mlp_1930_1940_v10.dta"
+local mlp2 "D:/qq/DATA/ORIGINAL/mlp/mlp_census_crosswalk_v2_0.dta"
 local f1850 "`fc'/census1850-1880_updated_dec2023/ubc_1850_2.0/1850_2.0/temp1850_combined.dta"
 local f1860 "`fc'/census1850-1880_updated_dec2023/ubc_1860_2.0/1860_2.0/temp1860_combined.dta"
 local f1870 "`fc'/census1850-1880_updated_dec2023/ubc_1870_3.0/1870_3.0/temp1870_combined.dta"
@@ -54,6 +57,7 @@ foreach p of local pairs {
 }
 confirm file "`csv'"
 confirm file "`mlp'"
+confirm file "`mlp2'"
 
 /*============================ 1. FULL COUNTS ===============================*/
 /*EVERYONE IS KEPT (LINK FILES HOLD WOMEN TOO), SO _merge==2 BELOW MEANS A    */
@@ -163,7 +167,42 @@ program define sides, rclass
 end
 
 tempfile s0 s1
-/*=========================== 2. CENSUS TREE, ALL PAIRS =====================*/
+/*=========================== 2. MLP v2.0, ALL PAIRS ========================*/
+/*LINKS PER PAIR AS COUNTED WHEN THE FILE WAS SPLIT INTO PAIRS FOR ANOTHER     */
+/*PROJECT (mlp_convert_counts.json, 2026-07); 1930-1940 IS ALSO IPUMS'S 70.2M. */
+/*1940-1950 WAS NOT COUNTED THERE.                                            */
+local n1850_1860  7966485
+local n1860_1870 10426982
+local n1870_1880 15892900
+local n1880_1900 13771118
+local n1900_1910 36295824
+local n1910_1920 46166066
+local n1920_1930 55796018
+local n1930_1940 70207628
+foreach p of local pairs {
+	local y0 = substr("`p'",1,4)
+	local y1 = substr("`p'",6,4)
+	display _n "=== MLP v2.0 `p', `c(current_time)'"
+	use histid_`y0' histid_`y1' if histid_`y0'!="" & histid_`y1'!="" using "`mlp2'", clear
+	if "`n`p''"!="" assert _N==`n`p''
+	/*A BLANK OR "NA"-TYPE FILLER WOULD COUNT AS A LINK.                      */
+	assert strlen(histid_`y0')==36 & strlen(histid_`y1')==36
+	rename (histid_`y0' histid_`y1') (h0 h1)
+	sides "`s0'" "`s1'"
+	local n = r(n)
+	local d0 = r(d0)
+	local d1 = r(d1)
+	display "rows beyond the first per `y0' id: " `d0' "; per `y1' id: " `d1'
+	assert `d0'==0 & `d1'==0
+	use "`s0'", clear
+	rate, cen(`c`y0'') pair(`p') source(MLPv2.0) dir(forward) minage(0) ph(`ph') nlinks(`n') dup0(`d0') dup1(`d1') grps(1)
+	if `y1'<=1940 {
+		use "`s1'", clear
+		rate, cen(`c`y1'') pair(`p') source(MLPv2.0) dir(backward) minage(`=`y1'-`y0'+1') ph(`ph') nlinks(`n') dup0(`d0') dup1(`d1') grps(1)
+	}
+}
+
+/*=========================== 3. CENSUS TREE, ALL PAIRS =====================*/
 foreach p of local pairs {
 	local y0 = substr("`p'",1,4)
 	local y1 = substr("`p'",6,4)
@@ -183,7 +222,7 @@ foreach p of local pairs {
 	}
 }
 
-/*============================ 3. MLP v1.0, 1930-1940 =======================*/
+/*============================ 4. MLP v1.0, 1930-1940 =======================*/
 display _n "=== MLP v1.0 1930_1940"
 use histid1 histid2 using "`mlp'", clear
 /*histid1 = 1930, histid2 = 1940; rate STOPS IF THE COLUMNS ARE SWAPPED.     */
@@ -198,7 +237,7 @@ rate, cen(`c1930') pair(1930_1940) source(MLPv1.0) dir(forward) minage(0) ph(`ph
 use "`s1'", clear
 rate, cen(`c1940') pair(1930_1940) source(MLPv1.0) dir(backward) minage(11) ph(`ph') nlinks(`n') dup0(`d0') dup1(`d1') grps(1)
 
-/*================ 4. CENSUS TREE 1930-1940 BY SOURCE (CSV) =================*/
+/*================ 5. CENSUS TREE 1930-1940 BY SOURCE (CSV) =================*/
 display _n "=== Census Tree 1930_1940 by source"
 import delimited using "`csv'", clear varnames(1) case(preserve) stringcols(1 2)
 local src clp mlp xgb family_tree direct_hint profile_hint implied
@@ -228,7 +267,7 @@ foreach side in 0 1 {
 }
 postclose `ph'
 
-/*================================ 5. REPORT ================================*/
+/*================================ 6. REPORT ================================*/
 use "`res'", clear
 gen double rate = 100*num/den
 /*THE CSV'S any RATES MUST EQUAL THE .dta'S.                                 */
@@ -243,7 +282,7 @@ tempname md
 file open `md' using "$REP_REPO/MATCHING/results/crosswalk_linkage_rates.md", write replace text
 file write `md' "# Linkage rates of men in the MLP and Census Tree crosswalks" _n _n
 file write `md' "Generated by MATCHING/crosswalk_linkage_rates.do (machine A). Do not edit by hand." _n _n
-file write `md' "Forward = men in the earlier census who are linked / all men in the earlier census, any age, no allowance for death, emigration or undercount. Backward = men in the later census old enough to have been alive at the earlier one (11+, or 21+ for 1880-1900) who are linked / all such men, no allowance for immigration or undercount. The 1850 and 1860 files hold the free population only, so for 1860-1870 backward the white row is the one comparable with other pairs. In 1900 birth year was reported directly, so 21+ there means born in 1879 or earlier. Links: CensusTree = the crosswalk (all sources); CT:x = Census Tree links flagged with source x, alone or with others; CT:only_x = links from x alone; CT_csv = the 1930-1940 file with flags (must equal CensusTree); MLPv1.0 = IPUMS MLP version 1.0 (2020), not the current version 2.0 (2025); CT:mlp is the MLP release Census Tree used and only the links that survived its filtering. Denominators are counted in the full-count files on this machine. Dup. = rows beyond the first for an earlier-census / later-census ID; Not found = linked IDs missing from the full count (dropped)." _n _n
+file write `md' "Forward = men in the earlier census who are linked / all men in the earlier census, any age, no allowance for death, emigration or undercount. Backward = men in the later census old enough to have been alive at the earlier one (11+, or 21+ for 1880-1900) who are linked / all such men, no allowance for immigration or undercount. The 1850 and 1860 files hold the free population only, so for 1860-1870 backward the white row is the one comparable with other pairs. In 1900 birth year was reported directly, so 21+ there means born in 1879 or earlier. Links: CensusTree = the crosswalk (all sources); CT:x = Census Tree links flagged with source x, alone or with others; CT:only_x = links from x alone; CT_csv = the 1930-1940 file with flags (must equal CensusTree); MLPv2.0 = IPUMS MLP version 2.0 (June 2025), downloaded from IPUMS, file dated 2025-06-26, where a link is a person with an ID in both censuses, including people joined through a third census; MLP v1.0 links each pair of censuses directly; MLPv1.0 = the first version (2020); CT:mlp is the MLP release Census Tree used and only the links that survived its filtering. Denominators are counted in the full-count files on this machine. Dup. = rows beyond the first for an earlier-census / later-census ID; Not found = linked IDs missing from the full count (dropped)." _n _n
 file write `md' "| Pair | Links | Group | Direction | Men linked | Men | Rate (%) | Rows in link file | Dup. earlier | Dup. later | Not found |" _n
 file write `md' "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|" _n
 forvalues i = 1/`=_N' {

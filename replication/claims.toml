@@ -793,6 +793,80 @@ script = "CODE/verify_inmates_and_county_stats.do"
 machine = "A"
 
 [[claim]]
+id = "linked-groups-counts"
+text = '''We link 2,043,871 men who are not linked with Ancestry's names, and lose 612,053 who are'''
+values = ["lgNGained", "lgNLost"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-black"
+text = '''Black men are 4.5 percent of those who gain a link, against 4.3 percent of the men linked with Ancestry's names and 10.8 percent of those never linked'''
+values = ["lgBlackGained", "lgBlackOld", "lgBlackNever"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-school"
+text = '''68.6 percent of those who gain a link completed elementary school, against 68.9 and 60.4 percent'''
+values = ["lgElemGained", "lgElemOld", "lgElemNever"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-foreign"
+text = '''at 8.7 against 8.0 percent, but remain below their 12.1 percent share of those never linked'''
+values = ["lgForeignGained", "lgForeignOld", "lgForeignNever"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-both"
+text = '''11,184,844 men are in both columns'''
+values = ["lgNBoth"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-coverage"
+text = '''5 percent of men for mother tongue, which was asked of a sample; 73 percent for the four occupation rows, which cover men with a classified occupation; 83 percent for wage income'''
+values = ["lgCovMtongueAll", "lgCovWhitecolAll", "lgCovIncomeAll"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-coverage-other"
+text = 'at least 97 percent for every other row'
+values = [""]
+assert = 'lgCovSamehouseAll >= 97 and lgCovSamehouseOld >= 97 and lgCovSamehouseNew >= 97 and lgCovSamehouseGained >= 97 and lgCovSamehouseLost >= 97 and lgCovSamehouseNever >= 97 and lgCovGqAll >= 97 and lgCovGqOld >= 97 and lgCovGqNew >= 97 and lgCovGqGained >= 97 and lgCovGqLost >= 97 and lgCovGqNever >= 97 and lgCovNoedAll >= 97 and lgCovNoedOld >= 97 and lgCovNoedNew >= 97 and lgCovNoedGained >= 97 and lgCovNoedLost >= 97 and lgCovNoedNever >= 97'
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-coverage-spread"
+text = 'These shares differ by at most 1.2 percentage points across columns'
+values = [""]
+assert = 'lgCovWhitecolGained - lgCovWhitecolAll <= 1.2 and lgCovIncomeNew - lgCovIncomeAll <= 1.2 and lgCovWhitecolGained - lgCovWhitecolOld <= 1.2 and lgCovIncomeNew - lgCovIncomeOld <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNew <= 1.2 and lgCovIncomeNew - lgCovIncomeNew <= 1.2 and lgCovWhitecolGained - lgCovWhitecolGained <= 1.2 and lgCovIncomeNew - lgCovIncomeGained <= 1.2 and lgCovWhitecolGained - lgCovWhitecolLost <= 1.2 and lgCovIncomeNew - lgCovIncomeLost <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNever <= 1.2 and lgCovIncomeNew - lgCovIncomeNever <= 1.2'
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
+id = "linked-groups-lost"
+text = 'The 30.2 percent of men in'
+values = ["100 - lgDisagreeLost"]
+status = "scripted"
+script = "CODE/make_linked_groups_table.do"
+machine = "A"
+
+[[claim]]
 id = "no-group-fell"
 text = '''No group's linking rate fell'''
 values = []
@@ -920,6 +994,12 @@ issue = "Same overwrite risk as balance_allstates.tex."
 file = "figures/avg_performance_allstates.tex"
 label = "tab:avg_performance"
 script = "CODE/create_figures_SSHA2025.do"
+machine = "A"
+
+[[exhibit]]
+file = "figures/linked_groups_allstates.tex"
+label = "tab:linked_groups"
+script = "CODE/make_linked_groups_table.do"
 machine = "A"
 
 [[exhibit]]
@@ -1115,3 +1195,7 @@ reason = "design choice of the ML pipeline"
 [[ignore]]
 text = 'of which we again reserve 10\% as a test set'
 reason = "design choice of the ML pipeline"
+
+[[ignore]]
+text = 'matches between 69 and 86 percent of men across adjacent census rounds'
+reason = "cited from Buckles et al. (2023)"
