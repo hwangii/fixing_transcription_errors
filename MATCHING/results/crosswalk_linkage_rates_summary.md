@@ -1,6 +1,6 @@
 # Linkage rates of men, MLP and Census Tree: summary (2026-12-28, with MLP 2.0)
 
-Written by hand from `crosswalk_linkage_rates.md`, which `MATCHING/crosswalk_linkage_rates.do` generates and which has every row (race, nativity, all sources). If the two disagree, that file is right.
+Written by hand from `crosswalk_linkage_rates.md`, which `MATCHING/crosswalk_linkage_rates.do` generates and which has every row (race, nativity, all sources). If the two disagree, that file is right, except that its 1940-1950 "CensusTree" rows are mislabelled (see Cautions).
 
 ## Rates (%)
 
@@ -14,7 +14,7 @@ Written by hand from `crosswalk_linkage_rates.md`, which `MATCHING/crosswalk_lin
 | 1910-1920 | 50.25 | 56.03 | 63.38 | 70.71 |
 | 1920-1930 | 54.19 | 58.75 | 66.60 | 72.22 |
 | 1930-1940 | 58.97 | 66.05 | 68.72 | 77.07 |
-| 1940-1950 | 58.15 | no 1950 full count here | 48.95 | no 1950 full count here |
+| 1940-1950 | 58.15 | no 1950 full count here | not covered | not covered |
 
 Earlier MLP, 1930-1940: version 1.0 is 47.67 forward and 53.25 backward; the MLP links inside Census Tree are 46.83 and 52.32.
 
@@ -46,6 +46,7 @@ Every set of links is unique on both the earlier and the later ID (0 duplicates,
 
 ## Cautions
 
+- **The 1940-1950 rows labelled CensusTree in the generated file are not Census Tree.** Census Tree covers 1850-1940 (censustree.org lists 36 pairs, none to 1950). `links1940_1950.dta` sits in the same folder, but it and the other two 1950 files (1920, 1930) are sorted by the later census's ID, while the 36 others are sorted by the earlier one. They are probably IPUMS MLP version 1.2 (April 2024), the only MLP version before 2.0 with those three pairs; this is not confirmed. Its rate, 48.95 forward, is left out of the table above.
 - MLP 2.0 and 1.0 are not built the same way: 1.0 links each pair of censuses directly, 2.0 also counts people joined through a third census.
 - Census Tree is not a single algorithm: it pools MLP, other automated links, and links based on FamilySearch users' family trees and hints. Its flagged sources overlap and do not sum to the total.
 - The 1850 and 1860 censuses name free people only, so most Black men in 1870 cannot be linked back to 1860; use the white backward rate for that pair.
