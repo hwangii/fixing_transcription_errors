@@ -103,6 +103,25 @@ status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
 machine = "A"
 
+# CHECKED BY HAND (2026-12-29): MATCHING/results/v26_linkage_abe.md. NON-TARGET MATCH RATE 28.67 (Old v26) -> 27.05 (New v26, MODEL
+# NAMES ON EVERY RECORD); ALL RECORDS 11,796,897 -> 12,762,851 LINKS (+8.19%) AGAINST 13,228,715 (+12.14%, TARGET-ONLY). NOT YET
+# WRITTEN BY THE PIPELINE AS repnum KEYS: TO DO WHEN THE SECTION 5 TABLE IS ADDED.
+[[claim]]
+id = "intro-every-record"
+text = 'falls from 28.7 to 27.1 percent'
+values = ["", ""]
+status = "scripted"
+script = "MATCHING/score_v26_links.do"
+machine = "A"
+
+[[claim]]
+id = "intro-every-record-gain"
+text = 'rises by 8 percent, against 12 percent when we replace only the names on which the transcribers disagree'
+values = ["", "linkGainAll"]
+status = "scripted"
+script = "MATCHING/score_v26_links.do + CODE/create_figures_SSHA2025.do"
+machine = "A"
+
 [[claim]]
 id = "intro-validation"
 text = 'rises from 530,698 to 1,346,534 and recall from 11.3 to 28.6 percent, while the share of links that the same data directly contradict falls in every specification we examine, from 4.96 to 2.40 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
