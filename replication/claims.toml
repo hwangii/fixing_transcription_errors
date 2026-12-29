@@ -73,10 +73,18 @@ machine = "A"
 
 [[claim]]
 id = "intro-target-link"
-text = '28.2 percent of our sample, increases from 9.0 to 19.8 percent, representing a 120 percent improvement'
-values = ["pctIncongruent", "linkRateTargetBefore", "linkRateTargetAfter", "linkGainTarget"]
+text = 'increases from 9.0 to 19.8 percent, representing a 120 percent improvement'
+values = ["linkRateTargetBefore", "linkRateTargetAfter", "linkGainTarget"]
 status = "scripted"
 script = "CODE/make_balance_exhibits.do + CODE/create_figures_SSHA2025.do"
+machine = "A"
+
+[[claim]]
+id = "intro-target-share"
+text = 'These records make up 28.2 percent of our sample'
+values = ["pctIncongruent"]
+status = "scripted"
+script = "CODE/make_balance_exhibits.do"
 machine = "A"
 
 [[claim]]
@@ -89,7 +97,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-all-gain"
-text = 'our improvements increase the overall linkage rate by 12 percent'
+text = 'the overall linkage rate increases by 12 percent'
 values = ["linkGainAll"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
