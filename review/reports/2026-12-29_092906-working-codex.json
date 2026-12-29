@@ -1,0 +1,42 @@
+{
+  "summary": "The new score-selection flag, selected-link counts, and reference classifications follow the upstream construction and existing scoring logic. The main concern is that the table places selected-record rates for different eligibility populations side by side without explaining the difference.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "selected-rate-eligibility-differs-across-rows",
+      "dimension": "identification",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "Selected-record rates use different eligibility populations across rows",
+      "location": "MATCHING/score_v26_scoretgt_links.do:442-459, MATCHING/score_v26_scoretgt_links.do:523-546, MATCHING/1n_v26_scoretgt_inputs.do:222-229",
+      "what_the_code_does": "The Every record and Target set rows set Nsel to N_full and N_restr, including records without a model first name. The score rows use sel26==1, derived from `used & prob < cutoff`; `used` requires a model first name. All four rates appear under the same selected-record heading.",
+      "why_it_matters": "The score rows exclude 1,782,666 sample men without a usable model first name, while the other rows include them. Differences between rows therefore reflect eligibility as well as the replacement rule; readers cannot interpret their rates as comparisons on the same population.",
+      "how_to_check": "Compare N_full with the eligible sample count in MATCHING/results/v26_scoretgt_inputs.md:5, then tabulate target and model-first-name eligibility for each reported Nsel group.",
+      "suggested_fix": "Add a table note defining each selected set and its model-first-name eligibility. If the prose compares rule performance directly, also report rates on a common eligible sample."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The saved score-selection flag equals the intended selection.",
+      "evidence": "MATCHING/1n_v26_scoretgt_inputs.do:139-142 checks existence and defines eligibility; lines 222-229 set the flag from that eligibility and the score cutoff. MATCHING/score_v26_scoretgt_links.do:99-110 retains and validates it."
+    },
+    {
+      "item": "Selected links and contradictions use the existing scoring definitions.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:464-475 uses the same selected-pair merge and contradiction predicate as lines 234-248."
+    },
+    {
+      "item": "The expanded LaTeX table has ten columns, and the added scalar names do not overwrite earlier scoring scalars.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:440-509 defines new selected-set scalars and keys; lines 523-549 declare and fill ten table columns."
+    },
+    {
+      "item": "The cleared-data scalar assertions are supported by the available Stata test.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:477-483 records the Stata 15.1 check; MATCHING/_run_part3_test.log ends with RUN-STATA-RC: 0."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so draft claims and table notes could not be checked.",
+    "External census data were unavailable and the full Stata pipeline was not run; realized selected-set rates remain unverified.",
+    "The 277 untracked historical review artifacts were read from disk, but their earlier reviews were not independently re-audited.",
+    "The brief identifies replication-pipeline wiring as an accepted gap and asks that it not be re-reported."
+  ]
+}

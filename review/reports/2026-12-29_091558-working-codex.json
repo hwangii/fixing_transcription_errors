@@ -1,0 +1,63 @@
+{
+  "summary": "The new selected-record counts and rates follow the input-selection logic, and the expanded LaTeX table has consistent column counts. The most important fix is to add this table and its inputs to the replication pipeline; the current master run cannot regenerate it.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "selection-table-absent-from-replication-pipeline",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The replication master never generates the new selection table",
+      "location": "MATCHING/score_v26_scoretgt_links.do:469, MATCHING/score_v26_scoretgt_links.do:497, replication/run_machineA.do:162-177, replication/build_v26_machineA.do:50, replication/hash_inputs.py:86-98",
+      "what_the_code_does": "The changed script writes `score_v26_scoretgt_links.tex` and `replace_selection_allstates.tex`. The replication master calls `score_v26_links.do` but never calls this script; the build master omits the score-selected input and link builders, and the input manifest omits their files.",
+      "why_it_matters": "A successful master replication run leaves the new paper exhibit stale or absent and cannot establish which score-selected inputs produced it.",
+      "how_to_check": "Run `rg -n 'score_v26_scoretgt_links|1n_v26_scoretgt_inputs|_v26_scoretgt_run|v26s20|v26s40' replication` and compare the hits with the files read at MATCHING/score_v26_scoretgt_links.do:25-31.",
+      "suggested_fix": "Add the score-selected builders and scorer to the ordered Machine A workflow, preflight and hash their inputs, and register the new repnum output and paper table with the claim checks."
+    },
+    {
+      "id": "selected-count-assertions-after-clear",
+      "dimension": "correctness",
+      "severity": "minor",
+      "confidence": "likely",
+      "title": "The new selected-count assertions run after the data have been cleared",
+      "location": "MATCHING/score_v26_scoretgt_links.do:465-467",
+      "what_the_code_does": "`clear` leaves zero observations immediately before `assert Nsel_v26`t' > 0 & Nsel_v26`t' < N_full` and the link-count assertion. Stata's observation-wise `assert` appears to test no rows, rather than checking these scalar conditions as intended.",
+      "why_it_matters": "If a selected denominator or link count is invalid, these guards may pass; the script can then fail during output writing, after earlier results have been overwritten. The existing input report indicates both selected groups are nonempty, so this is a guard failure, not evidence that a current rate is wrong.",
+      "how_to_check": "In Stata, run `clear`, `scalar test_n = 0`, then `assert test_n > 0` and inspect the return code. Separately tabulate `sel26_s20` and `sel26_s40` in the scoring sample.",
+      "suggested_fix": "Use scalar `if` checks with an explicit error exit before opening any output files, or run the assertions while observations remain in memory."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The score-selection flag represents the intended eligible selection.",
+      "evidence": "MATCHING/1n_v26_scoretgt_inputs.do:130-142 defines `used = exists & hasf`; lines 223 and 229 define `sel = used & prob < cutoff` and the saved flag as `ex_m & sel`, with `ex_m == exists` checked at lines 139-140. Thus the extra `ex_m` condition does not remove selected records."
+    },
+    {
+      "item": "Selected link counts use the same pair restriction as the existing linkage rates.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:219-227 retains five-year pairs; lines 234-239 count pairs merged to the sample. Lines 450-463 apply the same `merge m:1 histid ..., keep(3)` to each selected denominator."
+    },
+    {
+      "item": "The new selected-share denominators match the stated sample.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:444-453 uses the full sample, target subset, and saved score-selection flags as described in review/briefs/2026-12-29-replace-selection-table.md:32-43. The recorded score-selected counts imply approximately 18.9% and 38.3% of the full sample (MATCHING/results/v26_scoretgt_inputs.md:7-11)."
+    },
+    {
+      "item": "The expanded LaTeX rows have ten columns.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:499-525 declares one label plus nine numeric columns; both header rows, the five data rows, the section heading, and the Records row occupy ten columns."
+    },
+    {
+      "item": "The new repnum keys are valid and the changed code does not redefine earlier scoring scalars.",
+      "evidence": "MATCHING/score_v26_scoretgt_links.do:426-431 and 479-485 generate letter-only keys accepted by replication/stata/repnum.ado:38-40. The added selected-rate calculations at lines 440-468 assign new scalar names and do not overwrite `L_full_*` or `rate_*`."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied. Claims-vs-code review was limited to the changed code, its table labels, and the review brief; draft prose and table notes could not be checked.",
+    "The external census data were unavailable and the Stata pipeline was not run. Selected counts and runtime behavior are inferred from source and existing result files.",
+    "The Stata behavior of `assert` on zero observations was not tested in an installed Stata session; that finding is marked likely.",
+    "The 270 untracked historical review artifacts were read and searched for references to the current selection-table change, but their earlier reviews were not independently re-audited."
+  ]
+}

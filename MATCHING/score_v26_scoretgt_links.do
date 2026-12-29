@@ -96,10 +96,19 @@ foreach t in ans true tgt s20 s40 {
 		exit 601
 	}
 	local m = cond("`t'"=="ans", "mi", "mi_true_cleaned")
+	/*2026-12-29: s20/s40 ALSO KEEP name_true_cleaned_exists, WHICH IN THOSE */
+	/*FILES IS THE SELECTION ITSELF (1n_v26_scoretgt_inputs.do: ex_m & sel,  */
+	/*AND sel REQUIRES A MODEL ROW WITH A FIRST NAME).                        */
+	local kv "id `m'"
+	if inlist("`t'","s20","s40") local kv "id `m' name_true_cleaned_exists"
 	foreach f of local files {
-		append using `"`div'/`dd'/`f'"', keep(id `m')
+		append using `"`div'/`dd'/`f'"', keep(`kv')
 	}
 	rename (id `m') (histid mi26_`t')
+	if inlist("`t'","s20","s40") {
+		assert inlist(name_true_cleaned_exists,0,1)
+		rename name_true_cleaned_exists sel26_`t'
+	}
 	isid histid
 	tempfile mi26_`t'
 	save `mi26_`t''
@@ -134,7 +143,14 @@ quietly count if target==0 & mi26_tgt!=mi26_ans
 display "sample non-target records whose v26tgt initial differs from v26's: " r(N)
 quietly count if mi26_ans!=mi_anc
 display "sample records whose v26 Ancestry initial differs from the paper's: " r(N)
-keep histid target mi_v_* mi_anc
+/*SELECTED FOR REPLACEMENT UNDER s20/s40 (2026-12-29); A SAMPLE MAN ABSENT  */
+/*FROM THE INPUTS (COUNTED ABOVE) IS NOT SELECTED.                          */
+foreach t in s20 s40 {
+	replace sel26_`t' = 0 if missing(sel26_`t')
+	quietly count if sel26_`t'==1
+	display "sample men selected under `t': " %12.0fc r(N) " (" %5.2f 100*r(N)/_N "% of the sample)"
+}
+keep histid target mi_v_* mi_anc sel26_s20 sel26_s40
 tempfile cn1940_full
 save `cn1940_full'
 scalar N_full = _N
@@ -421,6 +437,69 @@ foreach c of local selcombos {
 		assert ver_`s'_`c' + unv_`s'_`c' + con_`s'_`c' == L_`s'_`c'
 	}
 }
+/*THE RECORDS EACH VERSION SELECTS FOR REPLACEMENT, AND THEIR LINKAGE RATE  */
+/*WITH ANCESTRY'S NAMES (Lbsel, FROM v26) AND WITH THAT VERSION'S (Lasel):  */
+/*EVERY RECORD = THE SAMPLE; TARGET SET = target==1 (WHETHER OR NOT THE     */
+/*MODEL READ THE NAME); s20/s40 = sel26 (ALL HAVE A MODEL FIRST NAME).      */
+scalar Nsel_v26ml   = N_full
+scalar Lbsel_v26ml  = L_full_v26
+scalar Lasel_v26ml  = L_full_v26ml
+scalar Nsel_v26tgt  = N_restr
+scalar Lbsel_v26tgt = L_restr_v26
+scalar Lasel_v26tgt = L_restr_v26tgt
+/*LINKS ON THE SELECTED RECORDS THAT THE REFERENCE CONTRADICTS (Cbsel, Casel),*/
+/*CLASSIFIED AS IN PART 1 (2026-12-29 REVIEW, ROUND 2).                      */
+scalar Cbsel_v26ml  = con_full_v26
+scalar Casel_v26ml  = con_full_v26ml
+scalar Cbsel_v26tgt = con_restr_v26
+scalar Casel_v26tgt = con_restr_v26tgt
+/*AND THOSE IT VERIFIES (Vbsel, Vasel), SO THE SHARE AMONG LINKS IT CAN     */
+/*ASSESS, con/(ver+con), CAN BE REPORTED BESIDE con/links (ROUND 3).        */
+scalar Vbsel_v26ml  = ver_full_v26
+scalar Vasel_v26ml  = ver_full_v26ml
+scalar Vbsel_v26tgt = ver_restr_v26
+scalar Vasel_v26tgt = ver_restr_v26tgt
+foreach t in s20 s40 {
+	use histid sel26_`t' using `cn1940_full', clear
+	keep if sel26_`t'==1
+	scalar Nsel_v26`t' = _N
+	keep histid
+	isid histid
+	tempfile den_sel_`t'
+	save `den_sel_`t''
+	foreach c in v26 v26`t' {
+		use `pairs_`c'', clear
+		rename histid1940 histid
+		merge m:1 histid using `den_sel_`t'', keep(3) nogenerate
+		if "`c'"=="v26" scalar Lbsel_v26`t' = _N
+		else            scalar Lasel_v26`t' = _N
+		rename histid histid1940
+		merge m:1 histid1940 using `true_by1940', keep(1 3) gen(person_merge)
+		merge m:1 histid1930 using `true_by1930', keep(1 3) gen(merge30)
+		quietly count if (person_merge == 3 & histid1930 != true_histid1930) | (person_merge == 1 & merge30 == 3)
+		local nc = r(N)
+		quietly count if person_merge == 3 & histid1930 == true_histid1930
+		local nv = r(N)
+		quietly count if person_merge == 1 & merge30 == 1
+		assert `nv' + r(N) + `nc' == _N
+		if "`c'"=="v26" {
+			scalar Cbsel_v26`t' = `nc'
+			scalar Vbsel_v26`t' = `nv'
+		}
+		else {
+			scalar Casel_v26`t' = `nc'
+			scalar Vasel_v26`t' = `nv'
+		}
+	}
+	clear
+	/*assert ON SCALARS FAILS WITH rc 9 EVEN WITH NO DATA IN MEMORY (TESTED   */
+	/*IN STATA 15.1, 2026-12-29).                                             */
+	assert Nsel_v26`t' > 0 & Nsel_v26`t' < N_full
+	assert Lbsel_v26`t' > 0 & Lasel_v26`t' > 0
+	assert Lbsel_v26`t' <= L_full_v26 & Lasel_v26`t' <= L_full_v26`t'
+	assert Cbsel_v26`t' <= con_full_v26 & Casel_v26`t' <= con_full_v26`t'
+	assert Vbsel_v26`t' + Cbsel_v26`t' > 0 & Vasel_v26`t' + Casel_v26`t' > 0
+}
 repnum open using "$REP_RESULTS/score_v26_scoretgt_links.tex", script(MATCHING/score_v26_scoretgt_links.do)
 foreach c of local selcombos {
 	local K "`k_`c''"
@@ -429,9 +508,30 @@ foreach c of local selcombos {
 	repnum sel`K'RateTarget = 100*rate_restr_`c',  format(%5.2f)
 	repnum sel`K'RateAgree  = 100*rate_non_`c',    format(%5.2f)
 	repnum sel`K'Contra       = 100*con_full_`c'/L_full_`c',   format(%5.2f)
+	/*AMONG LINKS THE REFERENCE CAN ASSESS, AND THE SHARE IT CAN ASSESS.      */
+	repnum sel`K'ContraAdj    = 100*con_full_`c'/(ver_full_`c'+con_full_`c'), format(%5.2f)
+	repnum sel`K'Assessed     = 100*(ver_full_`c'+con_full_`c')/L_full_`c',   format(%5.1f)
 	repnum sel`K'ContraTarget = 100*con_restr_`c'/L_restr_`c', format(%5.2f)
 	repnum sel`K'ContraAgree  = 100*con_non_`c'/L_non_`c',     format(%5.2f)
-	if "`c'"!="v26" repnum sel`K'Gain = 100*(L_full_`c'/L_full_v26 - 1), format(%5.1f)
+	if "`c'"!="v26" {
+		repnum sel`K'Gain          = 100*(L_full_`c'/L_full_v26 - 1), format(%5.1f)
+		repnum sel`K'SelN          = Nsel_`c',               format(%12.0fc)
+		repnum sel`K'SelShare      = 100*Nsel_`c'/N_full,    format(%5.1f)
+		repnum sel`K'SelRateBefore = 100*Lbsel_`c'/Nsel_`c', format(%5.2f)
+		repnum sel`K'SelRateAfter  = 100*Lasel_`c'/Nsel_`c', format(%5.2f)
+		repnum sel`K'SelContraBefore = 100*Cbsel_`c'/Lbsel_`c', format(%5.2f)
+		repnum sel`K'SelContraAfter  = 100*Casel_`c'/Lasel_`c', format(%5.2f)
+		repnum sel`K'SelContraAdjBefore = 100*Cbsel_`c'/(Vbsel_`c'+Cbsel_`c'), format(%5.2f)
+		repnum sel`K'SelContraAdjAfter  = 100*Casel_`c'/(Vasel_`c'+Casel_`c'), format(%5.2f)
+		repnum sel`K'SelAssessedBefore  = 100*(Vbsel_`c'+Cbsel_`c')/Lbsel_`c', format(%5.1f)
+		repnum sel`K'SelAssessedAfter   = 100*(Vasel_`c'+Casel_`c')/Lasel_`c', format(%5.1f)
+		/*NET FALL IN LINKS ON THE RECORDS THE VERSION DOES NOT SELECT.        */
+		repnum sel`K'UnselNetDrop = (L_full_v26 - Lbsel_`c') - (L_full_`c' - Lasel_`c'), format(%12.0fc)
+	}
+	/*SHARE VALIDATED BY MIDDLE INITIAL, ALL RECORDS, EACH VERSION'S OWN 1940 */
+	/*INITIAL. THE .md's ANCESTRY-INITIAL ROW IS NOT EXPORTED: IT USES THE    */
+	/*PRE-v26 INITIALS (ROUND 3 REVIEW).                                       */
+	repnum sel`K'Mi    = 100*sv_full_`c',  format(%5.2f)
 }
 /*NET FALL IN LINKS ON RECORDS WHERE THE TRANSCRIBERS AGREE, RELATIVE TO    */
 /*ANCESTRY'S NAMES (LINKS LOST MINUS LINKS GAINED, NOT GROSS LOSSES).       */
@@ -445,28 +545,33 @@ repnum close
 tempname t
 file open `t' using "$REP_PAPER/figures/replace_selection_allstates.tex", write replace text
 file write `t' "%GENERATED BY MATCHING/score_v26_scoretgt_links.do -- DO NOT EDIT BY HAND." _n
-file write `t' "\begin{tabular}{l*{6}{r}}" _n "\hline\hline" _n
-file write `t' " & & \multicolumn{3}{c}{Linkage rate (\%)} & Change in & Contradicted \\" _n
-file write `t' "\cline{3-5}" _n
-file write `t' "Names replaced with ours & Links & All & Target set & Transcribers agree & links (\%) & (\% of links) \\" _n "\hline" _n
+file write `t' "\begin{tabular}{l*{9}{r}}" _n "\hline\hline" _n
+file write `t' " & & \multicolumn{3}{c}{Linkage rate (\%)} & \multicolumn{3}{c}{Records selected for replacement} & Change in & Contradicted \\" _n
+file write `t' "\cline{3-5}\cline{6-8}" _n
+file write `t' "Names replaced with ours & Links & All & Target set & Transcribers agree & Share (\%) & Rate before (\%) & Rate after (\%) & links (\%) & (\% of links) \\" _n "\hline" _n
 local l_v26    "None (Ancestry's names)"
 local l_v26ml  "Every record"
 local l_v26tgt "Target set only"
 local l_v26s20 "Lowest 20 percent of first-name confidence"
 local l_v26s40 "Lowest 40 percent of first-name confidence"
 foreach c of local selcombos {
-	if "`c'"=="v26s20" file write `t' "\multicolumn{7}{l}{\textit{Selected by model confidence, without a second transcription}} \\" _n
+	if "`c'"=="v26s20" file write `t' "\multicolumn{10}{l}{\textit{Selected by model confidence, without a second transcription}} \\" _n
 	file write `t' "`l_`c''"
 	file write `t' " & " (strtrim(string(L_full_`c', "%12.0fc")))
 	foreach s in full restr non {
 		file write `t' " & " (strtrim(string(100*rate_`s'_`c', "%5.2f")))
 	}
-	if "`c'"=="v26" file write `t' " & "
-	else file write `t' " & " (strtrim(string(100*(L_full_`c'/L_full_v26 - 1), "%5.1f")))
+	if "`c'"=="v26" file write `t' " & & & & "
+	else {
+		file write `t' " & " (strtrim(string(100*Nsel_`c'/N_full, "%5.1f")))
+		file write `t' " & " (strtrim(string(100*Lbsel_`c'/Nsel_`c', "%5.2f")))
+		file write `t' " & " (strtrim(string(100*Lasel_`c'/Nsel_`c', "%5.2f")))
+		file write `t' " & " (strtrim(string(100*(L_full_`c'/L_full_v26 - 1), "%5.1f")))
+	}
 	file write `t' " & " (strtrim(string(100*con_full_`c'/L_full_`c', "%5.2f"))) " \\" _n
 }
 file write `t' "\hline" _n "Records & "
-file write `t' " & " (strtrim(string(N_full, "%12.0fc"))) " & " (strtrim(string(N_restr, "%12.0fc"))) " & " (strtrim(string(N_non, "%12.0fc"))) " & & \\" _n
+file write `t' " & " (strtrim(string(N_full, "%12.0fc"))) " & " (strtrim(string(N_restr, "%12.0fc"))) " & " (strtrim(string(N_non, "%12.0fc"))) " & & & & & \\" _n
 file write `t' "\hline\hline" _n "\end{tabular}" _n
 file close `t'
 type "$REP_PAPER/figures/replace_selection_allstates.tex"

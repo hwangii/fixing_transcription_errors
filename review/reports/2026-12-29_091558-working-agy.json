@@ -1,0 +1,90 @@
+{
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "Compare MATCHING/results/v26_scoretgt_linkage_abe.md:16,18,48 (Share validated, MI: 86.08% -> 85.65% for s20 and 86.05% for s40; Ancestry-MI yardstick: 86.08% -> 85.85% / 85.89%; non-target MI: 88.98% -> 88.22%) and MATCHING/results/v26_scoretgt_inputs.md:10-11 (58.08% / 66.36% of selected men are target==0) against MATCHING/score_v26_scoretgt_links.do:450-486,499-523, which computes only Lbsel/Lasel on den_sel_s20/den_sel_s40 and omits both selected-subset contradicted rates and MI validation.",
+      "id": "selected-subset-quality-omitted-hides-mi-decline",
+      "location": "MATCHING/score_v26_scoretgt_links.do:450-486, MATCHING/score_v26_scoretgt_links.do:499-523",
+      "severity": "major",
+      "suggested_fix": "Inside the foreach c in v26 v26`t' loop at lines 458-464 (while the selected-subset links are already in memory), merge true_by1940 and true_by1930 to compute and export sel<K>SelContraBefore and sel<K>SelContraAfter (as a share of selected links), and export PART 1's existing middle-initial validation scalars (sv_full_`c' and sva_full_`c') via repnum so the prose can report link quality on the score-selected subsets and disclose the MI-validation decline under s20/s40.",
+      "title": "Selected-record columns report linkage rates without link quality, hiding that s20/s40 worsen middle-initial validation below Ancestry's baseline",
+      "what_the_code_does": "In PART 3, lines 450-464 merge pairs_v26 and pairs_v26`t' against den_sel_`t' to compute only link counts and linkage rates (Lbsel_v26`t'/Nsel_v26`t', Lasel_v26`t'/Nsel_v26`t') for the score-selected subsets, and lines 470-523 export/print only all-record Contradicted (% of links) (100*con_full_`c'/L_full_`c') as a quality metric. Neither contradicted rates on den_sel_s20/den_sel_s40 nor PART 1's middle-initial validation rates (sv_full_*, sva_full_*) are exported or shown.",
+      "why_it_matters": "Under v26s20 and v26s40, 81.1% and 61.7% of all records are untouched, so all-record Contradicted (% of links) (2.64% -> 2.58% -> 2.49%, computed only against the selected FamilySearch-profile reference set) heavily dilutes quality changes on the selected subsets. Meanwhile, the script's own logged results in MATCHING/results/v26_scoretgt_linkage_abe.md:16,18,48 show that both s20 and s40 lower overall middle-initial validation below Ancestry's baseline (86.08% -> 85.65% for s20 and 86.05% for s40; on the fixed Ancestry-MI yardstick, 86.08% -> 85.85% / 85.89%, and non-target MI drops 88.98% -> 88.22%) because 58.1%-66.4% of low-confidence selections overwrite agreeing records with the model's least certain predictions. Showing a linkage-rate lift on selected records without selected-subset quality metrics lets a reader infer quality improved there when an independent validation measure actually deteriorates."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "replication",
+      "how_to_check": "Run `Select-String -Path replication\\* -Pattern 'score_v26_scoretgt_links|replace_selection_allstates|v26s20|v26s40'` (returns zero matches) and compare with MATCHING/score_v26_scoretgt_links.do:102-112,450-498.",
+      "id": "score-selected-shards-now-feed-paper-table-outside-replication",
+      "location": "MATCHING/score_v26_scoretgt_links.do:102-112, MATCHING/score_v26_scoretgt_links.do:450-498, replication/run_machineA.do:59-75, replication/run_machineA.do:163-177, replication/hash_inputs.py:87-97, replication/build_v26_machineA.do:50",
+      "severity": "major",
+      "suggested_fix": "Add divided_file1940_v26s{20,40}_tgt_cleaned/norace*.dta and link1930_1940_v26s{20,40}_mltgt1940_cleaned_noraceblock0.dta to replication/run_machineA.do's preflight and replication/hash_inputs.py, invoke MATCHING/score_v26_scoretgt_links.do from run_machineA.do under $REP_LINKS==\"v26\", add 1n_v26_scoretgt_inputs and _v26_scoretgt_run to replication/build_v26_machineA.do, and register replace_selection_allstates.tex and the sel* keys in replication/claims.toml once run.",
+      "title": "Paper table now depends directly on divided_file1940_v26s{20,40}_tgt_cleaned shards, while the script and its inputs remain outside run_machineA.do and hash_inputs.py",
+      "what_the_code_does": "Lines 102-112 and 450-498 read name_true_cleaned_exists from divided_file1940_v26s20_tgt_cleaned and divided_file1940_v26s40_tgt_cleaned to construct the new Share (%), Rate before (%), and Rate after (%) columns of $REP_PAPER/figures/replace_selection_allstates.tex and the sel*Sel* keys of $REP_RESULTS/score_v26_scoretgt_links.tex. Previously those shards fed only the working .md's middle-initial validation rows, not the paper exhibit. Neither MATCHING/score_v26_scoretgt_links.do nor its v26s20/v26s40 divided-file and link-file inputs appear in replication/run_machineA.do, replication/hash_inputs.py, or replication/build_v26_machineA.do.",
+      "why_it_matters": "Running .\\replication\\Run-MachineA.ps1 or replication/build_v26_machineA.do will not build the s20/s40 inputs or regenerate replace_selection_allstates.tex / score_v26_scoretgt_links.tex, and replication/hash_inputs.py --check does not verify the divided_file1940_v26s{20,40}_tgt_cleaned shards that now directly determine columns 6-8 of a paper table."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "claims-vs-code",
+      "how_to_check": "Inspect MATCHING/results/v26_scoretgt_inputs.md:5,10-11 (51,036,859 - 49,254,193 = 1,782,666 ineligible sample men; 14,416,543 - 13,587,404 = 829,139 ineligible target men; 9,657,649 / 51,036,859 = 18.92%; 19,564,803 / 51,036,859 = 38.33%) and MATCHING/results/nomodel_diag.md:15-18 (mean namefrst_ml_prob = 0.000 when model first name is empty), alongside MATCHING/score_v26_scoretgt_links.do:442-455,500-521.",
+      "id": "selected-records-eligibility-asymmetry-across-rows",
+      "location": "MATCHING/score_v26_scoretgt_links.do:440-455, MATCHING/score_v26_scoretgt_links.do:500-521, MATCHING/1n_v26_scoretgt_inputs.do:134, MATCHING/1n_v26_scoretgt_inputs.do:222, MATCHING/1n_v26_scoretgt_inputs.do:229, MATCHING/1f_v26_inputs.do:174-194, MATCHING/1f_v26_inputs.do:234-237",
+      "severity": "minor",
+      "suggested_fix": "Keep the current scalars (each faithfully reflects its own rule's selected set and keeps Every record / Target set aligned with columns 3-4), but state both points explicitly in the table note for replace_selection_allstates.tex: (1) Every record and Target set only include records where the model produced no usable first name or no model row (falling back to Ancestry), whereas the score-selected rows exclude all 1.78M sample men without a read model first name; and (2) Share (%) is 18.9% and 38.3% rather than 20.0% and 40.0% because percentiles are defined over all-age men with a model first name (63.7M) while Share (%) divides by all 51.0M linkage-sample men.",
+      "title": "\"Records selected for replacement\" mixes intention-to-treat sets (including failed model reads) in rows 2-3 with model-readable-only sets in rows 4-5",
+      "what_the_code_does": "Under the single spanner \"Records selected for replacement\" (Share (%), Rate before (%), Rate after (%)), lines 444-449 define Nsel_v26ml = N_full (100.0%, 51,036,859) and Nsel_v26tgt = N_restr (28.2%, 14,416,543), which include 1,782,666 sample men (3.49%) and 829,139 target men (5.75%) with no read model first name (including ~1.6%/~1.8% with no model row at all in 1f_v26_inputs.do:174, who keep Ancestry's names, plus 1,432 men absent from the 1940 inputs). By contrast, lines 450-454 define Nsel_v26s20 and Nsel_v26s40 from sel26_`t' == 1 (18.9% and 38.3%), which in 1n_v26_scoretgt_inputs.do:134,222,229 conditions on used = exists & hasf, excluding all 1,782,666 failed-read men even though empty model first names score ~0.000 on namefrst_ml_prob and are 46.5% target.",
+      "why_it_matters": "Comparing Rate before and Rate after across rows puts unconditional sets (where 5.75% of Target set only lacks a model first name and ~1.8% cannot be replaced at all) directly beside model-readable-only subsets for s20/s40 that drop the hardest-to-read 3.5% of records. In addition, printing Share (%) = 18.9 and 38.3 beside row labels \"Lowest 20 percent of first-name confidence\" and \"Lowest 40 percent of first-name confidence\" looks like a discrepancy unless the table note explains both the all-age eligible percentile denominator (63.7M -> 19.6%/39.7% of eligible sample men) and the 51.0M full-sample denominator (18.9%/38.3%)."
+    },
+    {
+      "confidence": "verified",
+      "dimension": "identification",
+      "how_to_check": "After running score_v26_scoretgt_links.do, compare (Lasel_v26s20 - Lbsel_v26s20) against (L_full_v26s20 - L_full_v26) (= +149,730) and (Lasel_v26s40 - Lbsel_v26s40) against (L_full_v26s40 - L_full_v26) (= +359,212); the gap equals the net link loss on the untouched unselected records (L_full_v26 - Lbsel_`c') - (L_full_`c' - Lasel_`c').",
+      "id": "unselected-record-spillover-unreported-for-s20-s40",
+      "location": "MATCHING/score_v26_scoretgt_links.do:450-485, MATCHING/score_v26_scoretgt_links.do:500-522",
+      "severity": "minor",
+      "suggested_fix": "Compute and export sel<K>UnselNetDrop = (L_full_v26 - Lbsel_`c') - (L_full_`c' - Lasel_`c') (or unselected before/after linkage rates) via repnum for v26s20 and v26s40 (zero additional merges; pure arithmetic on existing scalars) and note in the table footnote or text that ABE uniqueness competition causes link losses on untouched unselected records, reconciling selected-record gains with the smaller overall gain.",
+      "title": "Selected-record gains for s20/s40 do not reconcile with overall link gains without the unselected-record ABE uniqueness spillover",
+      "what_the_code_does": "Lines 450-485 compute and export Nsel, Lbsel, Lasel, SelShare, SelRateBefore, and SelRateAfter on the 18.9% (s20) and 38.3% (s40) selected subsets alongside all-sample Links and Change in links (%) (+1.3% and +3.0%), without exporting the complementary net link change on the untouched unselected 81.1% and 61.7% of records (sel26_`t' == 0).",
+      "why_it_matters": "Under ABE exact linking (unique_m(2) unique_f(2)), modifying names on selected records changes uniqueness within birthplace-name-age cells and drops links on untouched unselected records (just as Target set only reduces untouched Transcribers agree links by 125,221 net). Consequently, Share * (Rate after - Rate before) will exceed the all-sample linkage-rate increase (0.30 pp for s20, 0.70 pp for s40), and a referee checking the table arithmetic will ask why the selected-record gain does not add up to the overall gain."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied; claims-vs-code checks were conducted against the table headers/labels written by MATCHING/score_v26_scoretgt_links.do, review/briefs/2026-12-29-replace-selection-table.md, replication/claims.toml, and MATCHING/results/*.md rather than the paper prose or planned Section 5 table notes.",
+    "External data files on D:\\SNU ECON Dropbox\\... and F:\\... are outside this read-only review environment and Stata could not be executed; runtime counts (including the realized Lbsel/Lasel values for v26s20 and v26s40) were verified by source inspection and existing logs (MATCHING/1n_v26_scoretgt_inputs.log, MATCHING/1f_v26_inputs.log, MATCHING/score_v26_links.log, MATCHING/_run_part3_test.log) rather than a live run of score_v26_scoretgt_links.do.",
+    "Review was scoped to the uncommitted working-tree diff (MATCHING/score_v26_scoretgt_links.do and review/briefs/2026-12-29-replace-selection-table.md) plus the untracked non-report file review/revision-notes-2026-11-13.md, reading upstream/downstream scripts (1n_v26_scoretgt_inputs.do, 1f_v26_inputs.do, 1c_tgt_divided_files.do, 2_ABE_matchingV3_christian_torben.do, 3_append_and_clean_all_links_christian_torbenV2.do, build_linkage_sample1940.do, repnum.ado, check_claims.py, run_machineA.do, hash_inputs.py, build_v26_machineA.do) for verification only; unrelated analysis scripts were not audited."
+  ],
+  "summary": "The second-round changes to MATCHING/score_v26_scoretgt_links.do are syntactically and arithmetically sound: name_true_cleaned_exists in the s20/s40 divided files equals the selection indicator identically, missing values for the 1,432 sample men absent from the 1940 inputs are cleanly zeroed, PART 3 counts selected links using the exact same merge definition as PART 1 without altering Parts 0-2, and the expanded 10-column LaTeX table and 16 new repnum keys are valid. The most important substantive issue is that adding selected-record linkage rates without selected-subset quality metrics (and omitting PART 1's middle-initial validation) hides that s20/s40 actually reduce middle-initial validation below Ancestry's baseline (86.08% -> 85.65% / 86.05%), while the table's new direct dependence on divided_file1940_v26s{20,40}_tgt_cleaned remains unwired from run_machineA.do and hash_inputs.py.",
+  "verified_clean": [
+    {
+      "evidence": "Traced MATCHING/1f_v26_inputs.do:174 (byte name_true_cleaned_exists = _merge==3 & N==1), MATCHING/1n_v26_scoretgt_inputs.do:93,122,124-125,131-134,162-163,172,214,218,222,229 (assert name_true_cleaned_exists == exists passed across all shards in 1n_v26_scoretgt_inputs.log with RUN-STATA-RC: 0; used = exists & hasf; assert !missing(prob) on used; sel = used & prob < cut => sel==1 implies exists==1 implies ex_m==1, so ex_m & sel === sel strictly in {0,1}). Line 109 of score_v26_scoretgt_links.do additionally asserts inlist(name_true_cleaned_exists,0,1).",
+      "item": "Equivalence of name_true_cleaned_exists to the selection indicator in divided_file1940_v26s{20,40}_tgt_cleaned"
+    },
+    {
+      "evidence": "Traced MATCHING/score_v26_scoretgt_links.do:102-112,116-124,148-155: local kv resets to \"id `m'\" on every loop iteration before the s20/s40 override; merge 1:1 histid using mi26_t, keep(1 3) retains all 51,036,859 sample men (isid histid checked on both sides); replace sel26_`t' = 0 if missing(sel26_`t') recodes the 1,432 sample men absent from the 1940 inputs to 0 (matching 1n_v26_scoretgt_inputs.md:5 and score_v26_links.log:771-806), leaving zero missing values; expected selected counts are 9,657,649 (18.92% -> 18.9%) and 19,564,803 (38.33% -> 38.3%), matching v26_scoretgt_inputs.md:10-11.",
+      "item": "PART 0 append, 1:1 merge, and missing-to-zero handling of sel26_s20 and sel26_s40"
+    },
+    {
+      "evidence": "Verified MATCHING/score_v26_scoretgt_links.do:153-174 (den_* reads only histid from cn1940_*) and lines 256,264 (PART 1 merges cn1940_`s' with explicit keepusing(mi_v_`c') and keepusing(mi_anc)), so carrying sel26_s20 and sel26_s40 into cn1940_full cannot alter any PART 1 scalar, Table 4 check, or MATCHING/results/v26_scoretgt_linkage_abe.md output.",
+      "item": "Non-interference of the new sel26_s20/sel26_s40 variables with Parts 0-2 and existing outputs"
+    },
+    {
+      "evidence": "Verified MATCHING/score_v26_scoretgt_links.do:450-468: den_sel_`t' filters cn1940_full to sel26_`t'==1 with isid histid; foreach c in v26 v26`t' merges pairs_`c' m:1 on histid1940 -> histid using den_sel_`t', keep(3) nogenerate and counts _N, identical to PART 1 lines 222-227; clear runs at lines 425 and 465 before assertions, repnum, and file write (preventing variable-vs-scalar shadowing while preserving locals, scalars, and tempfiles); foreach t ends at line 468 before tempname t at line 495; assertions at lines 466-467 rule out zero division and verify subset bounds. Executed cleanly on synthetic data in MATCHING/_run_part3_test.log:614-798.",
+      "item": "PART 3 selected-record merge, link-counting definition, macro/scalar hygiene, and assertions"
+    },
+    {
+      "evidence": "Verified all 16 new keys in MATCHING/score_v26_scoretgt_links.do:481-484 (sel{Every,Target,ScoreTwenty,ScoreForty}{SelN,SelShare,SelRateBefore,SelRateAfter}) match ^[A-Za-z]+$ per replication/stata/repnum.ado:36, have zero collisions across replication/results/*.tex, match the formulas printed in lines 517-520, and passed repnum execution in MATCHING/_run_part3_test.log:669-726. Counted columns in every row of lines 499-526 under \\begin{tabular}{l*{9}{r}}: header row 1 (1+1+3+3+1+1=10), \\cline{3-5}\\cline{6-8}, header row 2 (10), \\multicolumn{10}{l} subheading, v26 row (\" & & & & \" = 4 blank cells -> 10 cols), non-v26 rows (10 cols), and Records row (\" & & & & & \\\\\" -> 10 cols aligned with N_full/N_restr/N_non under cols 3-5), confirmed by MATCHING/_run_part3_test.log:784-800.",
+      "item": "Validity and uniqueness of new repnum keys and 10-column LaTeX table alignment"
+    },
+    {
+      "evidence": "Read review/revision-notes-2026-11-13.md in full (20 lines): personal author revision notes on draft framing and citations, containing no analysis code or generated outputs.",
+      "item": "Untracked file review/revision-notes-2026-11-13.md contains draft notes only"
+    }
+  ]
+}
