@@ -73,7 +73,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-target-link"
-text = '28.2 percent of our sample---our improved transcriptions increase the linking rate from 9.0 to 19.8 percent, representing a 120 percent improvement'
+text = '28.2 percent of our sample, increases from 9.0 to 19.8 percent, representing a 120 percent improvement'
 values = ["pctIncongruent", "linkRateTargetBefore", "linkRateTargetAfter", "linkGainTarget"]
 status = "scripted"
 script = "CODE/make_balance_exhibits.do + CODE/create_figures_SSHA2025.do"
