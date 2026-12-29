@@ -104,14 +104,6 @@ script = "CODE/create_figures_SSHA2025.do"
 machine = "A"
 
 [[claim]]
-id = "intro-legibility"
-text = 'where the linkage rate rises by 26 percent against 4.6 percent in the most legible quartile'
-values = ["legGainLowest", "legGainHighest"]
-status = "scripted"
-script = "CODE/compute_legibility_quartiles.do"
-machine = "A"
-
-[[claim]]
 id = "intro-validation"
 text = 'rises from 530,698 to 1,346,534 and recall from 11.3 to 28.6 percent, while the share of links that the same data directly contradict falls in every specification we examine, from 4.96 to 2.40 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
 values = [
@@ -962,16 +954,6 @@ machine = "A"
 
 
 # ======================================================================= CONCLUSION
-
-[[claim]]
-id = "intro-hardest-baseline"
-text = 'most valuable where records are hardest to read, which is also where baseline linking rates are lower'
-values = []
-assert = "legGainLowest > legGainSecond and legGainLowest > legGainThird and legGainLowest > legGainHighest and legLinkBaseLowest < legLinkBaseHighest"
-status = "scripted"
-script = "CODE/compute_legibility_quartiles.do"
-machine = "A"
-note = "Replaced 'addressing the most severe biases in linked samples' on 2026-10-31; no analysis estimates bias. Baseline 16.9 (least legible) vs 27.7 (most legible)."
 
 [[claim]]
 id = "conclusion-coverage"
