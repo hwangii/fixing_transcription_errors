@@ -1,5 +1,6 @@
-/*SCORE THE SCORE-SELECTED TARGET LINKS (2026-12-20). READ-ONLY            */
-/*EXCEPT FOR MATCHING/results/v26_scoretgt_linkage_abe.md. Derived from     */
+/*SCORE THE SCORE-SELECTED TARGET LINKS (2026-12-20). READS THE DATA ONLY; */
+/*WRITES MATCHING/results/v26_scoretgt_linkage_abe.md AND (PART 3) A PAPER  */
+/*TABLE AND A repnum FILE. Derived from     */
 /*score_v26_links.do (same sample, truth and definitions; its check that   */
 /*ans/true reproduce the main table and the Table 4 check are kept), with  */
 /*Sam's design as two extra columns (1n_v26_scoretgt_inputs.do,           */
@@ -7,7 +8,8 @@
 /*  v26s20  Ancestry's names; model names where namefrst_ml_prob < p20     */
 /*  v26s40  same, < p40                                                    */
 /*Each version is scored with its own 1940 middle initial (the gated       */
-/*records carry the model's). Not a paper exhibit; writes no repnum file.  */
+/*records carry the model's). PART 3 (2026-12-29) writes a paper table and  */
+/*a repnum file; the .md stays a working file.                             */
 
 clear all
 set more off
@@ -28,6 +30,22 @@ local f_v26tgt "`links'/link1930_1940_v26_mltgt1940_cleaned_noraceblock0.dta"
 local f_v26s20 "`links'/link1930_1940_v26s20_mltgt1940_cleaned_noraceblock0.dta"
 local f_v26s40 "`links'/link1930_1940_v26s40_mltgt1940_cleaned_noraceblock0.dta"
 local combos ans true v26 v26ml v26tgt v26s20 v26s40
+
+/*PREFLIGHT (2026-12-29 REVIEW): EVERYTHING THE END OF THE RUN NEEDS IS     */
+/*CHECKED BEFORE THE HOURS OF SCORING.                                      */
+if `"$REP_LINKS"'!="v26" {
+	display as error "REP_LINKS must be v26: Old (v26) and Target-only (v26) are checked against Table 4"
+	exit 198
+}
+which repnum
+which repnumget
+confirm file "$REP_RESULTS/create_figures_SSHA2025.tex"
+confirm file `"`true_links'"'
+confirm file `"`sample_f'"'
+foreach c of local combos {
+	confirm file `"`f_`c''"'
+}
+mata: assert(direxists("$REP_RESULTS") & direxists("$REP_PAPER/figures") & direxists("$REP_REPO/MATCHING/results"))
 
 /*THE MAIN TABLE'S VALUES, AS IN linkage_analysis.do (full = all, restr = target).*/
 local p_n_full  51036859
@@ -370,3 +388,86 @@ foreach s in full restr non {
 file close md
 display "wrote `md'"
 
+/*============================================================*/
+/*PART 3 (2026-12-29): WHICH RECORDS TO RE-TRANSCRIBE          */
+/*============================================================*/
+/*THE INTRODUCTION'S THIRD RESULT AND ITS TABLE: THE SAME LINKS AS ABOVE,   */
+/*BY WHOSE 1940 NAMES ARE REPLACED WITH THE MODEL'S:                        */
+/*  v26     NONE (ANCESTRY'S NAMES)          Old                            */
+/*  v26ml   EVERY RECORD                     Every                          */
+/*  v26tgt  TARGET SET ONLY (THE PAPER)      Target                         */
+/*  v26s20  LOWEST 20% BY MODEL CONFIDENCE   ScoreTwenty                    */
+/*  v26s40  LOWEST 40% BY MODEL CONFIDENCE   ScoreForty                     */
+/*WRITES replication/results/score_v26_scoretgt_links.tex (repnum) AND      */
+/*figures/replace_selection_allstates.tex IN THE PAPER REPO. NOTHING ABOVE  */
+/*IS CHANGED. "AGREE" = NON-TARGET RECORDS (TARGET==0 IN THE SAMPLE).       */
+/*CONTRADICTED IS A SHARE OF ALL LINKS, con/(ver+unv+con), THE DRAFT'S      */
+/*DEFINITION (TABLES 5-6; contra() IN check_claims.py), NOT THE .md'S       */
+/*con/(ver+con) (2026-12-29 REVIEW). v26s20/v26s40: MODEL NAMES WHERE THE   */
+/*MODEL FIRST-NAME SCORE IS BELOW ITS 20TH/40TH PERCENTILE AMONG ALL MEN    */
+/*WITH A MODEL FIRST NAME (1n_v26_scoretgt_inputs.do).                      */
+clear
+local selcombos v26 v26ml v26tgt v26s20 v26s40
+local k_v26    Old
+local k_v26ml  Every
+local k_v26tgt Target
+local k_v26s20 ScoreTwenty
+local k_v26s40 ScoreForty
+foreach c of local selcombos {
+	/*TARGET AND NON-TARGET PARTITION THE SAMPLE, SO THEIR LINKS MUST ADD UP. */
+	assert L_restr_`c' + L_non_`c' == L_full_`c'
+	assert L_full_`c' > 0
+	foreach s in full restr non {
+		assert ver_`s'_`c' + unv_`s'_`c' + con_`s'_`c' == L_`s'_`c'
+	}
+}
+repnum open using "$REP_RESULTS/score_v26_scoretgt_links.tex", script(MATCHING/score_v26_scoretgt_links.do)
+foreach c of local selcombos {
+	local K "`k_`c''"
+	repnum sel`K'Links      = L_full_`c',          format(%12.0fc)
+	repnum sel`K'RateAll    = 100*rate_full_`c',   format(%5.2f)
+	repnum sel`K'RateTarget = 100*rate_restr_`c',  format(%5.2f)
+	repnum sel`K'RateAgree  = 100*rate_non_`c',    format(%5.2f)
+	repnum sel`K'Contra       = 100*con_full_`c'/L_full_`c',   format(%5.2f)
+	repnum sel`K'ContraTarget = 100*con_restr_`c'/L_restr_`c', format(%5.2f)
+	repnum sel`K'ContraAgree  = 100*con_non_`c'/L_non_`c',     format(%5.2f)
+	if "`c'"!="v26" repnum sel`K'Gain = 100*(L_full_`c'/L_full_v26 - 1), format(%5.1f)
+}
+/*NET FALL IN LINKS ON RECORDS WHERE THE TRANSCRIBERS AGREE, RELATIVE TO    */
+/*ANCESTRY'S NAMES (LINKS LOST MINUS LINKS GAINED, NOT GROSS LOSSES).       */
+repnum selAgreeNetDropEvery  = L_non_v26 - L_non_v26ml,  format(%12.0fc)
+repnum selAgreeNetDropTarget = L_non_v26 - L_non_v26tgt, format(%12.0fc)
+repnum selNAll    = N_full,  format(%12.0fc)
+repnum selNTarget = N_restr, format(%12.0fc)
+repnum selNAgree  = N_non,   format(%12.0fc)
+repnum close
+
+tempname t
+file open `t' using "$REP_PAPER/figures/replace_selection_allstates.tex", write replace text
+file write `t' "%GENERATED BY MATCHING/score_v26_scoretgt_links.do -- DO NOT EDIT BY HAND." _n
+file write `t' "\begin{tabular}{l*{6}{r}}" _n "\hline\hline" _n
+file write `t' " & & \multicolumn{3}{c}{Linkage rate (\%)} & Change in & Contradicted \\" _n
+file write `t' "\cline{3-5}" _n
+file write `t' "Names replaced with ours & Links & All & Target set & Transcribers agree & links (\%) & (\% of links) \\" _n "\hline" _n
+local l_v26    "None (Ancestry's names)"
+local l_v26ml  "Every record"
+local l_v26tgt "Target set only"
+local l_v26s20 "Lowest 20 percent of first-name confidence"
+local l_v26s40 "Lowest 40 percent of first-name confidence"
+foreach c of local selcombos {
+	if "`c'"=="v26s20" file write `t' "\multicolumn{7}{l}{\textit{Selected by model confidence, without a second transcription}} \\" _n
+	file write `t' "`l_`c''"
+	file write `t' " & " (strtrim(string(L_full_`c', "%12.0fc")))
+	foreach s in full restr non {
+		file write `t' " & " (strtrim(string(100*rate_`s'_`c', "%5.2f")))
+	}
+	if "`c'"=="v26" file write `t' " & "
+	else file write `t' " & " (strtrim(string(100*(L_full_`c'/L_full_v26 - 1), "%5.1f")))
+	file write `t' " & " (strtrim(string(100*con_full_`c'/L_full_`c', "%5.2f"))) " \\" _n
+}
+file write `t' "\hline" _n "Records & "
+file write `t' " & " (strtrim(string(N_full, "%12.0fc"))) " & " (strtrim(string(N_restr, "%12.0fc"))) " & " (strtrim(string(N_non, "%12.0fc"))) " & & \\" _n
+file write `t' "\hline\hline" _n "\end{tabular}" _n
+file close `t'
+type "$REP_PAPER/figures/replace_selection_allstates.tex"
+display "wrote replace_selection_allstates.tex and score_v26_scoretgt_links.tex"

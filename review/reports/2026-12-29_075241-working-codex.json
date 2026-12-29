@@ -1,0 +1,65 @@
+{
+  "summary": "The new table’s linkage rates and gains follow the existing scoring calculations, but the standard replication run never executes the new table block. The claim registry also leaves the related introduction numbers unchecked, and the table’s “Contradicted (%)” heading conceals a consequential denominator choice.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "new-table-absent-from-replication-run",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The standard machine A run does not generate the new table or result keys",
+      "location": "MATCHING/score_v26_scoretgt_links.do:398-417, replication/run_machineA.do:162-177, replication/build_v26_machineA.do:50",
+      "what_the_code_does": "The new outputs are written only when score_v26_scoretgt_links.do runs. The machine A scripts call score_v26_links.do instead and contain no call to the score-selected scorer.",
+      "why_it_matters": "A standard replication run cannot reproduce the proposed Section 5 table or its repnum file.",
+      "how_to_check": "Run `rg -n 'score_v26_scoretgt_links' replication` and compare the calls with the output statements at lines 398 and 417.",
+      "suggested_fix": "Add the score-selected input construction, linkage run, and scorer to the documented machine A sequence, with their required inputs checked before scoring."
+    },
+    {
+      "id": "new-introduction-numbers-remain-unchecked",
+      "dimension": "claims-vs-code",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The claim checker does not use the new repnum keys",
+      "location": "MATCHING/score_v26_scoretgt_links.do:401-406, replication/claims.toml:106-123, replication/check_claims.py:153-158",
+      "what_the_code_does": "The scorer writes `selOldRateAgree`, `selEveryRateAgree`, and gain keys, but the two introduction claims retain empty value expressions. `check_claims.py` marks an empty expression `UNCHECKED`.",
+      "why_it_matters": "The cited 28.7-to-27.0 and 8-versus-12 percent results can change without the claim check reporting a mismatch.",
+      "how_to_check": "Inspect `replication/claims.toml` lines 109–123, then run the claim checker and find `intro-every-record` and `intro-every-record-gain` in its report.",
+      "suggested_fix": "Point both claims at the new `sel*` result keys, update their script attribution, and rerun the checker after generating those keys."
+    },
+    {
+      "id": "contradicted-column-hides-selected-denominator",
+      "dimension": "identification",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "“Contradicted (%)” excludes unverifiable links without saying so",
+      "location": "MATCHING/score_v26_scoretgt_links.do:405, MATCHING/score_v26_scoretgt_links.do:420-422, MATCHING/score_v26_scoretgt_links.do:437, replication/check_claims.py:89-93",
+      "what_the_code_does": "The table prints `100*con_full/(ver_full+con_full)` under “Contradicted (%)”. It excludes `unv_full`, whereas the existing claim checker’s contradiction measure divides by `ver+unv+con`.",
+      "why_it_matters": "For the stored Old-v26 counts, the new column gives 4.93%, while contradicted links as a share of all links are 2.64%. The heading obscures that the rate concerns only links classifiable against a selected FamilySearch-profile reference.",
+      "how_to_check": "Using `MATCHING/results/v26_scoretgt_linkage_abe.md` lines 14 and 20–23, calculate `100*311756/(6011605+311756)` and `100*311756/11796897`.",
+      "suggested_fix": "Label the column “Contradicted among classifiable links (%)”, state the reference population, and show or discuss the unverifiable share when comparing versions."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The target and non-target partitions and gain formulas match the stored summary.",
+      "evidence": "The scorer uses fixed denominators and partitions at MATCHING/score_v26_scoretgt_links.do:123-137 and 199-206. Stored counts at MATCHING/results/v26_scoretgt_linkage_abe.md:14-15,30-31,46-47 give gains of 8.2%, 12.1%, 1.3%, and 3.0% under the formula at line 406."
+    },
+    {
+      "item": "The generated LaTeX table has seven columns in its header, data rows, and records row.",
+      "evidence": "The seven-column declaration and row-writing statements are at MATCHING/score_v26_scoretgt_links.do:419-440."
+    },
+    {
+      "item": "The new repnum keys satisfy the repository’s letters-only rule, and missing scalar results are rejected.",
+      "evidence": "Keys are assembled at MATCHING/score_v26_scoretgt_links.do:387-413; replication/stata/repnum.ado:38-55 validates names and rejects missing values."
+    },
+    {
+      "item": "The table’s “Target set” and “Transcribers agree” rates use the intended sample partitions.",
+      "evidence": "The scorer defines `restr` with `target==1` and `non` with `target==0` at MATCHING/score_v26_scoretgt_links.do:123-132, then writes those rates at lines 403-404."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so claims-versus-code review was limited to the claim registry and the table text generated by code.",
+    "The external data were unavailable and the Stata pipeline was not run. Runtime results and Stata file-writing behavior were assessed from source and stored summaries.",
+    "The 267 untracked historical review reports and logs were identified but not audited line by line; the new brief and the modified scorer were read in full."
+  ]
+}
