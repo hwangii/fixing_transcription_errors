@@ -14,7 +14,7 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 | result | id | draft line | machine | checks | known issue |
 |---|---|---|---|---|---|
 | **UNCHECKED** | `intro-links-max` | 87 | A | 59: unchecked<br>1930: unchecked<br>1940: unchecked |  |
-| **UNCHECKED** | `intro-every-record` | 112 | A | 28.7: unchecked<br>27.1: unchecked |  |
+| **UNCHECKED** | `intro-every-record` | 112 | A | 28.7: unchecked<br>27.0: unchecked |  |
 | **UNCHECKED** | `intro-every-record-gain` | 113 | A | 8: unchecked<br>12: ok |  |
 | **UNCHECKED** | `training-labels` | 191 | ? | 392,085: unchecked<br>121,465: unchecked | No training-set construction code in the package. Also: this line says the sample is 'Rhode Island and selected regions of other states'; line 393 says the method was developed 'on Rhode Island alone'. |
 | **UNCHECKED** | `training-unique-names` | 198 | ? | 29,641: unchecked<br>28,032: unchecked |  |
