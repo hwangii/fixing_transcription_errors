@@ -103,23 +103,22 @@ status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
 machine = "A"
 
-# CHECKED BY HAND (2026-12-29): MATCHING/results/v26_linkage_abe.md. NON-TARGET MATCH RATE 28.669 (Old v26) -> 27.046 (New v26, MODEL
-# NAMES ON EVERY RECORD); ALL RECORDS 11,796,897 -> 12,762,851 LINKS (+8.19%) AGAINST 13,228,715 (+12.14%, TARGET-ONLY). NOT YET
-# WRITTEN BY THE PIPELINE AS repnum KEYS: TO DO WHEN THE SECTION 5 TABLE IS ADDED.
+# NON-TARGET MATCH RATE 28.669 (Old v26) -> 27.046 (MODEL NAMES ON EVERY RECORD); ALL RECORDS +8.19% AGAINST +12.14% (TARGET-ONLY).
+# repnum KEYS WRITTEN BY MATCHING/score_v26_scoretgt_links.do (PART 3) SINCE 2026-12-29.
 [[claim]]
 id = "intro-every-record"
 text = 'falls from 28.7 to 27.0 percent'
-values = ["", ""]
+values = ["selOldRateAgree", "selEveryRateAgree"]
 status = "scripted"
-script = "MATCHING/score_v26_links.do"
+script = "MATCHING/score_v26_scoretgt_links.do"
 machine = "A"
 
 [[claim]]
 id = "intro-every-record-gain"
 text = 'rises by 8 percent, against 12 percent when we replace only the names on which the transcribers disagree'
-values = ["", "linkGainAll"]
+values = ["selEveryGain", "linkGainAll"]
 status = "scripted"
-script = "MATCHING/score_v26_links.do + CODE/create_figures_SSHA2025.do"
+script = "MATCHING/score_v26_scoretgt_links.do + CODE/create_figures_SSHA2025.do"
 machine = "A"
 
 [[claim]]
