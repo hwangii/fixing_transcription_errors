@@ -39,7 +39,7 @@ paper_repo = "F:/github_repos/6638fa0fd89fbec05130caeb"
 # THE HIGHEST OF MLPv2.0'S FORWARD RATES. OF MEN AGED 11+ IN 1940 IT IS 66.046. OUR CALCULATION; RUGGLES ET AL. (2025) IS THE DATA.
 [[claim]]
 id = "intro-links-max"
-text = 'by our calculation, 59 percent, for men in the 1930 census linked to the 1940 census'
+text = 'is 59 percent, for men in the 1930 census linked to the 1940 census'
 values = ["", "", ""]
 status = "scripted"
 script = "MATCHING/crosswalk_linkage_rates.do"
