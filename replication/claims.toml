@@ -35,6 +35,17 @@ paper_repo = "F:/github_repos/6638fa0fd89fbec05130caeb"
 
 # ===================================================================== ABSTRACT, INTRO
 
+# CHECKED BY HAND: MATCHING/results/crosswalk_linkage_rates.md, MEN, ALL. THE HIGHEST RATE OF A SINGLE ALGORITHM IS MLPv2.0,
+# 1930-1940: 58.97 OF ALL MEN IN 1930 (FORWARD), 66.05 OF MEN AGED 11+ IN 1940 (BACKWARD), SO AT LEAST 34 PERCENT UNLINKED.
+# 'SINGLE' MATTERS: THE CENSUS TREE AS A WHOLE (SEVERAL METHODS PLUS GENEALOGY) LINKS 68.72 FORWARD AND 77.07 BACKWARD.
+[[claim]]
+id = "intro-links-max"
+text = 'even the best single linking algorithm leaves roughly a third or more of men unlinked'
+values = [""]
+status = "scripted"
+script = "MATCHING/crosswalk_linkage_rates.do"
+machine = "A"
+
 [[claim]]
 id = "abstract-disagree"
 text = 'Independent human transcribers disagree on names in 28 percent of records'

@@ -218,7 +218,7 @@ Stata then never runs the file.
 | Table A1 | `tab: network-params` | **none** (hand-typed parameters) | ? | — |
 
 The registry (`claims.toml`) holds the same mapping for every **in-text**
-number: 110 claims, each tied to a script, a result key, a table cell,
+number: 111 claims, each tied to a script, a result key, a table cell,
 or "no producing code".
 
 ### In-text numbers: scripts and result files
