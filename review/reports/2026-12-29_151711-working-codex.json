@@ -1,0 +1,65 @@
+{
+  "summary": "The new script appears to reproduce the slide’s sample and baseline scoring, but its first-name robustness comparison can treat equivalent census and profile names differently. The most important fix is to preserve enough of the profile name to apply the same initial-and-second-word rule used on census names.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "profile-initial-loses-second-name",
+      "dimension": "correctness",
+      "severity": "major",
+      "confidence": "likely",
+      "title": "Profile initials lose the second name before abeclean can use it",
+      "location": "MATCHING/profile_names_abeclean.do:167-179, MATCHING/profile_names_score.do:78-83",
+      "what_the_code_does": "The census input to `abeclean` is the raw first-name field, but the profile input is `ref_first`, saved from `extrname`’s first component alone. `abeclean` uses a second word when the first is an initial; that word is no longer available on the profile side.",
+      "why_it_matters": "Equivalent names can score as disagreements solely because the two sides entered cleaning at different stages. The baseline reproduction check cannot detect this in the new abeclean columns.",
+      "how_to_check": "Run the existing scratch abeclean test on `J Edgar` and `J`, then, before section B, count and inspect records with a one-letter `ref_first` and a multiword raw census first name.",
+      "suggested_fix": "Preserve the profile’s first and middle components, or reprocess its full name, so the initial rule can be applied on both sides. Report how many comparisons this changes."
+    },
+    {
+      "id": "surname-robustness-skips-v26-transformation",
+      "dimension": "claims-vs-code",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The full-name robustness columns do not test v26 surname cleaning",
+      "location": "MATCHING/profile_names_abeclean.do:135-142, MATCHING/profile_names_abeclean.do:197-220, MATCHING/profile_names_abeclean.do:334, MATCHING/1f_v26_inputs.do:172-176",
+      "what_the_code_does": "The new script removes surname spaces with `subinstr(_x, \" \", \"\", .)` before calling `abeclean`, so its surname comparison is effectively the existing comparison. The v26 linking input instead calls `abeclean` on raw surnames, for which multiword surnames can be transformed differently.",
+      "why_it_matters": "The reported full-name change reflects first-name cleaning while leaving this part of the v26 surname transformation untested. Calling it a robustness check using the v26 cleaning can overstate what was checked.",
+      "how_to_check": "In a small Stata scratch dataset, run `abeclean _d nm, nonysiis` with `nm=\"van hooser\"`, then compare `nm_cleaned` with the new script’s space-stripped `vanhooser`; count multiword raw surnames in the analysis sample.",
+      "suggested_fix": "Either label the result explicitly as a first-name cleaning robustness check with existing surnames, or add a separately labeled comparison that applies the v26 surname transformation to comparable inputs."
+    },
+    {
+      "id": "robustness-script-absent-from-master",
+      "dimension": "replication",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The replication runner does not produce the new robustness report",
+      "location": "MATCHING/profile_names_abeclean.do:31-53, replication/run_machineA.do:179-195",
+      "what_the_code_does": "The new script writes `profile_names_abeclean.md`, while the runner’s profile sequence contains only `profile_names_score profile_names_jw`.",
+      "why_it_matters": "A standard replication run will omit the new result, even though it depends on files prepared by that sequence.",
+      "how_to_check": "Run `rg -n profile_names_abeclean replication/run_machineA.do` and inspect the profile script list at line 186.",
+      "suggested_fix": "Add the script after `profile_names_jw` in the replication sequence, or document its exact standalone invocation and prerequisites in the replication instructions."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The new baseline sample and measures match the slide code’s stated restrictions.",
+      "evidence": "The death-month, gender, profile-name, and model-name filters in MATCHING/profile_names_abeclean.do:111-155 match those in MATCHING/profile_names_jw.do:85-150; the expected sample counts match MATCHING/results/profile_names_jw.md:9-20."
+    },
+    {
+      "item": "Empty names do not become exact agreements, and the new Jaro-Winkler helper assigns zero when either side is empty.",
+      "evidence": "Exact-match expressions require a nonempty census or cleaned name at MATCHING/profile_names_abeclean.do:283-286; the helper filters nonempty pairs and fills empty cases with zero at MATCHING/profile_names_abeclean.do:95-105."
+    },
+    {
+      "item": "The merge-back logic checks coverage and preserves the record count.",
+      "evidence": "MATCHING/profile_names_abeclean.do:228-255 asserts matches for nonempty names and checks `_N` against the saved main sample."
+    },
+    {
+      "item": "The output describes agreement with a selected profile reference rather than claiming ground-truth accuracy.",
+      "evidence": "MATCHING/profile_names_abeclean.do:332-334 labels the measures as agreement; MATCHING/profile_names_score.do:25-31 documents the selected-reference bias."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper claims could not be compared with the code.",
+    "The external census data were unavailable and the full Stata pipeline was not run. The size of the normalization effects and runtime success remain unverified.",
+    "The 276 untracked historical review reports and logs were identified as generated review artifacts and screened for references to the new script, but were not individually assessed as substantive analysis changes."
+  ]
+}

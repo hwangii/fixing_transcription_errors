@@ -1,0 +1,62 @@
+{
+  "summary": "The new script appears to preserve the slide sample and handles empty names without inflating agreement. The main issue is interpretive: its abeclean comparison applies nickname lookup after the existing normalization, so it does not test the full cleaning used by the v26 linking inputs.",
+  "dimensions_reviewed": [
+    "correctness",
+    "claims-vs-code",
+    "replication",
+    "identification"
+  ],
+  "findings": [
+    {
+      "id": "abeclean-check-does-not-reproduce-v26-cleaning",
+      "dimension": "claims-vs-code",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The robustness check tests nickname lookup on normalized names, not the full v26 cleaning",
+      "location": "MATCHING/profile_names_abeclean.do:140-147, MATCHING/profile_names_abeclean.do:171-183, MATCHING/profile_names_abeclean.do:204-225, MATCHING/profile_names_abeclean.do:365",
+      "what_the_code_does": "The script passes `word(pnorm(first_name), 1)` and surnames with spaces removed to abeclean. The v26 inputs instead pass raw name strings to abeclean (`MATCHING/1f_v26_inputs.do:173-197`). The output calls this the cleaning of the v26 linking inputs while acknowledging some differences.",
+      "why_it_matters": "A stable result here would support robustness to nickname standardization on the slide's normalized names. It would not establish robustness to v26 handling of punctuation, initials, multiword names, or surnames.",
+      "how_to_check": "On a manageable sample, compare abeclean output from raw name fields with output from `cf_*` and `cl_*`; tabulate differences separately for first names and surnames.",
+      "suggested_fix": "Describe the result consistently as nickname standardization after the slide's normalization. If full v26 cleaning is the intended comparison, score names cleaned through that pipeline separately."
+    },
+    {
+      "id": "robustness-script-absent-from-replication-run",
+      "dimension": "replication",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "The replication run does not generate the new robustness report",
+      "location": "MATCHING/profile_names_abeclean.do:37, replication/run_machineA.do:186",
+      "what_the_code_does": "The new script writes `profile_names_abeclean.md`, but the profile loop invokes only `profile_names_score` and `profile_names_jw`.",
+      "why_it_matters": "Running the documented machine A sequence will not reproduce this check. Its current designation as a non-paper exhibit limits the immediate impact.",
+      "how_to_check": "Run `rg -n 'profile_names_abeclean|local prof' replication MATCHING` and inspect the profile loop.",
+      "suggested_fix": "Add the script after `profile_names_jw` in the replication sequence if its results will be retained or cited, and document the output."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "The sample restrictions match the existing slide comparison.",
+      "evidence": "The death-month, gender, profile-name, and nonempty model-name conditions at MATCHING/profile_names_abeclean.do:117-159 match MATCHING/profile_names_jw.do:85-99 and MATCHING/profile_names_jw.do:148-155."
+    },
+    {
+      "item": "Empty names cannot create exact agreement or positive Jaro-Winkler scores.",
+      "evidence": "Exact indicators require nonempty names at MATCHING/profile_names_abeclean.do:312-315; `jwpair` scores a pair zero if either side is empty at MATCHING/profile_names_abeclean.do:103-111."
+    },
+    {
+      "item": "The cleaning-map merges check nonempty matches and preserve the sample size.",
+      "evidence": "The maps are checked for unique keys at MATCHING/profile_names_abeclean.do:185 and MATCHING/profile_names_abeclean.do:220; merge results and the final record count are asserted at MATCHING/profile_names_abeclean.do:232-260."
+    },
+    {
+      "item": "The new InvalidPred and two-letter diagnostics count the fields their labels describe.",
+      "evidence": "First-name, surname, either-field, and changed two-letter counts are defined at MATCHING/profile_names_abeclean.do:286-305 and written at MATCHING/profile_names_abeclean.do:419-425."
+    },
+    {
+      "item": "The report identifies its outcome as agreement and acknowledges the selected reference.",
+      "evidence": "MATCHING/profile_names_abeclean.do:365 states that agreement is not accuracy and that a profile name may draw on a census transcription."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so paper claims could not be checked.",
+    "The external data were unavailable and the Stata pipeline was not run; numerical effects and runtime behavior remain unverified.",
+    "The 289 untracked historical files under review/reports were identified but not individually audited as analysis changes."
+  ]
+}
