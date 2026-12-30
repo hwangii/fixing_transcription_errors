@@ -1155,14 +1155,6 @@ text = '* for $p < 0.10$, ** for $p < 0.05$, and *** for $p < 0.01$'
 reason = "significance thresholds"
 
 [[ignore]]
-text = '1\% sample'
-reason = "name of the IPUMS 1% sample, not a result"
-
-[[ignore]]
-text = '1\% Sample'
-reason = "name of the IPUMS 1% sample, in a heading"
-
-[[ignore]]
 text = 'with probability 0.4 to randomly disable neurons'
 reason = "hyperparameter"
 
@@ -1229,3 +1221,62 @@ reason = "design choice of the ML pipeline"
 [[ignore]]
 text = 'of which we again reserve 10\% as a test set'
 reason = "design choice of the ML pipeline"
+
+# SEC "Validation of Transcriptions Against Genealogical Profiles" (2026-12-30). CHECKED BY HAND AGAINST
+# MATCHING/results/profile_names_jw.md (MEN, DEATH MONTH, MODEL NAMES PRESENT: N 26,230,508; disc 6,344,776; exact AND JW full name)
+# AND MATCHING/results/profile_names_abeclean.md. NOT YET repnum KEYS: THE SCRIPTS WRITE .md ONLY.
+[[claim]]
+id = "profile-sample"
+text = 'Our sample is the 26.2 million men of all ages'
+values = [""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
+
+[[claim]]
+id = "profile-sample-target"
+text = 'The two human transcribers disagree on 6.3 million of these records'
+values = [""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
+
+[[claim]]
+id = "profile-target-exact"
+text = 'match the profile for 17.0 percent of men and ours for 51.9 percent'
+values = ["", ""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
+
+[[claim]]
+id = "profile-target-jw"
+text = 'rises from 0.906 to 0.939'
+values = ["", ""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
+
+[[claim]]
+id = "profile-nontarget-exact"
+text = 'match the profile for 72.5 percent of men and ours for 69.2 percent'
+values = ["", ""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
+
+[[claim]]
+id = "profile-abeclean"
+text = 'the two shares are 20.3 and 57.4 percent where the transcribers disagree, and 78.1 and 74.6 percent where they agree'
+values = ["", "", "", ""]
+status = "scripted"
+script = "MATCHING/profile_names_abeclean.do"
+machine = "A"
+
+[[claim]]
+id = "profile-fs-target"
+text = 'matches the profile for 54.2 percent of the men'
+values = [""]
+status = "scripted"
+script = "MATCHING/profile_names_jw.do"
+machine = "A"
