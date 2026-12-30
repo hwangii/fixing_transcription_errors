@@ -25,8 +25,9 @@ set more off
 do "D:/repos/fixing_transcription_errors/replication/config.do"
 
 if "$REP_SKIP_REBUILD" == "" global REP_SKIP_REBUILD 0
-/*-SkipProfileNames (REP_SKIP_PROFILE=1): THE SLIDE-ONLY PROFILE-NAME STEP    */
-/*(ABOUT 5 HOURS) DOES NOT READ ANY LINK FILE; SKIP IT WHEN ONLY LINKS MOVED.*/
+/*-SkipProfileNames (REP_SKIP_PROFILE=1): THE PROFILE-NAME STEP (SLIDE AND,   */
+/*FROM 2026-12-30, tab:profile_names; ABOUT 10 HOURS) DOES NOT READ ANY LINK */
+/*FILE; SKIP IT WHEN ONLY LINKS MOVED.                                       */
 if "$REP_SKIP_PROFILE" == "" global REP_SKIP_PROFILE 0
 
 
@@ -176,14 +177,18 @@ if `"$REP_LINKS"'=="v26" {
 	display as text "DONE score_v26_links in " %6.1f (`t1'-`t0')/60000 " min"
 }
 
-/*=========================== PROFILE NAMES (SLIDES) ========================*/
+/*==================== PROFILE NAMES (SLIDES AND SEC 4 TABLE) ===============*/
 /*AGREEMENT AND JARO-WINKLER SIMILARITY OF EACH 1940 TRANSCRIPTION TO THE    */
 /*NAME ON THE ATTACHED FAMILYSEARCH PROFILE: MATCHING/results/profile_names.md*/
 /*AND profile_names_jw.md (SLIDE 'Agreement with FamilySearch profiles').    */
 /*ORDER MATTERS: score WRITES (OR REUSES) THE SPLIT PROFILE NAMES refs_*.dta  */
 /*THAT jw READS, AND jw STOPS UNLESS IT REPRODUCES score's AGREEMENT SHARES. */
 /*SLOW: jw ABOUT 5 HOURS; score LONGER WHEN refs_*.dta MUST BE REBUILT.      */
-local prof "profile_names_score profile_names_jw"
+/*2026-12-30: profile_names_abeclean REPEATS THE COMPARISON WITH NICKNAMES   */
+/*STANDARDISED BY abeclean 0.26 (ABOUT 5 HOURS) AND SAVES THE CELL MEANS;     */
+/*profile_names_table WRITES figures/profile_names_allstates.tex AND          */
+/*replication/results/profile_names_table.tex FROM THEM (SECONDS).            */
+local prof "profile_names_score profile_names_jw profile_names_abeclean profile_names_table"
 if $REP_SKIP_PROFILE == 1 local prof ""
 foreach s of local prof {
 	local ++t

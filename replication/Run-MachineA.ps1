@@ -20,8 +20,9 @@
   analysis file. Table 4's numbers are then left from the last full run.
 
 .PARAMETER SkipProfileNames
-  Skip the slide-only profile-name step (about 5 hours). It reads no link
-  file, so its outputs do not move when only the links change.
+  Skip the profile-name step (about 10 hours): the SSHA 2026 slide numbers and,
+  from 2026-12-30, the paper's profile-name table (tab:profile_names). It
+  reads no link file, so its outputs do not move when only the links change.
 .PARAMETER Links
   Which link files the paper's exhibits use (config.do's REP_LINKS): v26, the
   default from 2026-12-16, or pre_v26 to reproduce the earlier draft. Under
@@ -57,7 +58,9 @@ Set-Content -Path $wrapper -Encoding ASCII -Value @(
     "do `"$($repo -replace '\\','/')/replication/run_machineA.do`""
 )
 
-& (Join-Path $PSScriptRoot "Run-Stata.ps1") -DoFile $wrapper
+# 2026-12-30: THE FULL RUN WITH THE PROFILE-NAME STEP IS ABOUT 17 HOURS, PAST
+# Run-Stata.ps1's 600-MINUTE DEFAULT.
+& (Join-Path $PSScriptRoot "Run-Stata.ps1") -DoFile $wrapper -TimeoutMinutes 1800
 $stataExit = $LASTEXITCODE
 $log = Join-Path $env:TEMP "run_machineA_entry.log"
 $keep = Join-Path $PSScriptRoot "run_machineA.log"

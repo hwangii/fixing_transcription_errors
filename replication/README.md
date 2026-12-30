@@ -42,7 +42,7 @@ The package does three things:
 .\Sync.ps1 -Pull
 .\replication\Run-MachineA.ps1 -SkipRebuild   # hours: everything except the 22 GB analysis-file rebuild
 .\replication\Run-MachineA.ps1                # hours: full run, rebuilds the analysis file first
-.\replication\Run-MachineA.ps1 -SkipProfileNames   # the full run without the slide-only profile-name step (about 5 hours less)
+.\replication\Run-MachineA.ps1 -SkipProfileNames   # the full run without the profile-name step (slide and tab:profile_names; about 10 hours less)
 ```
 
 The driver refuses to start if the paper repo has uncommitted changes under
@@ -132,14 +132,16 @@ are the v26 rows; the `{ans,true}_cleaned` pair is now read only by
   elsewhere on purpose: each manifest describes one machine's copies of the data.
 - **Hardware.** Machine A has 128 GB RAM and 16 logical cores. The full run
   reads a 43 GB file and writes a 22 GB one.
-- **Runtime.** Full run, 2026-12-25, without the slide-only profile-name step:
+- **Runtime.** Full run, 2026-12-25, without the profile-name step:
   406 minutes (6.8 hours). By script: `create_figures_SSHA2025` 109,
   `score_v26_links` 105, `fs_cells` 61, `fs_avg_performance` 49,
   `make_balance_exhibits` 42, `compute_model_agreement_on_discordant` 17,
   `validation_fixed_initials` 11, the other six 1-4 each. `-SkipRebuild` skips
   the first, which leaves about 5 hours. The profile-name step
-  (`profile_names_score`, `profile_names_jw`) adds about 5 hours; it has run
-  standalone, not yet inside a full run.
+  (`profile_names_score`, `profile_names_jw`, and from 2026-12-30
+  `profile_names_abeclean`, `profile_names_table`) adds about 10 hours; it has
+  run standalone, not yet inside a full run. `Run-MachineA.ps1` allows 1,800
+  minutes.
 - **Last full run (2026-12-25, code as of `5650902`, `-SkipProfileNames`):**
   exit code 0; all 827 inputs present and all 828 manifest checksums unchanged
   just before it. Every result file and exhibit table that machine A's scripts
@@ -205,6 +207,7 @@ Stata then never runs the file.
 | Tables 5-6, Jaro-Winkler columns | same | `LINKAGE/code/01_abe_jw/v26_score_jw_links.do`, then `v26_jw_columns.py` (called by `extract_deaglan_tables.py`) | B | same files |
 | Tables 7-8 | `tab:deaglan_hlink{,_restricted}` | `LINKAGE/code/00_run_all_tables.do`, then `extract_deaglan_tables.py` (**pre-v26 links**) | B | `figures/deaglan_hlink{,_restricted}.tex` |
 | Tables 9-11 | `tab:fs_versions`, `tab:fs_cells_sizes`, `tab:fs_cells` | `MATCHING/fs_avg_performance.do`, `MATCHING/fs_cells.do`, then `MATCHING/fs_draft_tables.py` (run by the driver) | A | `figures/fs_{versions,cells_sizes,cells}_allstates.tex` |
+| Profile-name table | `tab:profile_names` | `MATCHING/profile_names_abeclean.do`, then `MATCHING/profile_names_table.do` (after the two slide scripts in the next row; need the user-written `jarowinkler`, `extrname` and `abeclean` 0.26) | A | `figures/profile_names_allstates.tex`, `replication/results/profile_names_table.tex` |
 | Slide | 'Agreement with FamilySearch profiles' (`slides_ssha2026.tex`) | `MATCHING/profile_names_score.do`, then `MATCHING/profile_names_jw.do` | A | `MATCHING/results/profile_names_jw.md` (numbers copied by hand; not in `claims.toml`) |
 | Table 12 | `tab:deaglan_mortality` | `LINKAGE/code/03_mortality/05_make_linkage_table.do` with `$mort_tag` = `_v26` (run by `00_run_all_tables.do`; the initials split quoted in Sec 4.4 is `06_split_initials_by_link_status.do`), then `extract_deaglan_tables.py` | B | `figures/deaglan_mortality_bunmd.tex` |
 | Table 13 | `tab:linked_groups` | `make_linked_groups_table.do` | A | `figures/linked_groups_allstates.tex` |

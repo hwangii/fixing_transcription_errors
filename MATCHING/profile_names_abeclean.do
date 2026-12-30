@@ -34,7 +34,9 @@
 /*(1f_v26_inputs.do). THE RESOLVED abeclean MUST BE 0.26, AND THE SCRIPT      */
 /*STOPS IF ANY FIRST NAME WITHOUT "marsh" IS CLEANED TO "marshall".           */
 /*                                                                           */
-/*WRITES MATCHING/results/profile_names_abeclean.md. NOT A PAPER EXHIBIT.     */
+/*WRITES MATCHING/results/profile_names_abeclean.md AND THE CELL MEANS         */
+/*profile_names_abeclean_means.dta, FROM WHICH MATCHING/profile_names_table.do*/
+/*WRITES THE PAPER TABLE AND ITS repnum KEYS.                                 */
 
 clear all
 set more off
@@ -428,4 +430,33 @@ file write md _n "Counts above are records. Among distinct values: first names a
 file close md
 display "wrote `md'"
 type `"`md'"'
+/*=========================================================*/
+/*E. CELL MEANS, SAVED (2026-12-30)                         */
+/*=========================================================*/
+/*ONE ROW PER SAMPLE x GROUP x CLEANING x MEASURE x SOURCE, UNROUNDED, SO THE */
+/*PAPER TABLE AND ITS repnum KEYS (MATCHING/profile_names_table.do) CAN BE    */
+/*REWRITTEN WITHOUT REPEATING THIS RUN. mean IS A SHARE (ex, xf) OR A MEAN    */
+/*JARO-WINKLER SIMILARITY (jn, jf, jl); MISSING IF THE CELL IS EMPTY.         */
+local means `"`out'/profile_names_abeclean_means.dta"'
+tempname pf
+postfile `pf' str3 smp str4 grp str2 cln str2 msr str3 src double(mean n) using `"`means'"', replace
+foreach smp in men wom {
+	if "`smp'"=="men" local measures "ex xf jn jf jl"
+	else              local measures "xf jf"
+	foreach g in all 0 disc 1 2 3 4 {
+		if "`g'"=="all"       local gc "1"
+		else if "`g'"=="disc" local gc "inrange(cell,1,4)"
+		else                  local gc "cell==`g'"
+		foreach c in pn ab {
+			foreach m of local measures {
+				foreach s in anc fs ml {
+					quietly sum `m'_`c'_`s' if `smp' & `gc'
+					post `pf' ("`smp'") ("`g'") ("`c'") ("`m'") ("`s'") (r(mean)) (r(N))
+				}
+			}
+		}
+	}
+}
+postclose `pf'
+display "wrote `means'"
 display "profile_names_abeclean.do done"
