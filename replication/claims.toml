@@ -1119,6 +1119,12 @@ script = "MATCHING/fs_cells.do -> MATCHING/fs_draft_tables.py"
 machine = "A"
 
 [[exhibit]]
+file = "figures/profile_names_allstates.tex"
+label = "tab:profile_names"
+script = "MATCHING/profile_names_abeclean.do -> MATCHING/profile_names_table.do"
+machine = "A"
+
+[[exhibit]]
 file = "figures/fs_cells_allstates.tex"
 label = "tab:fs_cells"
 script = "MATCHING/fs_cells.do -> MATCHING/fs_draft_tables.py"
@@ -1230,63 +1236,63 @@ reason = "design choice of the ML pipeline"
 [[claim]]
 id = "profile-sample"
 text = 'Our sample is the 26.2 million men of all ages'
-values = [""]
+values = ["pnMenNMillions"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-sample-target"
 text = 'The two human transcribers disagree on 6.3 million of these records'
-values = [""]
+values = ["pnMenDiscNMillions"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-target-exact"
 text = 'match the profile for 17.0 percent of men and ours for 51.9 percent'
-values = ["", ""]
+values = ["pnMenDiscExAnc", "pnMenDiscExOurs"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-target-jw"
 text = 'rises from 0.906 to 0.939'
-values = ["", ""]
+values = ["pnMenDiscJwAnc", "pnMenDiscJwOurs"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-nontarget-exact"
 text = 'match the profile for 72.5 percent of men and ours for 69.2 percent'
-values = ["", ""]
+values = ["pnMenAgreeExAnc", "pnMenAgreeExOurs"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-abeclean"
 text = 'the two shares are 20.3 and 57.4 percent where the transcribers disagree, and 78.1 and 74.6 percent where they agree'
-values = ["", "", "", ""]
+values = ["pnMenDiscExAncAbe", "pnMenDiscExOursAbe", "pnMenAgreeExAncAbe", "pnMenAgreeExOursAbe"]
 status = "scripted"
-script = "MATCHING/profile_names_abeclean.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "profile-fs-target"
 text = 'matches the profile for 54.2 percent of the men'
-values = [""]
+values = ["pnMenDiscExFs"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
 id = "intro-profile-nontarget"
 text = 'for 69.2 against 72.5 percent of men'
-values = ["", ""]
+values = ["pnMenAgreeExOurs", "pnMenAgreeExAnc"]
 status = "scripted"
-script = "MATCHING/profile_names_jw.do"
+script = "MATCHING/profile_names_table.do"
 machine = "A"
