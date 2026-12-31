@@ -1290,6 +1290,14 @@ script = "MATCHING/profile_names_table.do"
 machine = "A"
 
 [[claim]]
+id = "intro-profile-target-gain"
+text = 'rises by 34.9 percentage points, from a base of 17.0 percent'
+values = ["pnMenDiscExOurs - pnMenDiscExAnc", "pnMenDiscExAnc"]
+status = "scripted"
+script = "MATCHING/profile_names_table.do"
+machine = "A"
+
+[[claim]]
 id = "intro-profile-nontarget"
 text = 'for 69.2 against 72.5 percent of men'
 values = ["pnMenAgreeExOurs", "pnMenAgreeExAnc"]
