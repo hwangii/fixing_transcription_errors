@@ -140,14 +140,16 @@ status = "table"
 script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
 machine = "B"
 
-[[claim]]
-id = "intro-doubling"
-text = 'doubling linking rates for targeted records'
-values = []
-assert = "linkRateTargetAfter / linkRateTargetBefore >= 2"
-status = "scripted"
-script = "CODE/create_figures_SSHA2025.do"
-machine = "A"
+# intro-doubling: its sentence ('doubling linking rates', old literature paragraphs) is commented out
+# in the draft since 2027-01-01; restore this claim if the sentence returns.
+# [[claim]]
+# id = "intro-doubling"
+# text = 'doubling linking rates for targeted records'
+# values = []
+# assert = "linkRateTargetAfter / linkRateTargetBefore >= 2"
+# status = "scripted"
+# script = "CODE/create_figures_SSHA2025.do"
+# machine = "A"
 
 
 # ============================================================ SECTION 3: MODEL & TRAINING
