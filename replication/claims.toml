@@ -82,7 +82,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-val-gain"
-text = 'which rises by 27 percent for these records'
+text = 'rises by 27 percent for these records'
 values = ["valGainTarget"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
@@ -114,31 +114,35 @@ status = "scripted"
 script = "MATCHING/score_v26_scoretgt_links.do + CODE/create_figures_SSHA2025.do"
 machine = "A"
 
-[[claim]]
-id = "intro-validation"
-text = 'rises from 530,698 to 1,346,534 and recall from 11.3 to 28.6 percent'
-values = [
-  'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 3)',
-  'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 4)',
-  'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 3)',
-  'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 4)',
-]
-status = "table"
-script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
-machine = "B"
+# intro-validation: its sentence is commented out in the draft since 2027-01-01 (intro link-quality
+# sentences condensed); restore this claim if the sentence returns.
+# [[claim]]
+# id = "intro-validation"
+# text = 'rises from 530,698 to 1,346,534 and recall from 11.3 to 28.6 percent'
+# values = [
+#   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 3)',
+#   'cell("figures/deaglan_abe_jw_restricted.tex", "Verified Correct", 4)',
+#   'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 3)',
+#   'cell("figures/deaglan_abe_jw_restricted.tex", "Recall", 4)',
+# ]
+# status = "table"
+# script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
+# machine = "B"
 
-[[claim]]
-id = "intro-validation-contra"
-text = 'from 4.96 to 2.40 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
-values = [
-  'contra("figures/deaglan_abe_jw_restricted.tex", 3)',
-  'contra("figures/deaglan_abe_jw_restricted.tex", 4)',
-  'contra("figures/deaglan_hlink_restricted.tex", 1)',
-  'contra("figures/deaglan_hlink_restricted.tex", 2)',
-]
-status = "table"
-script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
-machine = "B"
+# intro-validation-contra: its sentence is commented out in the draft since 2027-01-01 (intro link-quality
+# sentences condensed); restore this claim if the sentence returns.
+# [[claim]]
+# id = "intro-validation-contra"
+# text = 'from 4.96 to 2.40 percent on that sample under exact names and from 0.74 to 0.69 percent under the machine-learning linker'
+# values = [
+#   'contra("figures/deaglan_abe_jw_restricted.tex", 3)',
+#   'contra("figures/deaglan_abe_jw_restricted.tex", 4)',
+#   'contra("figures/deaglan_hlink_restricted.tex", 1)',
+#   'contra("figures/deaglan_hlink_restricted.tex", 2)',
+# ]
+# status = "table"
+# script = "ABE: MATCHING/score_v26_links.do -> MATCHING/v26_abe_columns.py; JW: LINKAGE/code/01_abe_jw/v26_score_jw_links.do -> v26_jw_columns.py; HLINK: LINKAGE/code/02_hlink/linkage_analysis_newlinks.do -> linkage_tables/ (pre-v26 links)"
+# machine = "B"
 
 # intro-doubling: its sentence ('doubling linking rates', old literature paragraphs) is commented out
 # in the draft since 2027-01-01; restore this claim if the sentence returns.
