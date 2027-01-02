@@ -1,0 +1,65 @@
+{
+  "summary": "The new script’s five outcome cells partition its stated denominator, and the committed percentages are arithmetically consistent. The most important fix is the 3.1% “no model” label: the committed figures show that most records in that cell have a matching model name field.",
+  "dimensions_reviewed": ["correctness", "claims-vs-code", "replication", "identification"],
+  "findings": [
+    {
+      "id": "partial-output-labeled-no-model",
+      "dimension": "correctness",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The 3.1% no-model cell mostly contains partial model output",
+      "location": "CODE/compute_model_agreement_on_concordant.do:50, CODE/compute_model_agreement_on_concordant.do:66-72, CODE/compute_model_agreement_on_concordant.do:110, replication/results/compute_model_agreement_on_concordant.tex:6-13",
+      "what_the_code_does": "`hasml` requires both model fields, so `count if !hasml` includes records with one populated field. The committed field-agreement rates imply that 2.862 percentage points of the 3.122% `concNoModel` cell have one matching model field. The cell therefore measures incomplete two-field output, not absence of model output.",
+      "why_it_matters": "Describing 3.1% as records with no model output misstates model coverage. Based on the committed figures, at most 0.260% of concordant records have neither model field populated.",
+      "how_to_check": "After the script creates `hasml`, `f_ok`, and `l_ok`, count `if !hasml & (f_ok | l_ok)` and separately count `if namefrst_ml==\"\" & namelast_ml_ditto==\"\"`; sum each count across states.",
+      "suggested_fix": "Split the cell into one-field output and neither-field output, or label the existing cell consistently as incomplete two-field output wherever its 3.1% rate is used."
+    },
+    {
+      "id": "concordant-result-omitted-from-runner",
+      "dimension": "replication",
+      "severity": "major",
+      "confidence": "verified",
+      "title": "The documented replication run does not regenerate the new result file",
+      "location": "CODE/compute_model_agreement_on_concordant.do:23, replication/run_machineA.do:121-131, replication/results/compute_model_agreement_on_concordant.tex:1-14",
+      "what_the_code_does": "The new script writes a tracked result file, but `run_machineA.do` invokes the discordant script and omits the concordant script. A full documented run therefore leaves the committed concordant numbers untouched.",
+      "why_it_matters": "The 86.0 million denominator and associated rates can remain stale after the underlying inputs or code change, even when the replication run succeeds.",
+      "how_to_check": "Run `rg -n 'compute_model_agreement_on_concordant|compute_model_agreement_on_discordant' replication/run_machineA.do replication/claims.toml` and inspect the runner’s script list.",
+      "suggested_fix": "Add the concordant script to the Machine A run and register any numbers used in the draft with the claim checker."
+    },
+    {
+      "id": "result-truncated-before-input-validation",
+      "dimension": "replication",
+      "severity": "minor",
+      "confidence": "verified",
+      "title": "A failed standalone run truncates the tracked result before checking inputs",
+      "location": "CODE/compute_model_agreement_on_concordant.do:23, CODE/compute_model_agreement_on_concordant.do:38-42, CODE/compute_model_agreement_on_concordant.do:85-89, replication/stata/repnum.ado:21-29",
+      "what_the_code_does": "`repnum open` calls `file open ..., write replace` before any state file is read. If a state cannot be read, the later completeness check exits without restoring the previous result; the tracked `.tex` has already been reduced to its header.",
+      "why_it_matters": "A failed rerun can erase the last complete concordant result, despite the script’s message that no totals were written.",
+      "how_to_check": "Inspect `repnum.ado` lines 21–29 and the order of `repnum open`, `capture use`, and the completeness check in the new script.",
+      "suggested_fix": "Validate all state inputs before opening the result file, then write to a temporary result and replace the tracked file only after the complete run succeeds."
+    }
+  ],
+  "verified_clean": [
+    {
+      "item": "Blank human names do not enter the concordant denominator.",
+      "evidence": "The denominator requires all four human fields to be nonempty before testing equality at CODE/compute_model_agreement_on_concordant.do:45-47."
+    },
+    {
+      "item": "The five outcome cells partition records with complete human names.",
+      "evidence": "The script separates complete model output by both field matches and assigns incomplete output to `nom`, then checks their sum at CODE/compute_model_agreement_on_concordant.do:50-77. The committed raw percentages sum to 100% at replication/results/compute_model_agreement_on_concordant.tex:6-10."
+    },
+    {
+      "item": "The state list and input file pattern match the discordant companion.",
+      "evidence": "Compared CODE/compute_model_agreement_on_concordant.do:25-29,38 with CODE/compute_model_agreement_on_discordant.do:50-56,69."
+    },
+    {
+      "item": "The script identifies the in-sample limitation of concordant training labels.",
+      "evidence": "CODE/compute_model_agreement_on_concordant.do:15-17 explicitly says this is not an out-of-sample rate."
+    }
+  ],
+  "review_limits": [
+    "No paper draft was supplied, so claims-vs-code review could not verify paper wording or table values.",
+    "The external census data were unavailable. The 86,024,481 record count and underlying state counts could not be independently verified.",
+    "The Stata pipeline was not run. Runtime behavior was inferred from source; the committed result percentages were checked arithmetically."
+  ]
+}
