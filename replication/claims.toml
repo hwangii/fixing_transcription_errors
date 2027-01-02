@@ -74,7 +74,7 @@ machine = "A"
 
 [[claim]]
 id = "intro-target-share"
-text = 'these records make up 28.2 percent of our sample'
+text = 'these records make up 28.2 percent of all records'
 values = ["pctIncongruent"]
 status = "scripted"
 script = "CODE/make_balance_exhibits.do"
@@ -90,8 +90,8 @@ machine = "A"
 
 [[claim]]
 id = "intro-all-gain"
-text = 'averaged across all records, increases by 12 percent'
-values = ["linkGainAll"]
+text = 'increases by 2.8 percentage points (12 percent)'
+values = ["linkRateAllAfter - linkRateAllBefore", "linkGainAll"]
 status = "scripted"
 script = "CODE/create_figures_SSHA2025.do"
 machine = "A"
