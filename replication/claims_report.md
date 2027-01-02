@@ -13,138 +13,138 @@ Result files read: compare_sample_counts.tex, compute_county_correlates.tex, com
 
 | result | id | draft line | machine | checks | known issue |
 |---|---|---|---|---|---|
-| **UNCHECKED** | `training-labels` | 254 | ? | 392,085: unchecked<br>121,465: unchecked | No training-set construction code in the package. Also: this line says the sample is 'Rhode Island and selected regions of other states'; line 393 says the method was developed 'on Rhode Island alone'. |
-| **UNCHECKED** | `training-unique-names` | 261 | ? | 29,641: unchecked<br>28,032: unchecked |  |
-| **UNCHECKED** | `table1-accuracy` | 339 | ? | 97.38: unchecked<br>98.61: unchecked | Table 1 is hand-typed and has no producing code (HANDOFF item 4). Same numbers at 276-277 and 924. |
-| **UNCHECKED** | `table1-accuracy-last` | 340 | ? | 94.54: unchecked<br>98.29: unchecked |  |
-| **UNCHECKED** | `accuracy-prose` | 346 | ? | 97.4: unchecked<br>98.6: unchecked |  |
-| **UNCHECKED** | `accuracy-prose-last` | 347 | ? | 94.5: unchecked<br>98.3: unchecked |  |
-| **UNCHECKED** | `gpu-benchmark` | 446 | ? | 299,880: unchecked<br>0.22: unchecked<br>1940: unchecked<br>1,600: unchecked | No benchmark code or log. 1940 Rhode Island had roughly 713,000 persons, so 299,880 as 'the complete Rhode Island sample' needs a definition. |
-| **UNCHECKED** | `gpu-extrapolation` | 447 | ? | 730,000: unchecked |  |
-| **UNCHECKED** | `n-males-ten` | 468 | A | 55,347,491: ok<br>10: unchecked<br>1940: unchecked |  |
-| **UNCHECKED** | `deaglan-denom-hlink` | 660 | B | 51,036,859: ok<br>10: unchecked<br>1940: unchecked<br>14,416,543: ok |  |
-| **UNCHECKED** | `deaglan-denom-abe` | 674 | B | 51,036,859: ok<br>10: unchecked |  |
-| **UNCHECKED** | `deaglan-denom-abe-disc` | 689 | B | 14,416,543: ok<br>10: unchecked |  |
-| **UNCHECKED** | `deaglan-denom-hlink-disc` | 720 | B | 14,416,543: ok<br>10: unchecked |  |
-| **UNCHECKED** | `fs-versions-anc-initials` | 735 | A | 75.7: ok<br>74.9: ok<br>1940: unchecked<br>65.4: ok |  |
-| **UNCHECKED** | `fs-versions-note-n` | 748 | A | 14,416,543: ok<br>10: unchecked<br>1940: unchecked<br>51,036,859: ok<br>10: unchecked |  |
-| **UNCHECKED** | `fs-cell1` | 758 | A | 21.9: ok<br>21.6: ok<br>82.9: ok<br>83.1: ok<br>1940: unchecked<br>13.2: ok<br>67.9: ok |  |
-| **UNCHECKED** | `fs-cell3` | 765 | A | 6.7: ok<br>9.4: ok<br>59.4: ok<br>63.9: ok<br>1940: unchecked<br>14.3: ok<br>76.1: ok |  |
-| **UNCHECKED** | `mortality-denominator` | 807 | B | 20,886,324: ok<br>1940: unchecked |  |
-| **UNCHECKED** | `mortality-note-denominator` | 827 | B | 20,886,324: ok<br>1940: unchecked |  |
-| **UNCHECKED** | `linked-groups-coverage-other` | 939 | A | 97: unchecked<br>assert: holds  [lgCovSamehouseAll >= 97 and lgCovSamehouseOld >= 97 and lgCovSamehouseNew >= 97 and lgCovSamehouseGained >= 97 and lgCovSamehouseLost >= 97 and lgCovSamehouseNever >= 97 and lgCovGqAll >= 97 and lgCovGqOld >= 97 and lgCovGqNew >= 97 and lgCovGqGained >= 97 and lgCovGqLost >= 97 and lgCovGqNever >= 97 and lgCovNoedAll >= 97 and lgCovNoedOld >= 97 and lgCovNoedNew >= 97 and lgCovNoedGained >= 97 and lgCovNoedLost >= 97 and lgCovNoedNever >= 97] |  |
-| **UNCHECKED** | `linked-groups-coverage-spread` | 939 | A | 1.2: unchecked<br>assert: holds  [lgCovWhitecolGained - lgCovWhitecolAll <= 1.2 and lgCovIncomeNew - lgCovIncomeAll <= 1.2 and lgCovWhitecolGained - lgCovWhitecolOld <= 1.2 and lgCovIncomeNew - lgCovIncomeOld <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNew <= 1.2 and lgCovIncomeNew - lgCovIncomeNew <= 1.2 and lgCovWhitecolGained - lgCovWhitecolGained <= 1.2 and lgCovIncomeNew - lgCovIncomeGained <= 1.2 and lgCovWhitecolGained - lgCovWhitecolLost <= 1.2 and lgCovIncomeNew - lgCovIncomeLost <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNever <= 1.2 and lgCovIncomeNew - lgCovIncomeNever <= 1.2] |  |
-| **UNCHECKED** | `county-percentiles` | 947 | A | 5: unchecked<br>95: unchecked<br>18: ok<br>43: ok |  |
-| **UNCHECKED** | `appendix-labels` | 1140 | ? | 392,085: unchecked |  |
-| **UNCHECKED** | `training-names-appendix` | 1141 | ? | 29,641: unchecked |  |
-| **UNCHECKED** | `appendix-last-labels` | 1146 | ? | 121,465: unchecked<br>28,032: unchecked |  |
-| **UNCHECKED** | `appendix-accuracy` | 1153 | ? | 97.38: unchecked<br>98.61: unchecked<br>94.54: unchecked<br>98.29: unchecked |  |
+| **UNCHECKED** | `training-labels` | 255 | ? | 392,085: unchecked<br>121,465: unchecked | No training-set construction code in the package. Also: this line says the sample is 'Rhode Island and selected regions of other states'; line 393 says the method was developed 'on Rhode Island alone'. |
+| **UNCHECKED** | `training-unique-names` | 262 | ? | 29,641: unchecked<br>28,032: unchecked |  |
+| **UNCHECKED** | `table1-accuracy` | 340 | ? | 97.38: unchecked<br>98.61: unchecked | Table 1 is hand-typed and has no producing code (HANDOFF item 4). Same numbers at 276-277 and 924. |
+| **UNCHECKED** | `table1-accuracy-last` | 341 | ? | 94.54: unchecked<br>98.29: unchecked |  |
+| **UNCHECKED** | `accuracy-prose` | 347 | ? | 97.4: unchecked<br>98.6: unchecked |  |
+| **UNCHECKED** | `accuracy-prose-last` | 348 | ? | 94.5: unchecked<br>98.3: unchecked |  |
+| **UNCHECKED** | `gpu-benchmark` | 447 | ? | 299,880: unchecked<br>0.22: unchecked<br>1940: unchecked<br>1,600: unchecked | No benchmark code or log. 1940 Rhode Island had roughly 713,000 persons, so 299,880 as 'the complete Rhode Island sample' needs a definition. |
+| **UNCHECKED** | `gpu-extrapolation` | 448 | ? | 730,000: unchecked |  |
+| **UNCHECKED** | `n-males-ten` | 469 | A | 55,347,491: ok<br>10: unchecked<br>1940: unchecked |  |
+| **UNCHECKED** | `deaglan-denom-hlink` | 661 | B | 51,036,859: ok<br>10: unchecked<br>1940: unchecked<br>14,416,543: ok |  |
+| **UNCHECKED** | `deaglan-denom-abe` | 675 | B | 51,036,859: ok<br>10: unchecked |  |
+| **UNCHECKED** | `deaglan-denom-abe-disc` | 690 | B | 14,416,543: ok<br>10: unchecked |  |
+| **UNCHECKED** | `deaglan-denom-hlink-disc` | 721 | B | 14,416,543: ok<br>10: unchecked |  |
+| **UNCHECKED** | `fs-versions-anc-initials` | 736 | A | 75.7: ok<br>74.9: ok<br>1940: unchecked<br>65.4: ok |  |
+| **UNCHECKED** | `fs-versions-note-n` | 749 | A | 14,416,543: ok<br>10: unchecked<br>1940: unchecked<br>51,036,859: ok<br>10: unchecked |  |
+| **UNCHECKED** | `fs-cell1` | 759 | A | 21.9: ok<br>21.6: ok<br>82.9: ok<br>83.1: ok<br>1940: unchecked<br>13.2: ok<br>67.9: ok |  |
+| **UNCHECKED** | `fs-cell3` | 766 | A | 6.7: ok<br>9.4: ok<br>59.4: ok<br>63.9: ok<br>1940: unchecked<br>14.3: ok<br>76.1: ok |  |
+| **UNCHECKED** | `mortality-denominator` | 808 | B | 20,886,324: ok<br>1940: unchecked |  |
+| **UNCHECKED** | `mortality-note-denominator` | 828 | B | 20,886,324: ok<br>1940: unchecked |  |
+| **UNCHECKED** | `linked-groups-coverage-other` | 940 | A | 97: unchecked<br>assert: holds  [lgCovSamehouseAll >= 97 and lgCovSamehouseOld >= 97 and lgCovSamehouseNew >= 97 and lgCovSamehouseGained >= 97 and lgCovSamehouseLost >= 97 and lgCovSamehouseNever >= 97 and lgCovGqAll >= 97 and lgCovGqOld >= 97 and lgCovGqNew >= 97 and lgCovGqGained >= 97 and lgCovGqLost >= 97 and lgCovGqNever >= 97 and lgCovNoedAll >= 97 and lgCovNoedOld >= 97 and lgCovNoedNew >= 97 and lgCovNoedGained >= 97 and lgCovNoedLost >= 97 and lgCovNoedNever >= 97] |  |
+| **UNCHECKED** | `linked-groups-coverage-spread` | 940 | A | 1.2: unchecked<br>assert: holds  [lgCovWhitecolGained - lgCovWhitecolAll <= 1.2 and lgCovIncomeNew - lgCovIncomeAll <= 1.2 and lgCovWhitecolGained - lgCovWhitecolOld <= 1.2 and lgCovIncomeNew - lgCovIncomeOld <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNew <= 1.2 and lgCovIncomeNew - lgCovIncomeNew <= 1.2 and lgCovWhitecolGained - lgCovWhitecolGained <= 1.2 and lgCovIncomeNew - lgCovIncomeGained <= 1.2 and lgCovWhitecolGained - lgCovWhitecolLost <= 1.2 and lgCovIncomeNew - lgCovIncomeLost <= 1.2 and lgCovWhitecolGained - lgCovWhitecolNever <= 1.2 and lgCovIncomeNew - lgCovIncomeNever <= 1.2] |  |
+| **UNCHECKED** | `county-percentiles` | 948 | A | 5: unchecked<br>95: unchecked<br>18: ok<br>43: ok |  |
+| **UNCHECKED** | `appendix-labels` | 1141 | ? | 392,085: unchecked |  |
+| **UNCHECKED** | `training-names-appendix` | 1142 | ? | 29,641: unchecked |  |
+| **UNCHECKED** | `appendix-last-labels` | 1147 | ? | 121,465: unchecked<br>28,032: unchecked |  |
+| **UNCHECKED** | `appendix-accuracy` | 1154 | ? | 97.38: unchecked<br>98.61: unchecked<br>94.54: unchecked<br>98.29: unchecked |  |
 | **MATCH** | `abstract-disagree` | 65 | A | 28: ok |  |
 | **MATCH** | `abstract-disagree-groups` | 65 | A | assert: holds  [cell("figures/incongruent_allstates.tex", "Foreign-born", 2) > cell("figures/incongruent_allstates.tex", "Foreign-born", 1) and disagreeForeignborn > disagreeNativeborn and disagreeNonenglish > disagreeEnglish] |  |
 | **MATCH** | `abstract-link-gain` | 66 | A | 120: ok<br>27: ok |  |
-| **MATCH** | `intro-profile-target-gain` | 149 | A | 34.9: ok<br>17.0: ok |  |
-| **MATCH** | `intro-target-link` | 154 | A | 9.0: ok<br>19.8: ok<br>120: ok |  |
-| **MATCH** | `intro-target-share` | 155 | A | 28.2: ok |  |
-| **MATCH** | `intro-all-gain` | 155 | A | 12: ok |  |
-| **MATCH** | `intro-val-gain` | 157 | A | 27: ok |  |
-| **MATCH** | `intro-mortality` | 160 | B | 10.4: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051] |  |
-| **MATCH** | `intro-every-record` | 163 | A | 28.7: ok<br>27.0: ok |  |
-| **MATCH** | `intro-profile-nontarget` | 164 | A | 69.2: ok<br>72.5: ok |  |
-| **MATCH** | `intro-every-record-gain` | 165 | A | 8: ok<br>12: ok |  |
-| **MATCH** | `sec3-disagree` | 250 | A | 28.2: ok |  |
-| **MATCH** | `sec3-disagree-selection` | 357 | A | 28: ok |  |
-| **MATCH** | `disc-one-of-two` | 370 | A | 66: ok |  |
-| **MATCH** | `disc-anc-fs` | 371 | A | 14: ok<br>52: ok |  |
-| **MATCH** | `disc-neither` | 375 | A | 24: ok<br>10: ok |  |
-| **MATCH** | `disc-denominator` | 376 | A | 35.1: ok |  |
-| **MATCH** | `disc-conditioned` | 377 | A | 66: ok<br>73: ok |  |
-| **MATCH** | `n-analysis` | 470 | A | 51,036,859: ok |  |
-| **MATCH** | `n-incongruent` | 472 | A | 14,416,543: ok<br>28.2: ok |  |
-| **MATCH** | `balance-urban-farm` | 517 | A | 54.8: ok<br>55.5: ok<br>24.3: ok<br>23.3: ok |  |
-| **MATCH** | `balance-disagree` | 518 | A | 28.2: ok |  |
-| **MATCH** | `table2-note-income` | 532 | A | 82.5: ok<br>83.1: ok |  |
-| **MATCH** | `table3-note-n` | 553 | A | 51,036,859: ok |  |
-| **MATCH** | `table3-note-income` | 553 | A | 83.1: ok<br>82.8: ok |  |
-| **MATCH** | `disagree-correlates` | 561 | A | assert: holds  [cell("figures/incongruent_allstates.tex", "Foreign-born", 2) > cell("figures/incongruent_allstates.tex", "Foreign-born", 1) and cell("figures/incongruent_allstates.tex", "Father is foreign-born", 2) > cell("figures/incongruent_allstates.tex", "Father is foreign-born", 1) and cell("figures/incongruent_allstates.tex", "No education", 2) > cell("figures/incongruent_allstates.tex", "No education", 1)] |  |
-| **MATCH** | `results-target-link` | 593 | A | 9.0: ok<br>19.8: ok<br>120: ok |  |
-| **MATCH** | `results-validated` | 618 | A | 65: ok<br>83: ok<br>27: ok |  |
-| **MATCH** | `validated-decomp-links` | 619 | A | 8: ok<br>10: ok<br>18: ok<br>assert: holds  [pctLinksFsTarget > 40 and pctLinksFsTarget < 60 and pctLinksAncTarget > 40 and pctLinksAncTarget < 60] |  |
-| **MATCH** | `validated-decomp-reading` | 620 | A | assert: holds  [ppReadingAncTarget > 0 and ppReadingFsTarget > 0] |  |
-| **MATCH** | `validated-added-dropped` | 621 | A | 82: ok<br>86: ok<br>71: ok<br>assert: holds  [abs(valDroppedAncTarget - 71) < 0.5 and pctMiAddedAncTarget < 25 and pctMiDroppedAncTarget < 25 and pctMiAddedFsTarget < 25 and pctMiDroppedFsTarget < 25] |  |
-| **MATCH** | `results-all-reading` | 624 | A | assert: holds  [ppReadingAncAll > ppLinksAncAll and ppReadingFsAll > ppLinksFsAll] |  |
-| **MATCH** | `results-all` | 624 | A | 12: ok<br>2: ok |  |
-| **MATCH** | `results-congruent-share` | 625 | A | 72: ok |  |
-| **MATCH** | `deaglan-abe-disc` | 635 | B | 9.0: ok<br>19.8: ok<br>120: ok |  |
-| **MATCH** | `deaglan-jw-disc` | 636 | B | 15.7: ok<br>23.5: ok |  |
-| **MATCH** | `deaglan-hlink-disc` | 637 | B | 53.8: ok<br>61.8: ok |  |
-| **MATCH** | `deaglan-mi` | 640 | B | 65.4: ok<br>83.3: ok<br>72.4: ok<br>83.6: ok<br>76.5: ok<br>84.0: ok | These are discordant-sample values (full-sample MI rates are 86-87); the sentence does not say which sample. |
-| **MATCH** | `deaglan-verified` | 651 | B | 530,698: ok<br>1,346,534: ok<br>11.3: ok<br>28.6: ok<br>21.0: ok<br>33.3: ok<br>72.7: ok<br>81.6: ok |  |
-| **MATCH** | `deaglan-contradicted-counts` | 652 | B | 277,203: ok<br>237,896: ok<br>232,396: ok<br>231,567: ok<br>64,325: ok<br>68,661: ok<br>57,089: ok<br>61,244: ok |  |
-| **MATCH** | `deaglan-contradicted-shares` | 654 | B | 2.31: ok<br>1.82: ok<br>2.64: ok<br>2.11: ok<br>3.93: ok<br>2.08: ok<br>4.96: ok<br>2.40: ok<br>0.70: ok<br>0.68: ok<br>0.74: ok<br>0.69: ok |  |
-| **MATCH** | `fs-versions-target` | 732 | A | 20.5: ok<br>9.0: ok<br>19.8: ok<br>83.5: ok<br>65.4: ok<br>83.3: ok |  |
-| **MATCH** | `fs-versions-both` | 734 | A | 22.7: ok |  |
-| **MATCH** | `fs-cell1-size` | 757 | A | 14.3: ok |  |
-| **MATCH** | `fs-cell1-anc-initials` | 759 | A | 83.1: ok<br>77.6: ok |  |
-| **MATCH** | `fs-cell2` | 761 | A | 26.3: ok<br>26.3: ok<br>87.7: ok<br>87.7: ok<br>6.8: ok<br>53.1: ok |  |
-| **MATCH** | `fs-cell4` | 767 | A | 8.7: ok<br>7.1: ok |  |
-| **MATCH** | `fs-cell4-note` | 796 | A | 30,028: ok<br>29,852: ok |  |
-| **MATCH** | `mortality-exact` | 808 | B | 5,681,910: ok<br>6,271,778: ok<br>10.38: ok<br>27.20: ok<br>30.03: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1) - mortExactOldN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2) - mortExactNewN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1) - mortExactOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2) - mortExactNewRate) < 0.0051] |  |
-| **MATCH** | `mortality-conservative` | 809 | B | 20.32: ok<br>22.66: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2) - mortConsOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2) - mortConsNewRate) < 0.0051] |  |
-| **MATCH** | `mortality-initials` | 810 | B | 83.17: ok<br>86.23: ok<br>87.62: ok<br>90.17: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1) - mortExactOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2) - mortExactNewAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2) - mortConsOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2) - mortConsNewAgree) < 0.0051] |  |
-| **MATCH** | `mortality-initials-dropped-added` | 813 | B | 58.6: ok<br>81.5: ok |  |
-| **MATCH** | `mortality-initials-fixed-links` | 814 | B | 86.3: ok<br>84.9: ok |  |
-| **MATCH** | `profile-sample` | 847 | A | 26.2: ok |  |
-| **MATCH** | `profile-sample-target` | 848 | A | 6.3: ok |  |
-| **MATCH** | `profile-target-exact` | 852 | A | 17.0: ok<br>51.9: ok |  |
-| **MATCH** | `profile-target-jw` | 853 | A | 0.906: ok<br>0.939: ok |  |
-| **MATCH** | `profile-nontarget-exact` | 855 | A | 72.5: ok<br>69.2: ok |  |
-| **MATCH** | `profile-abeclean` | 876 | A | 20.3: ok<br>57.4: ok<br>78.1: ok<br>74.6: ok |  |
-| **MATCH** | `profile-fs-target` | 880 | A | 54.2: ok |  |
-| **MATCH** | `socio-all-improved` | 905 | A | assert: holds  [socioGroupsNotImproved == 0 and socioGroupsMissing == 0] | The figure note's list of grouping variables omits non-English mother tongue, which the figure includes and line 712 quotes. |
-| **MATCH** | `race-baseline` | 912 | A | 11.1: ok<br>24.4: ok |  |
-| **MATCH** | `race-gain` | 913 | A | 10.7: ok<br>12.2: ok |  |
-| **MATCH** | `subgroups` | 915 | A | 16.8: ok<br>18.9: ok<br>12.4: ok<br>12.1: ok<br>13.5: ok<br>11.6: ok<br>20.2: ok<br>22.8: ok<br>13.1: ok |  |
-| **MATCH** | `inmates` | 916 | A | 15.2: ok<br>10.8: ok |  |
-| **MATCH** | `no-group-fell` | 916 | A | assert: holds  [socioGroupsNotImproved == 0 and socioGroupsMissing == 0] |  |
-| **MATCH** | `linked-groups-counts` | 920 | A | 2,043,871: ok<br>612,053: ok |  |
-| **MATCH** | `linked-groups-black` | 922 | A | 4.5: ok<br>4.3: ok<br>10.8: ok |  |
-| **MATCH** | `linked-groups-school` | 923 | A | 68.6: ok<br>68.9: ok<br>60.4: ok |  |
-| **MATCH** | `linked-groups-foreign` | 924 | A | 8.7: ok<br>8.0: ok<br>12.1: ok |  |
-| **MATCH** | `linked-groups-both` | 939 | A | 11,184,844: ok |  |
-| **MATCH** | `linked-groups-coverage` | 939 | A | 5: ok<br>73: ok<br>83: ok |  |
-| **MATCH** | `linked-groups-lost` | 939 | A | 30.2: ok |  |
-| **MATCH** | `county-correlates-south` | 948 | A | 29.5: ok<br>28.2: ok<br>assert: holds  [countyIncongAboveSouth > countyIncongBelowSouth and countyIncongAboveYoung > countyIncongBelowYoung and countyIncongAboveNoed > countyIncongBelowNoed] |  |
-| **MATCH** | `county-correlates-young-noed` | 948 | A | 30.4: ok<br>27.3: ok<br>29.9: ok<br>27.8: ok |  |
-| **MATCH** | `legibility-headline` | 955 | A | 26: ok<br>4.6: ok |  |
-| **MATCH** | `legibility-detail` | 975 | A | 46.2: ok<br>14.0: ok<br>17.2: ok<br>28.0: ok |  |
-| **MATCH** | `legibility-gain` | 976 | A | 17.2: ok<br>21.7: ok<br>26: ok<br>28.0: ok<br>29.3: ok |  |
-| **MATCH** | `conclusion-similar-gains` | 984 | A | assert: holds  [abs(linkGainNonenglish - linkGainAll) < 1 and abs(linkGainForeignborn - linkGainAll) < 1 and abs(linkGainNoschool - linkGainAll) < 1] |  |
-| **MATCH** | `conclusion-hardest-to-read` | 985 | A | assert: holds  [legGainLowest > legGainSecond and legGainLowest > legGainThird and legGainLowest > legGainHighest] |  |
-| **MATCH** | `conclusion-coverage` | 999 | A | assert: holds  [linkGainAll > 0 and socioGroupsNotImproved == 0] |  |
+| **MATCH** | `intro-profile-target-gain` | 150 | A | 34.9: ok<br>17.0: ok |  |
+| **MATCH** | `intro-target-link` | 155 | A | 9.0: ok<br>19.8: ok<br>120: ok |  |
+| **MATCH** | `intro-target-share` | 156 | A | 28.2: ok |  |
+| **MATCH** | `intro-all-gain` | 156 | A | 12: ok |  |
+| **MATCH** | `intro-val-gain` | 158 | A | 27: ok |  |
+| **MATCH** | `intro-mortality` | 161 | B | 10.4: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051] |  |
+| **MATCH** | `intro-every-record` | 164 | A | 28.7: ok<br>27.0: ok |  |
+| **MATCH** | `intro-profile-nontarget` | 165 | A | 69.2: ok<br>72.5: ok |  |
+| **MATCH** | `intro-every-record-gain` | 166 | A | 8: ok<br>12: ok |  |
+| **MATCH** | `sec3-disagree` | 251 | A | 28.2: ok |  |
+| **MATCH** | `sec3-disagree-selection` | 358 | A | 28: ok |  |
+| **MATCH** | `disc-one-of-two` | 371 | A | 66: ok |  |
+| **MATCH** | `disc-anc-fs` | 372 | A | 14: ok<br>52: ok |  |
+| **MATCH** | `disc-neither` | 376 | A | 24: ok<br>10: ok |  |
+| **MATCH** | `disc-denominator` | 377 | A | 35.1: ok |  |
+| **MATCH** | `disc-conditioned` | 378 | A | 66: ok<br>73: ok |  |
+| **MATCH** | `n-analysis` | 471 | A | 51,036,859: ok |  |
+| **MATCH** | `n-incongruent` | 473 | A | 14,416,543: ok<br>28.2: ok |  |
+| **MATCH** | `balance-urban-farm` | 518 | A | 54.8: ok<br>55.5: ok<br>24.3: ok<br>23.3: ok |  |
+| **MATCH** | `balance-disagree` | 519 | A | 28.2: ok |  |
+| **MATCH** | `table2-note-income` | 533 | A | 82.5: ok<br>83.1: ok |  |
+| **MATCH** | `table3-note-n` | 554 | A | 51,036,859: ok |  |
+| **MATCH** | `table3-note-income` | 554 | A | 83.1: ok<br>82.8: ok |  |
+| **MATCH** | `disagree-correlates` | 562 | A | assert: holds  [cell("figures/incongruent_allstates.tex", "Foreign-born", 2) > cell("figures/incongruent_allstates.tex", "Foreign-born", 1) and cell("figures/incongruent_allstates.tex", "Father is foreign-born", 2) > cell("figures/incongruent_allstates.tex", "Father is foreign-born", 1) and cell("figures/incongruent_allstates.tex", "No education", 2) > cell("figures/incongruent_allstates.tex", "No education", 1)] |  |
+| **MATCH** | `results-target-link` | 594 | A | 9.0: ok<br>19.8: ok<br>120: ok |  |
+| **MATCH** | `results-validated` | 619 | A | 65: ok<br>83: ok<br>27: ok |  |
+| **MATCH** | `validated-decomp-links` | 620 | A | 8: ok<br>10: ok<br>18: ok<br>assert: holds  [pctLinksFsTarget > 40 and pctLinksFsTarget < 60 and pctLinksAncTarget > 40 and pctLinksAncTarget < 60] |  |
+| **MATCH** | `validated-decomp-reading` | 621 | A | assert: holds  [ppReadingAncTarget > 0 and ppReadingFsTarget > 0] |  |
+| **MATCH** | `validated-added-dropped` | 622 | A | 82: ok<br>86: ok<br>71: ok<br>assert: holds  [abs(valDroppedAncTarget - 71) < 0.5 and pctMiAddedAncTarget < 25 and pctMiDroppedAncTarget < 25 and pctMiAddedFsTarget < 25 and pctMiDroppedFsTarget < 25] |  |
+| **MATCH** | `results-all-reading` | 625 | A | assert: holds  [ppReadingAncAll > ppLinksAncAll and ppReadingFsAll > ppLinksFsAll] |  |
+| **MATCH** | `results-all` | 625 | A | 12: ok<br>2: ok |  |
+| **MATCH** | `results-congruent-share` | 626 | A | 72: ok |  |
+| **MATCH** | `deaglan-abe-disc` | 636 | B | 9.0: ok<br>19.8: ok<br>120: ok |  |
+| **MATCH** | `deaglan-jw-disc` | 637 | B | 15.7: ok<br>23.5: ok |  |
+| **MATCH** | `deaglan-hlink-disc` | 638 | B | 53.8: ok<br>61.8: ok |  |
+| **MATCH** | `deaglan-mi` | 641 | B | 65.4: ok<br>83.3: ok<br>72.4: ok<br>83.6: ok<br>76.5: ok<br>84.0: ok | These are discordant-sample values (full-sample MI rates are 86-87); the sentence does not say which sample. |
+| **MATCH** | `deaglan-verified` | 652 | B | 530,698: ok<br>1,346,534: ok<br>11.3: ok<br>28.6: ok<br>21.0: ok<br>33.3: ok<br>72.7: ok<br>81.6: ok |  |
+| **MATCH** | `deaglan-contradicted-counts` | 653 | B | 277,203: ok<br>237,896: ok<br>232,396: ok<br>231,567: ok<br>64,325: ok<br>68,661: ok<br>57,089: ok<br>61,244: ok |  |
+| **MATCH** | `deaglan-contradicted-shares` | 655 | B | 2.31: ok<br>1.82: ok<br>2.64: ok<br>2.11: ok<br>3.93: ok<br>2.08: ok<br>4.96: ok<br>2.40: ok<br>0.70: ok<br>0.68: ok<br>0.74: ok<br>0.69: ok |  |
+| **MATCH** | `fs-versions-target` | 733 | A | 20.5: ok<br>9.0: ok<br>19.8: ok<br>83.5: ok<br>65.4: ok<br>83.3: ok |  |
+| **MATCH** | `fs-versions-both` | 735 | A | 22.7: ok |  |
+| **MATCH** | `fs-cell1-size` | 758 | A | 14.3: ok |  |
+| **MATCH** | `fs-cell1-anc-initials` | 760 | A | 83.1: ok<br>77.6: ok |  |
+| **MATCH** | `fs-cell2` | 762 | A | 26.3: ok<br>26.3: ok<br>87.7: ok<br>87.7: ok<br>6.8: ok<br>53.1: ok |  |
+| **MATCH** | `fs-cell4` | 768 | A | 8.7: ok<br>7.1: ok |  |
+| **MATCH** | `fs-cell4-note` | 797 | A | 30,028: ok<br>29,852: ok |  |
+| **MATCH** | `mortality-exact` | 809 | B | 5,681,910: ok<br>6,271,778: ok<br>10.38: ok<br>27.20: ok<br>30.03: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 1) - mortExactOldN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 2) - mortExactNewN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Exact matches", 4) - mortExactPctN) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1) - mortExactOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2) - mortExactNewRate) < 0.0051] |  |
+| **MATCH** | `mortality-conservative` | 810 | B | 20.32: ok<br>22.66: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 1, 2) - mortConsOldRate) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Linkage rate", 2, 2) - mortConsNewRate) < 0.0051] |  |
+| **MATCH** | `mortality-initials` | 811 | B | 83.17: ok<br>86.23: ok<br>87.62: ok<br>90.17: ok<br>assert: holds  [abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1) - mortExactOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2) - mortExactNewAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 1, 2) - mortConsOldAgree) < 0.0051 and abs(cell("figures/deaglan_mortality_bunmd.tex", "Initials agree", 2, 2) - mortConsNewAgree) < 0.0051] |  |
+| **MATCH** | `mortality-initials-dropped-added` | 814 | B | 58.6: ok<br>81.5: ok |  |
+| **MATCH** | `mortality-initials-fixed-links` | 815 | B | 86.3: ok<br>84.9: ok |  |
+| **MATCH** | `profile-sample` | 848 | A | 26.2: ok |  |
+| **MATCH** | `profile-sample-target` | 849 | A | 6.3: ok |  |
+| **MATCH** | `profile-target-exact` | 853 | A | 17.0: ok<br>51.9: ok |  |
+| **MATCH** | `profile-target-jw` | 854 | A | 0.906: ok<br>0.939: ok |  |
+| **MATCH** | `profile-nontarget-exact` | 856 | A | 72.5: ok<br>69.2: ok |  |
+| **MATCH** | `profile-abeclean` | 877 | A | 20.3: ok<br>57.4: ok<br>78.1: ok<br>74.6: ok |  |
+| **MATCH** | `profile-fs-target` | 881 | A | 54.2: ok |  |
+| **MATCH** | `socio-all-improved` | 906 | A | assert: holds  [socioGroupsNotImproved == 0 and socioGroupsMissing == 0] | The figure note's list of grouping variables omits non-English mother tongue, which the figure includes and line 712 quotes. |
+| **MATCH** | `race-baseline` | 913 | A | 11.1: ok<br>24.4: ok |  |
+| **MATCH** | `race-gain` | 914 | A | 10.7: ok<br>12.2: ok |  |
+| **MATCH** | `subgroups` | 916 | A | 16.8: ok<br>18.9: ok<br>12.4: ok<br>12.1: ok<br>13.5: ok<br>11.6: ok<br>20.2: ok<br>22.8: ok<br>13.1: ok |  |
+| **MATCH** | `inmates` | 917 | A | 15.2: ok<br>10.8: ok |  |
+| **MATCH** | `no-group-fell` | 917 | A | assert: holds  [socioGroupsNotImproved == 0 and socioGroupsMissing == 0] |  |
+| **MATCH** | `linked-groups-counts` | 921 | A | 2,043,871: ok<br>612,053: ok |  |
+| **MATCH** | `linked-groups-black` | 923 | A | 4.5: ok<br>4.3: ok<br>10.8: ok |  |
+| **MATCH** | `linked-groups-school` | 924 | A | 68.6: ok<br>68.9: ok<br>60.4: ok |  |
+| **MATCH** | `linked-groups-foreign` | 925 | A | 8.7: ok<br>8.0: ok<br>12.1: ok |  |
+| **MATCH** | `linked-groups-both` | 940 | A | 11,184,844: ok |  |
+| **MATCH** | `linked-groups-coverage` | 940 | A | 5: ok<br>73: ok<br>83: ok |  |
+| **MATCH** | `linked-groups-lost` | 940 | A | 30.2: ok |  |
+| **MATCH** | `county-correlates-south` | 949 | A | 29.5: ok<br>28.2: ok<br>assert: holds  [countyIncongAboveSouth > countyIncongBelowSouth and countyIncongAboveYoung > countyIncongBelowYoung and countyIncongAboveNoed > countyIncongBelowNoed] |  |
+| **MATCH** | `county-correlates-young-noed` | 949 | A | 30.4: ok<br>27.3: ok<br>29.9: ok<br>27.8: ok |  |
+| **MATCH** | `legibility-headline` | 956 | A | 26: ok<br>4.6: ok |  |
+| **MATCH** | `legibility-detail` | 976 | A | 46.2: ok<br>14.0: ok<br>17.2: ok<br>28.0: ok |  |
+| **MATCH** | `legibility-gain` | 977 | A | 17.2: ok<br>21.7: ok<br>26: ok<br>28.0: ok<br>29.3: ok |  |
+| **MATCH** | `conclusion-similar-gains` | 985 | A | assert: holds  [abs(linkGainNonenglish - linkGainAll) < 1 and abs(linkGainForeignborn - linkGainAll) < 1 and abs(linkGainNoschool - linkGainAll) < 1] |  |
+| **MATCH** | `conclusion-hardest-to-read` | 986 | A | assert: holds  [legGainLowest > legGainSecond and legGainLowest > legGainThird and legGainLowest > legGainHighest] |  |
+| **MATCH** | `conclusion-coverage` | 1000 | A | assert: holds  [linkGainAll > 0 and socioGroupsNotImproved == 0] |  |
 
 ## Exhibits
 
 | file | label | exists | used at line | machine | note | known issue |
 |---|---|---|---|---|---|---|
-| `figures/balance_allstates.tex` | tab:sample_characteristics | yes | 528 | A | header: generated | munir_figures_for_nber.do still contains balancetable writers for this file; running it after make_balance_exhibits.do overwrites the table with the old version. |
-| `figures/incongruent_allstates.tex` | tab:cong_vs_incong | yes | 549 | A | header: generated | Same overwrite risk as balance_allstates.tex. |
-| `figures/avg_performance_allstates.tex` | tab:avg_performance | yes | 607 | A | NO GENERATED-BY HEADER |  |
-| `figures/linked_groups_allstates.tex` | tab:linked_groups | yes | 934 | A | header: generated |  |
-| `figures/all_states_hetero_combinedV2.pdf` | fig:hetero_legibility | yes | 964 | A |  |  |
-| `figures/all_states_socio_demo_combinedV2.pdf` | fig:hetero_socio | yes | 899 | A |  |  |
-| `figures/deaglan_abe_jw.tex` | tab:deaglan_abe_jw | yes | 670,685 | B | header: extracted from Deaglan's package |  |
-| `figures/deaglan_abe_jw_restricted.tex` | tab:deaglan_abe_jw_restricted | yes | 685 | B | header: extracted from Deaglan's package |  |
-| `figures/deaglan_hlink.tex` | tab:deaglan_hlink | yes | 701,716 | B | header: extracted from Deaglan's package |  |
-| `figures/deaglan_hlink_restricted.tex` | tab:deaglan_hlink_restricted | yes | 716 | B | header: extracted from Deaglan's package |  |
-| `figures/deaglan_mortality_bunmd.tex` | tab:deaglan_mortality | yes | 823 | B | header: extracted from Deaglan's package |  |
-| `figures/rhode_island_4_252_61.png` | fig:schedule | yes | 229 | ? |  | The choice of ED 4-252 as closest to mean legibility survives only as commented-out Rhode Island code. |
-| `figures/ernest_bassette_RI_kent_2_52_701_16.png` | fig:error_examples | yes | 415 | ? |  |  |
-| `figures/rhode_island_providence_4_60_692_34.png` | fig:error_examples | yes | 427 | ? |  |  |
-| `figures/rhode_island_providence_6_128_298_38.png` | fig:error_examples | yes | 432 | ? |  |  |
-| `figures/fs_versions_allstates.tex` | tab:fs_versions | yes | 744 | A | header: generated |  |
-| `figures/fs_cells_sizes_allstates.tex` | tab:fs_cells_sizes | yes | 777 | A | header: generated |  |
-| `figures/profile_names_allstates.tex` | tab:profile_names | yes | 865 | A | header: generated |  |
-| `figures/fs_cells_allstates.tex` | tab:fs_cells | yes | 792 | A | header: generated |  |
+| `figures/balance_allstates.tex` | tab:sample_characteristics | yes | 529 | A | header: generated | munir_figures_for_nber.do still contains balancetable writers for this file; running it after make_balance_exhibits.do overwrites the table with the old version. |
+| `figures/incongruent_allstates.tex` | tab:cong_vs_incong | yes | 550 | A | header: generated | Same overwrite risk as balance_allstates.tex. |
+| `figures/avg_performance_allstates.tex` | tab:avg_performance | yes | 608 | A | NO GENERATED-BY HEADER |  |
+| `figures/linked_groups_allstates.tex` | tab:linked_groups | yes | 935 | A | header: generated |  |
+| `figures/all_states_hetero_combinedV2.pdf` | fig:hetero_legibility | yes | 965 | A |  |  |
+| `figures/all_states_socio_demo_combinedV2.pdf` | fig:hetero_socio | yes | 900 | A |  |  |
+| `figures/deaglan_abe_jw.tex` | tab:deaglan_abe_jw | yes | 671,686 | B | header: extracted from Deaglan's package |  |
+| `figures/deaglan_abe_jw_restricted.tex` | tab:deaglan_abe_jw_restricted | yes | 686 | B | header: extracted from Deaglan's package |  |
+| `figures/deaglan_hlink.tex` | tab:deaglan_hlink | yes | 702,717 | B | header: extracted from Deaglan's package |  |
+| `figures/deaglan_hlink_restricted.tex` | tab:deaglan_hlink_restricted | yes | 717 | B | header: extracted from Deaglan's package |  |
+| `figures/deaglan_mortality_bunmd.tex` | tab:deaglan_mortality | yes | 824 | B | header: extracted from Deaglan's package |  |
+| `figures/rhode_island_4_252_61.png` | fig:schedule | yes | 230 | ? |  | The choice of ED 4-252 as closest to mean legibility survives only as commented-out Rhode Island code. |
+| `figures/ernest_bassette_RI_kent_2_52_701_16.png` | fig:error_examples | yes | 416 | ? |  |  |
+| `figures/rhode_island_providence_4_60_692_34.png` | fig:error_examples | yes | 428 | ? |  |  |
+| `figures/rhode_island_providence_6_128_298_38.png` | fig:error_examples | yes | 433 | ? |  |  |
+| `figures/fs_versions_allstates.tex` | tab:fs_versions | yes | 745 | A | header: generated |  |
+| `figures/fs_cells_sizes_allstates.tex` | tab:fs_cells_sizes | yes | 778 | A | header: generated |  |
+| `figures/profile_names_allstates.tex` | tab:profile_names | yes | 866 | A | header: generated |  |
+| `figures/fs_cells_allstates.tex` | tab:fs_cells | yes | 793 | A | header: generated |  |
 
 ## Result-like numbers no claim covers (0)
 
